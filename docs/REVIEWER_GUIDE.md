@@ -1,8 +1,14 @@
 # Reviewer guide
 
-Allow three to five minutes for this walkthrough with an already-built image. The automated smoke is a separate check that took 3.718 seconds including shutdown. All market and demand samples are synthetic or explicitly assumed.
+With Docker running in Linux mode and uv on the host, run from the repository root.
 
-1. **Start and load the portfolio.** With Docker running in Linux mode, build once with `docker build -t yubi-bond-engine .`. Run `docker run --rm -p 127.0.0.1:8000:8000 yubi-bond-engine` and open the [dashboard](http://127.0.0.1:8000/). Overview loads ten sample positions and 81 eligible obligations. The sample valuation date is 2026-06-15 and settlement is 2026-06-17.
+```powershell
+uv run --no-project --python 3.12.16 python scripts/run_evaluator.py
+```
+
+Use `--no-browser` for headless execution. The launcher prints the localhost URL and stop command. Allow three to five minutes for the human walkthrough. All market and demand samples are synthetic or explicitly assumed.
+
+1. **Open Demo Summary.** Review the three exact financial comparisons and current-run budget. Click **Enter Dashboard**. Overview loads ten positions and 81 eligible obligations. The sample valuation date is 2026-06-15 and settlement is 2026-06-17.
 2. **Price the fixed bond.** In **Bond Pricing**, select `SYNTH-USD-FIXED-ANNUAL-01`, keep the sample context and market-curve method, and click **Price bond**. Clean is about 102.234683 and dirty is about 102.263450 per 100. Accrued interest is about USD 0.287671 on face value USD 1,000. The result identifies `DECIMAL_REFERENCE`.
 3. **Trace the obligations.** Open **Cash Flow Explorer** and select the same bond if needed. Examine its four eligible payment rows, coupon and principal separation, and present-value details. Contractual and adjusted payment dates have separate meanings.
 4. **Price the FRN.** Return to **Bond Pricing**, select `SYNTH-USD-FRN-HIST-05` and price using the same context. Clean is approximately 101.546045 per 100. In **Cash Flow Explorer**, inspect that bond's eight obligations and look for `OBSERVED` and `PROJECTED` coupon provenance. The known fixing and projected coupons come from the same snapshot.
@@ -11,3 +17,5 @@ Allow three to five minutes for this walkthrough with an already-built image. Th
 7. **Inspect evidence.** Open **Performance Benchmarks** for recorded 100,000-position medians of 16.393762 and 54.433029 seconds, then **Validation & Methodology** for the benchmark agreement and historical reference evidence. These are Python-engine runs. The synchronous API caps each portfolio request at 5,000 positions.
 
 The [frozen prices](../data/reference/phase9_pricing.json) and [captured API exchanges](api_examples.json) contain the exact outputs. For the automated check, run `uv run --no-project --python 3.12.16 python scripts/docker_smoke.py` from the repository root with Docker and uv on the host. The [README](../README.md) also documents full HTTP replay and CLI-only execution.
+
+Use **Execution Summary** to return to the run report and the printed Docker stop command to shut down the container.

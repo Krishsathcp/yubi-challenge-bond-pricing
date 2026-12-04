@@ -142,3 +142,7 @@ An independent production-preview smoke test in headless Edge loaded all nine ro
 ## Phase 11 Docker deployment
 
 On 2026-12-04 Codex replaced the Phase 1 CLI-only container startup with a single Uvicorn service that serves compiled frontend assets and the financial API. The installed sample loader now accepts an explicit resource directory, avoiding the source-relative path previously used in development. Dashboard routing is limited to known application paths, with regressions for missing assets, traversal and structured API failures. Docker Desktop initially had no Linux engine pipe and became available after starting the desktop client. The final image passed the full HTTP contract and an offline pricing check. The browser harness exited before it produced Docker-hosted browser evidence. The financial fixture outputs stayed exact.
+
+## Phase 14 evaluator workflow and release
+
+Codex implemented the launcher and its Decimal report checks in Phase 14A and the React Demo Summary and exports in Phase 14B. In Phase 14C, Codex independently audited an isolated source copy, measured the full command externally, compared JSON and CSV values against the live report, and injected build, readiness and pricing failures to verify cleanup. The candidate separately confirmed automatic Windows browser opening and interactive navigation. Phase 14D used Codex for documentation reconciliation, final isolated evaluator verification and publication. Phase 14D made no executable source changes.

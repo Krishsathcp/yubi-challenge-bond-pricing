@@ -17,6 +17,7 @@ def test_deployed_dashboard_routes_are_isolated(tmp_path, monkeypatch):
     assert html.status_code == 200
     for path in (
         "/pricing",
+        "/demo-summary",
         "/cashflows",
         "/batch",
         "/risk",
@@ -40,3 +41,22 @@ def test_api_starts_without_frontend(monkeypatch):
     client = TestClient(create_app())
     assert client.get("/").status_code == 404
     assert client.get("/api/v1/health").status_code == 200
+
+
+def test_execution_report_is_opt_in_read_only_and_uncached(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.delenv("BOND_ENGINE_EXECUTION_REPORT_DIR", raising=False)
+    assert TestClient(create_app()).get("/api/v1/demo/execution").status_code == 404
+    monkeypatch.setenv("BOND_ENGINE_EXECUTION_REPORT_DIR", str(tmp_path))
+    client = TestClient(create_app())
+    assert client.get("/api/v1/demo/execution").status_code == 404
+    payload = {"schema_version": 1, "actual": "102.2346828352815474415585502"}
+    (tmp_path / "report.json").write_text(json.dumps(payload), encoding="utf-8")
+    (tmp_path / "private.txt").write_text("private", encoding="utf-8")
+    response = client.get("/api/v1/demo/execution")
+    assert response.json() == payload
+    assert response.headers["cache-control"] == "no-store"
+    assert client.post("/api/v1/demo/execution", json={}).status_code == 405
+    assert client.get("/api/v1/demo/private.txt").status_code == 404
+    assert "/api/v1/demo/execution" not in client.get("/openapi.json").json()["paths"]

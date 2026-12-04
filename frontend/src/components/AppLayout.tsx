@@ -3,6 +3,7 @@ import {
   Banknote,
   BarChart3,
   Coins,
+  ClipboardCheck,
   Gauge,
   LayoutDashboard,
   LineChart,
@@ -16,6 +17,7 @@ import { useBackendStatus } from '../hooks/useBackendStatus';
 import { StatusBadge } from './StatusBadge';
 
 const NAV = [
+  { to: '/demo-summary', label: 'Execution Summary', icon: ClipboardCheck },
   { to: '/', label: 'Overview', icon: LayoutDashboard },
   { to: '/pricing', label: 'Bond Pricing', icon: Coins },
   { to: '/cashflows', label: 'Cash Flow Explorer', icon: Workflow },

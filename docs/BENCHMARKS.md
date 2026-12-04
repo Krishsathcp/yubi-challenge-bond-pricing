@@ -164,3 +164,17 @@ These wall-clock measurements describe deployment on Windows with Docker Desktop
 | Full HTTP replay total | 4.391 s | Existing image. Readiness at 2.891 s. Reference and integration checks through shutdown. |
 
 Both builds exited zero using `docker build --progress=plain -t yubi-bond-engine .`. Docker reported the final image size as 82,237,971 bytes. Build Node was 22.21.1. The runtime uses Python 3.12.16, uv 0.13.12 and UID/GID 10001. Build, download and startup times depend on the host and cache. A build with all caches absent was outside this measurement. The three-minute demonstration timing applies to the already-built image.
+
+## Phase 14C evaluator execution
+
+Measured externally from before invoking uv through launcher exit in a clean publication-source copy on Windows 11 build 26300, AMD Ryzen 7 7840HS (16 logical processors), Docker Desktop Linux engine 28.5.1, uv 0.13.12 and CPython 3.12.16. All runs exited zero against the 180-second requirement.
+
+| Cache condition | Internal (s) | External (s) |
+| --- | ---: | ---: |
+| Application layers rebuilt, base and frontend dependency layers reused | 29.234 | 30.211 |
+| Fully warm repeat | 6.000 | 6.494 |
+| Fresh isolated BuildKit builder | 56.359 | 56.838 |
+
+The fresh builder fetched pinned base layers, installed dependencies, built both stages and loaded the image. uv, Python and the BuildKit bootstrap image were available. The external timing includes report publication, HTTP readback and browser invocation where applicable. The internal timer starts before the launcher checks Docker and stops immediately before report publication.
+
+The candidate's separate Windows acceptance run measured 21.344 s internally. The build reused several layers, rebuilt the frontend and reinstalled Python production dependencies. Historical 100,000-position Python pricing benchmarks above are independent of launcher timing.

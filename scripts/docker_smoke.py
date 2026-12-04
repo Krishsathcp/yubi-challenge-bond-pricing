@@ -21,7 +21,7 @@ def check(condition, message):
         raise RuntimeError(message)
 
 
-def smoke(origin, started, full):
+def make_request(origin):
     opener = build_opener(ProxyHandler({}))
 
     def request(path, payload=None, status=200, timeout=20):
@@ -38,6 +38,10 @@ def smoke(origin, started, full):
                 return json.loads(content)
             return content.decode("utf-8")
 
+    return request
+
+
+def wait_ready(request, started):
     deadline = started + 45
     while monotonic() < deadline:
         try:
@@ -49,19 +53,16 @@ def smoke(origin, started, full):
             break
     else:
         raise TimeoutError("Container health was not reachable within 45 seconds")
-    print(f"HTTP readiness after {monotonic() - started:.3f} s")
 
-    html = request("/")
-    check(html == request("/pricing") and 'id="root"' in html, "SPA entry point mismatch")
-    assets = re.findall(r'(?:src|href)="(/assets/[^"]+)"', html)
-    check({Path(asset).suffix for asset in assets} >= {".js", ".css"}, "Missing asset links")
-    for asset in assets:
-        check(request(asset) != html, f"Unexpected HTML for {asset}")
+
+def verify_prices(request, indices=(0, 3, 4)):
     samples = request("/api/v1/samples")
     frozen = json.loads((_ROOT / "data/reference/phase9_pricing.json").read_text(encoding="utf-8"))
     expected = frozen["market_portfolio"]["expected_in_input_order"]
-    for index in (0, 3, 4) if full else (0,):
+    results = []
+    for index in indices:
         price = request("/api/v1/price", {"bond": samples["bonds"][index]})["result"]
+        actual, reference = {}, {}
         for metric, field in (
             ("dirty_monetary", "dirty_monetary_price"),
             ("clean_monetary", "clean_monetary_price"),
@@ -72,8 +73,35 @@ def smoke(origin, started, full):
             ("bond_id", "bond_id"),
             ("eligible_cash_flow_count", "eligible_cash_flow_count"),
         ):
-            check(price[field] == expected[index][metric], f"Frozen price mismatch: {field}")
+            actual[field] = price[field]
+            reference[field] = expected[index][metric]
+            check(actual[field] == reference[field], f"Frozen price mismatch: {index}/{field}")
+        results.append(
+            {
+                "bond_id": price["bond_id"],
+                "bond_type": samples["bonds"][index]["bond_type"],
+                "actual": actual,
+                "expected": reference,
+                "validation": "passed",
+                "comparison": "exact",
+            }
+        )
         print(f"{price['bond_id']} clean per 100 = {price['clean_per_100']}")
+    return results
+
+
+def smoke(origin, started, full):
+    request = make_request(origin)
+    wait_ready(request, started)
+    print(f"HTTP readiness after {monotonic() - started:.3f} s")
+
+    html = request("/")
+    check(html == request("/pricing") and 'id="root"' in html, "SPA entry point mismatch")
+    assets = re.findall(r'(?:src|href)="(/assets/[^"]+)"', html)
+    check({Path(asset).suffix for asset in assets} >= {".js", ".css"}, "Missing asset links")
+    for asset in assets:
+        check(request(asset) != html, f"Unexpected HTML for {asset}")
+    verify_prices(request, (0, 3, 4) if full else (0,))
     if full:
         for path in (
             "/docs",
@@ -98,6 +126,7 @@ def smoke(origin, started, full):
                     case["response"].pop(metric)
             check(result == case["response"], f"Captured response mismatch: {name}")
             print(f"POST {case['path']} matched {name}")
+        samples = request("/api/v1/samples")
         for mode, path in (
             ("reference", "DECIMAL_REFERENCE"),
             ("optimized", "NUMPY_FLOAT64"),

@@ -6,7 +6,7 @@ from os import environ
 from pathlib import Path
 from threading import BoundedSemaphore
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -24,6 +24,7 @@ from bond_engine.api.routes import analytics, demand, pricing, samples, system
 
 _DASHBOARD_ROUTES = (
     "/",
+    "/demo-summary",
     "/pricing",
     "/cashflows",
     "/batch",
@@ -65,6 +66,19 @@ def create_app() -> FastAPI:
     app.include_router(pricing.router, prefix=API_PREFIX)
     app.include_router(analytics.router, prefix=API_PREFIX)
     app.include_router(demand.router, prefix=API_PREFIX)
+
+    if report_directory := environ.get("BOND_ENGINE_EXECUTION_REPORT_DIR"):
+        execution_report = Path(report_directory).resolve() / "report.json"
+
+        @app.get("/api/v1/demo/execution", include_in_schema=False)
+        def evaluator_report() -> FileResponse:
+            if not execution_report.is_file():
+                raise HTTPException(404, "Execution report is not available.")
+            return FileResponse(
+                execution_report,
+                media_type="application/json",
+                headers={"Cache-Control": "no-store"},
+            )
 
     if directory := environ.get("BOND_ENGINE_FRONTEND_DIR"):
         frontend = Path(directory).resolve(strict=True)

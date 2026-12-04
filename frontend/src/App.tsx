@@ -10,9 +10,12 @@ import { MarketDataPage } from './pages/MarketDataPage';
 import { PerformancePage } from './pages/PerformancePage';
 import { ValidationPage } from './pages/ValidationPage';
 
+import { DemoSummaryPage } from './pages/DemoSummaryPage';
+
 export default function App() {
   return (
     <Routes>
+      <Route path="demo-summary" element={<DemoSummaryPage />} />
       <Route element={<AppLayout />}>
         <Route index element={<OverviewPage />} />
         <Route path="pricing" element={<BondPricingPage />} />

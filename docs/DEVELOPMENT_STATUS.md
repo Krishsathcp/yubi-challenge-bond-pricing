@@ -1,6 +1,6 @@
 # Development Status Tracker
 
-**Current Phase:** Phase 12 — Submission documentation prepared
+**Current Phase:** Phase 14 — Final evaluator release
 **Last Updated:** 2026-12-04
 
 ---
@@ -134,3 +134,9 @@ A local scan found no matches for common credential patterns or personal path pa
 The candidate reported that all eight Docker-hosted browser checks passed on `yubi-bond-engine:latest` (image `7e59206def4b`). Host port 8000 was occupied, so the run used `docker run --rm -p 127.0.0.1:8001:8000 yubi-bond-engine`. The candidate observed successful startup, HTTP 200 responses for tested endpoints, graceful shutdown and automatic container removal. A favicon request returned a nonblocking HTTP 404. Docker Desktop remained running, and a subsequent `docker ps` showed no running containers. This manual run closes the browser check left open by the earlier Edge harness.
 
 `docker image inspect --format '{{.Size}}'` returned **82,236,903 bytes** for the release image. `docker image ls --tree` confirmed **82.2 MB content size** and **331 MB local disk usage** for the same image. The ordinary `docker image ls` SIZE column showed **331 MB** and `docker system df -v` corroborated that figure. The earlier `phase1` image (`8f2562ce45d0`) showed **416 MB disk usage** and **101 MB content size**. Docker's containerd store retains compressed layers and unpacked snapshots. See [Docker image storage accounting](https://docs.docker.com/engine/storage/containerd/#disk-space-usage).
+
+## Phase 14 final evaluator verification
+
+The evaluator publishes a run-specific report and opens the React Demo Summary. The Phase 14C audit reported 385 backend tests in 67.97 s and 42 frontend tests in 7.11 s. The backend total includes 97 QuantLib comparisons. All 19 frozen fixtures verified, with zero reported test failures, errors or skips. Locked Python installation, fresh npm ci, Ruff, frontend typecheck, lint and build passed. The frontend build took 12.94 s.
+
+The candidate completed Windows desktop acceptance. The default launcher visibly opened Demo Summary, all three Decimal comparisons matched, the run stayed within budget, and both dashboard navigation directions worked while the application remained accessible after launcher exit. The internal timing was 21.344 s, including 18.375 s build, 2.469 s readiness and 0.094 s financial evaluation. See [external timings](BENCHMARKS.md#phase-14c-evaluator-execution).

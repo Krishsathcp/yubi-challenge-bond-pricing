@@ -6,31 +6,29 @@ The challenge asks for a deterministic, high-throughput engine that handles mark
 
 ## Quick start
 
-Install Docker with a running Linux engine. Build from the repository root with access to the image and package registries. Node and Python are packaged in the build and runtime stages respectively.
+Install uv and Docker with a running Linux-container engine. The first build needs access to the image and package registries. Run from the repository root in PowerShell or a POSIX shell.
 
 ```powershell
-docker build -t yubi-bond-engine .
-docker run --rm -p 127.0.0.1:8000:8000 yubi-bond-engine
+uv run --no-project --python 3.12.16 python scripts/run_evaluator.py
 ```
 
-Open the [dashboard](http://127.0.0.1:8000/) or [Swagger UI](http://127.0.0.1:8000/docs). Use `make docker-build` and `make docker-run` where Make is installed.
+The launcher checks Docker, builds the image, starts the application on a free localhost port, and verifies three sample bonds against frozen Decimal fixtures. It publishes a versioned JSON report, opens **Demo Summary**, and exits with the container running.
 
-### One-command reviewer demo
+- **Terminal output** includes the three calculated prices, verification status, build, readiness and evaluation timings, total and budget status, application access through the Demo Summary URL, Swagger URL, report location, and the exact `docker stop` command.
+- **Browser output** shows the same run ID and measurements, expected and actual prices with expandable exact values in both quote bases, separate historical benchmark and validation evidence, JSON and CSV downloads, and Swagger access. **Enter Dashboard** opens all nine financial pages. **Execution Summary** takes you back.
 
-With Docker and uv available on the host, run this single command from the repository root in PowerShell or a POSIX shell. It builds the image, verifies the sample valuation and dashboard, and removes the temporary container. uv may provision Python 3.12.16 on first use.
+Pass `--no-browser` on headless hosts. If the browser does not open, use the printed Demo Summary URL. Each launch starts an independent container and uses a separate read-only report mount. Multiple instances can coexist. Use the printed stop command to remove that instance. The launcher retains the local JSON for review.
+
+External stopwatch measurements were **30.211 s** with application layers rebuilt, **6.494 s** fully warm, and **56.838 s** with a fresh isolated BuildKit builder. The fresh builder downloaded base layers and dependencies. Host uv, Python, and the BuildKit bootstrap image were available. These measurements start before invoking uv and end after launcher exit, including report publication, readback and browser invocation where used. The internal report starts before the Docker check and ends immediately before report publication. The candidate visibly confirmed automatic opening on Windows. Native Linux host execution and setup on a completely fresh machine remain unverified. [Timing and cache details](docs/BENCHMARKS.md#phase-14c-evaluator-execution) · [Report contract](docs/EVALUATOR_EXECUTION.md)
+
+### Terminating automation
 
 ```powershell
 uv run --no-project --python 3.12.16 python scripts/docker_smoke.py --build
-```
-
-For an already-built image, run either command below.
-
-```powershell
-uv run --no-project --python 3.12.16 python scripts/docker_smoke.py
 uv run --no-project --python 3.12.16 python scripts/docker_smoke.py --full
 ```
 
-The smoke command without `--build` starts the existing image on a free loopback port, checks the dashboard and assets, prices a sample against a frozen Decimal result, and stops the container. The measured run took **3.718 seconds**, including shutdown. Full replay took **4.391 seconds**. The demo exits nonzero on failure. These measurements exclude image construction. [Deployment measurements](docs/BENCHMARKS.md#phase-11-deployment-measurements)
+The first command builds and validates a sample. The second replays the full HTTP contract against an existing image. Both remove their temporary containers.
 
 ## Try a financial workflow
 
@@ -38,7 +36,7 @@ On **Bond Pricing**, select `SYNTH-USD-FIXED-ANNUAL-01`, keep market-curve prici
 
 ### Dashboard screenshots
 
-These captures are from the development frontend. The final Docker image passed HTTP replay and all eight candidate-performed manual browser checks.
+The Docker-hosted evaluator captures show the [Demo Summary](docs/screenshots/demo-summary.png) and [dashboard return navigation](docs/screenshots/demo-summary-navigation.png). The screenshots below show the dashboard's financial workflows.
 
 | Overview | Bond Pricing | Risk Analytics |
 | --- | --- | --- |
@@ -60,7 +58,7 @@ Frozen bond terms and versioned market snapshots feed the convention, schedule a
 | Repeated templates | 100,000 | 66.496516 | 16.393762 | 4.06× | 6,100 |
 | Heterogeneous terms | 100,000 | 106.018101 | 54.433029 | 1.95× | 1,837 |
 
-These synthetic workloads compared equivalent compact pricing outputs. There were no tolerance violations across 222,220 full Decimal comparisons. Binary64 comparisons use a metric-specific bound of `1e-9 + 1e-12 * abs(reference)` and exact structural zeros. Phase 11 verified 381 backend and 36 frontend tests, including 97 QuantLib cases and 19 frozen financial fixtures. [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION_REPORT.md)
+These synthetic workloads compared equivalent compact pricing outputs. There were no tolerance violations across 222,220 full Decimal comparisons. Binary64 comparisons use a metric-specific bound of `1e-9 + 1e-12 * abs(reference)` and exact structural zeros. The final audit passed 385 backend and 42 frontend tests, including 97 QuantLib cases, and verified all 19 frozen fixtures. [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION_REPORT.md)
 
 ## Repository and API
 

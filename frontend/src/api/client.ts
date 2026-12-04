@@ -1,3 +1,4 @@
+import { parseExecutionReport } from './execution';
 import { ApiError, apiErrorFromBody } from './errors';
 import type {
   AnalyticsRequestPayload,
@@ -103,6 +104,9 @@ async function request<T>(path: string, init: RequestInit = {}, options: Request
   }
   return parsed as T;
 }
+
+export const getExecutionReport = (o?: RequestOptions) =>
+  request<unknown>('/demo/execution', {}, o).then(parseExecutionReport);
 
 // --------------------------------------------------------------- system
 export const getHealth = (o?: RequestOptions) => request<HealthResponse>('/health', {}, o);
