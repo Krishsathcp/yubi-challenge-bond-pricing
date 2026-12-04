@@ -2,16 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from fastapi import APIRouter
 
 from bond_engine.analytics import DEFAULT_SHOCKS, YieldRequest, analyze_bond
 from bond_engine.api.schemas import AnalyticsRequestPayload, AnalyticsResponse
 from bond_engine.api.serialization import serialize_value
-from bond_engine.api.services import resolve_context, resolve_market_store
+from bond_engine.api.services import apply_yield_overrides, resolve_context, resolve_market_store
 from bond_engine.api.transport import FinancialRoute
-from bond_engine.models.valuation import ValuationContext
 
 router = APIRouter(route_class=FinancialRoute, tags=["analytics"])
 
@@ -19,13 +16,7 @@ router = APIRouter(route_class=FinancialRoute, tags=["analytics"])
 def _evaluate_analytics(payload: AnalyticsRequestPayload) -> AnalyticsResponse:
     store = resolve_market_store(payload.market)
     context = resolve_context(payload.context)
-    overrides: dict[str, Any] = {}
-    if payload.yield_day_count is not None:
-        overrides["yield_day_count"] = payload.yield_day_count
-    if payload.yield_compounding is not None:
-        overrides["yield_compounding"] = payload.yield_compounding
-    if overrides:
-        context = ValuationContext.model_validate(context.model_dump() | overrides)
+    context = apply_yield_overrides(context, payload.yield_day_count, payload.yield_compounding)
 
     request = (
         YieldRequest(

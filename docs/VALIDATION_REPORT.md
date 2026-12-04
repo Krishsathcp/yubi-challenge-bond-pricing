@@ -76,3 +76,7 @@ The isolated locked suites passed 398 backend and 46 frontend tests, including 9
 The browser sweep checked nine dashboard routes plus the summary at 1920, 1440, 1280, 1024, 768 and 390 pixels at 100% zoom. All 60 views fit without page-level horizontal overflow. The controlled browser run also verified automatic recovery after a temporary failure of health requests. Five concurrent small calculation requests returned four successes and one 429. The service remained healthy after input and request-limit checks.
 
 The hardened container also stayed healthy at 0, 1, 5, 10 and 15 minutes with the evaluator tab in the background after the first minute. On return, the browser obtained a new Decimal reference quote matching the fixed-rate fixture exactly. The original intermittent disconnect did not recur, so its cause remains unconfirmed.
+
+## v1.3 verification
+
+The isolated suites passed 413 backend and 46 frontend tests, including 97 QuantLib comparisons. All 19 frozen cases verified unchanged. The inactive replay asserts rejection of a zero target and independently checks INACTIVE for a positive target on the same empty book. The captured informational API examples reflect six iterations instead of 63 and changes of at most 1e-15 in derived analytics values. The replay still compares every captured response exactly outside timing fields. The benchmark compared every candidate row against Decimal without tolerance violations.

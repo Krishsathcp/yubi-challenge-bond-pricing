@@ -306,3 +306,10 @@ The kernel converts prepared monetary cash flows and Decimal payment-to-settleme
 The conservative envelope permits at most 256 eligible nonnegative amounts per position, face values from `1e-60` to `1e60`, nonzero amounts and accrual magnitudes from `1e-120` to `1e120`, and factors from `1e-100` to `1e100`. Those bounds keep nonzero products and sums far inside the normal binary64 range. Non-finite sums, signed obligations, extreme notionals, unqualified ranges, and clean cancellation below one quarter of positive dirty value fall back to Decimal. Empty segments preserve exact zeros.
 
 Nonnegative reduction bounds accumulation error by a small multiple of the segment length times binary64 epsilon. The clean guard bounds amplification from subtraction. These checks complement the fixture and measured portfolio comparisons rather than replacing them. Explicit yields use the existing Decimal method for all conventions and their original mathematical domains.
+
+
+### Safeguarded implied yield
+
+For an obligation with time `t` measured from settlement, its analytical price derivative is its discounted value times `-t/(1 + y t)` for simple yield, `-t/(1 + y/m)` for periodic yield, or `-t` for continuous yield. Sum these terms, then use the same face-value normalization as the price residual. A requested clean or dirty price must be strictly positive before quote conversion or accrued-interest adjustment.
+
+Newton steps stay strictly inside the sign-changing yield bracket. Unsuitable derivatives, oversized steps, or periodic safeguarding select the midpoint. A low residual is accepted only when the bracket meets the existing yield-width tolerance or a nearby sign probe certifies an equally narrow bracket. Exact zero residual still converges immediately. Cash-flow timing, Decimal precision, residual tolerance and financial convention domains are unchanged.

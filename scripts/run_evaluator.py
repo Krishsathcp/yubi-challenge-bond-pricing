@@ -113,8 +113,17 @@ def run(image):
     present("[1/7] Checking Docker availability")
     if shutil.which("docker") is None:
         raise RuntimeError("Docker CLI is unavailable. Install Docker and start its Linux engine.")
-    if docker("info", "--format", "{{.OSType}}") != "linux":
-        raise RuntimeError("A running Linux Docker engine is required.")
+    try:
+        engine = docker("info", "--format", "{{.OSType}}")
+    except subprocess.CalledProcessError as exc:
+        guidance = (
+            "Start Docker Desktop and wait for its engine to be ready."
+            if sys.platform in ("win32", "darwin")
+            else "Start the Docker daemon and verify that your account can connect."
+        )
+        raise RuntimeError(f"Docker engine is unavailable. {guidance}") from exc
+    if engine != "linux":
+        raise RuntimeError("The evaluator requires Docker in Linux-container mode.")
 
     present("[2/7] Building the Docker image")
     build_started = monotonic()

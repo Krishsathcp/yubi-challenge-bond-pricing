@@ -1,0 +1,1440 @@
+{
+  "baseline": {
+    "repeated": [
+      {
+        "bonds": 1000,
+        "flows": 8100,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 10,
+          "instruments": {
+            "FIXED_RATE": 700,
+            "ZERO_COUPON": 100,
+            "FLOATING_RATE": 200
+          }
+        },
+        "optimized_s": {
+          "median": 0.1240225,
+          "min": 0.1145234,
+          "max": 0.1559529
+        },
+        "reference_s": {
+          "median": 0.6683627,
+          "min": 0.6611078,
+          "max": 0.7416678
+        },
+        "optimized_repetitions": 5,
+        "reference_repetitions": 5,
+        "optimized_warmups": 2,
+        "reference_warmups": 2,
+        "speedup": 5.389043923481626,
+        "bonds_per_s": 8063.053075046867,
+        "cash_flows_per_s": 65310.72990787962,
+        "phase_median_ms": {
+          "preparation_ns": 104.6782,
+          "kernel_ns": 1.3339,
+          "materialization_ns": 9.7597,
+          "first_chunk_ns": 117.7694,
+          "warmed_chunks_ns": 0.0
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 1000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 990,
+          "misses": 10,
+          "entries": 10,
+          "capacity": 2048,
+          "shallow_bytes": 3168
+        },
+        "discount_cache": {
+          "hits": 9036,
+          "misses": 64,
+          "entries": 64,
+          "capacity": 8192,
+          "shallow_bytes": 15640
+        },
+        "fixing_projection_cache": {
+          "hits": 1881,
+          "misses": 19,
+          "entries": 19,
+          "capacity": 8192,
+          "shallow_bytes": 4296
+        },
+        "accuracy": {
+          "comparisons": 1000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "2.904087093633E-11",
+              "relative": "3.413083280801492796914302283E-16",
+              "worst_bond": "SYNTH-repeated-000817"
+            },
+            "clean_monetary_price": {
+              "absolute": "2.904087093633E-11",
+              "relative": "3.414258445622587302832940441E-16",
+              "worst_bond": "SYNTH-repeated-000817"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "3.70755032445E-14",
+              "relative": "3.413083280807886847433624326E-16",
+              "worst_bond": "SYNTH-repeated-000817"
+            },
+            "clean_per_100": {
+              "absolute": "3.70755032445E-14",
+              "relative": "3.414258445628983554899255748E-16",
+              "worst_bond": "SYNTH-repeated-000817"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "repeated",
+        "input_generation_ms": 15.8736,
+        "sample_parsing_ms": 15.1316
+      },
+      {
+        "bonds": 10000,
+        "flows": 81000,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 10,
+          "instruments": {
+            "FIXED_RATE": 7000,
+            "ZERO_COUPON": 1000,
+            "FLOATING_RATE": 2000
+          }
+        },
+        "optimized_s": {
+          "median": 1.6081393,
+          "min": 1.5004094,
+          "max": 1.7276661
+        },
+        "reference_s": {
+          "median": 7.1025228,
+          "min": 7.0588698,
+          "max": 8.2038126
+        },
+        "optimized_repetitions": 5,
+        "reference_repetitions": 3,
+        "optimized_warmups": 2,
+        "reference_warmups": 1,
+        "speedup": 4.416609183047762,
+        "bonds_per_s": 6218.3667795445335,
+        "cash_flows_per_s": 50368.77091431072,
+        "phase_median_ms": {
+          "preparation_ns": 1465.7039,
+          "kernel_ns": 21.6079,
+          "materialization_ns": 109.7304,
+          "first_chunk_ns": 142.817,
+          "warmed_chunks_ns": 1458.4099
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 10000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 9990,
+          "misses": 10,
+          "entries": 10,
+          "capacity": 2048,
+          "shallow_bytes": 3168
+        },
+        "discount_cache": {
+          "hits": 90936,
+          "misses": 64,
+          "entries": 64,
+          "capacity": 8192,
+          "shallow_bytes": 15640
+        },
+        "fixing_projection_cache": {
+          "hits": 18981,
+          "misses": 19,
+          "entries": 19,
+          "capacity": 8192,
+          "shallow_bytes": 4296
+        },
+        "accuracy": {
+          "comparisons": 10000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "3.256383745363E-11",
+              "relative": "4.259938036037929423926160803E-16",
+              "worst_bond": "SYNTH-repeated-007877"
+            },
+            "clean_monetary_price": {
+              "absolute": "3.256383745363E-11",
+              "relative": "4.260602146877576425773561521E-16",
+              "worst_bond": "SYNTH-repeated-007877"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "3.993162080912E-14",
+              "relative": "4.259938036037833769760819067E-16",
+              "worst_bond": "SYNTH-repeated-007877"
+            },
+            "clean_per_100": {
+              "absolute": "3.993162080912E-14",
+              "relative": "4.260602146877480756696038546E-16",
+              "worst_bond": "SYNTH-repeated-007877"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "repeated",
+        "input_generation_ms": 160.5802,
+        "sample_parsing_ms": 15.1316
+      },
+      {
+        "bonds": 100000,
+        "flows": 810000,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 10,
+          "instruments": {
+            "FIXED_RATE": 70000,
+            "ZERO_COUPON": 10000,
+            "FLOATING_RATE": 20000
+          }
+        },
+        "optimized_s": {
+          "median": 18.2401559,
+          "min": 17.0680268,
+          "max": 18.712767
+        },
+        "reference_s": {
+          "median": 82.3764062,
+          "min": 82.3764062,
+          "max": 82.3764062
+        },
+        "optimized_repetitions": 3,
+        "reference_repetitions": 1,
+        "optimized_warmups": 1,
+        "reference_warmups": 0,
+        "speedup": 4.516211739177076,
+        "bonds_per_s": 5482.409281381197,
+        "cash_flows_per_s": 44407.51517918769,
+        "phase_median_ms": {
+          "preparation_ns": 16539.0031,
+          "kernel_ns": 239.5084,
+          "materialization_ns": 1194.2329,
+          "first_chunk_ns": 145.835,
+          "warmed_chunks_ns": 18013.4989
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 100000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 99990,
+          "misses": 10,
+          "entries": 10,
+          "capacity": 2048,
+          "shallow_bytes": 3168
+        },
+        "discount_cache": {
+          "hits": 909936,
+          "misses": 64,
+          "entries": 64,
+          "capacity": 8192,
+          "shallow_bytes": 15640
+        },
+        "fixing_projection_cache": {
+          "hits": 189981,
+          "misses": 19,
+          "entries": 19,
+          "capacity": 8192,
+          "shallow_bytes": 4296
+        },
+        "accuracy": {
+          "comparisons": 100000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "3.695928048840E-11",
+              "relative": "4.347999428882592707750297453E-16",
+              "worst_bond": "SYNTH-repeated-065467"
+            },
+            "clean_monetary_price": {
+              "absolute": "3.695928048840E-11",
+              "relative": "4.348461394163989215279310763E-16",
+              "worst_bond": "SYNTH-repeated-065467"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "4.45433865910E-14",
+              "relative": "4.347999428882073266057517440E-16",
+              "worst_bond": "SYNTH-repeated-019729"
+            },
+            "clean_per_100": {
+              "absolute": "4.45433865910E-14",
+              "relative": "4.348461394163469718397004693E-16",
+              "worst_bond": "SYNTH-repeated-019729"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "repeated",
+        "input_generation_ms": 1926.2942,
+        "sample_parsing_ms": 15.1316
+      }
+    ],
+    "heterogeneous": [
+      {
+        "bonds": 1000,
+        "flows": 8799,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 828,
+          "instruments": {
+            "FIXED_RATE": 700,
+            "ZERO_COUPON": 100,
+            "FLOATING_RATE": 200
+          }
+        },
+        "optimized_s": {
+          "median": 0.5003049,
+          "min": 0.4805612,
+          "max": 0.5179023
+        },
+        "reference_s": {
+          "median": 0.8996201,
+          "min": 0.8805253,
+          "max": 0.907441
+        },
+        "optimized_repetitions": 5,
+        "reference_repetitions": 5,
+        "optimized_warmups": 2,
+        "reference_warmups": 2,
+        "speedup": 1.7981436919766325,
+        "bonds_per_s": 1998.7811432588405,
+        "cash_flows_per_s": 17587.275279534537,
+        "phase_median_ms": {
+          "preparation_ns": 473.9221,
+          "kernel_ns": 2.0891,
+          "materialization_ns": 10.8311,
+          "first_chunk_ns": 487.3869,
+          "warmed_chunks_ns": 0.0
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 1000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 172,
+          "misses": 828,
+          "entries": 828,
+          "capacity": 2048,
+          "shallow_bytes": 266264
+        },
+        "discount_cache": {
+          "hits": 7944,
+          "misses": 1855,
+          "entries": 1855,
+          "capacity": 8192,
+          "shallow_bytes": 462800
+        },
+        "fixing_projection_cache": {
+          "hits": 1943,
+          "misses": 33,
+          "entries": 33,
+          "capacity": 8192,
+          "shallow_bytes": 7552
+        },
+        "accuracy": {
+          "comparisons": 1000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "2.720896274820E-11",
+              "relative": "3.982951113294064746509468214E-16",
+              "worst_bond": "SYNTH-heterogeneous-000871"
+            },
+            "clean_monetary_price": {
+              "absolute": "2.720896274820E-11",
+              "relative": "3.997783774780535010291256378E-16",
+              "worst_bond": "SYNTH-heterogeneous-000871"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "4.22197370409E-14",
+              "relative": "3.982951113294070642262879135E-16",
+              "worst_bond": "SYNTH-heterogeneous-000419"
+            },
+            "clean_per_100": {
+              "absolute": "4.22197370409E-14",
+              "relative": "3.997783774780540928000677317E-16",
+              "worst_bond": "SYNTH-heterogeneous-000419"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "heterogeneous",
+        "input_generation_ms": 24.8981,
+        "sample_parsing_ms": 2.8498
+      },
+      {
+        "bonds": 10000,
+        "flows": 131872,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 8028,
+          "instruments": {
+            "FIXED_RATE": 7000,
+            "ZERO_COUPON": 1000,
+            "FLOATING_RATE": 2000
+          }
+        },
+        "optimized_s": {
+          "median": 5.7572186,
+          "min": 5.5187949,
+          "max": 6.0057178
+        },
+        "reference_s": {
+          "median": 12.6734056,
+          "min": 12.5809849,
+          "max": 18.4565179
+        },
+        "optimized_repetitions": 5,
+        "reference_repetitions": 3,
+        "optimized_warmups": 2,
+        "reference_warmups": 1,
+        "speedup": 2.201306999181862,
+        "bonds_per_s": 1736.9498528334498,
+        "cash_flows_per_s": 22905.50509928527,
+        "phase_median_ms": {
+          "preparation_ns": 5551.5308,
+          "kernel_ns": 48.6628,
+          "materialization_ns": 126.6785,
+          "first_chunk_ns": 477.1061,
+          "warmed_chunks_ns": 5238.8307
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 10000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 1972,
+          "misses": 8028,
+          "entries": 2048,
+          "capacity": 2048,
+          "shallow_bytes": 738328
+        },
+        "discount_cache": {
+          "hits": 137385,
+          "misses": 4487,
+          "entries": 4487,
+          "capacity": 8192,
+          "shallow_bytes": 1074648
+        },
+        "fixing_projection_cache": {
+          "hits": 19919,
+          "misses": 33,
+          "entries": 33,
+          "capacity": 8192,
+          "shallow_bytes": 7552
+        },
+        "accuracy": {
+          "comparisons": 10000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "3.105940433197E-11",
+              "relative": "4.152147458704465703184848776E-16",
+              "worst_bond": "SYNTH-heterogeneous-001999"
+            },
+            "clean_monetary_price": {
+              "absolute": "3.105940433197E-11",
+              "relative": "4.155788348314258421920383191E-16",
+              "worst_bond": "SYNTH-heterogeneous-001999"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "4.49843196165E-14",
+              "relative": "4.152147458702038333999992609E-16",
+              "worst_bond": "SYNTH-heterogeneous-005479"
+            },
+            "clean_per_100": {
+              "absolute": "4.49843196165E-14",
+              "relative": "4.155788348311828924250608758E-16",
+              "worst_bond": "SYNTH-heterogeneous-005479"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "heterogeneous",
+        "input_generation_ms": 244.884,
+        "sample_parsing_ms": 2.8498
+      },
+      {
+        "bonds": 100000,
+        "flows": 1368959,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 69999,
+          "instruments": {
+            "FIXED_RATE": 70000,
+            "ZERO_COUPON": 10000,
+            "FLOATING_RATE": 20000
+          }
+        },
+        "optimized_s": {
+          "median": 60.4862202,
+          "min": 60.3585597,
+          "max": 63.4687104
+        },
+        "reference_s": {
+          "median": 123.9906251,
+          "min": 123.9906251,
+          "max": 123.9906251
+        },
+        "optimized_repetitions": 3,
+        "reference_repetitions": 1,
+        "optimized_warmups": 1,
+        "reference_warmups": 0,
+        "speedup": 2.0498987156086175,
+        "bonds_per_s": 1653.2691193026474,
+        "cash_flows_per_s": 22632.57640291433,
+        "phase_median_ms": {
+          "preparation_ns": 57836.32,
+          "kernel_ns": 421.202,
+          "materialization_ns": 2095.3336,
+          "first_chunk_ns": 475.8039,
+          "warmed_chunks_ns": 59905.65
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 100000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 19972,
+          "misses": 80028,
+          "entries": 2048,
+          "capacity": 2048,
+          "shallow_bytes": 738328
+        },
+        "discount_cache": {
+          "hits": 1463895,
+          "misses": 5064,
+          "entries": 5064,
+          "capacity": 8192,
+          "shallow_bytes": 1185432
+        },
+        "fixing_projection_cache": {
+          "hits": 199927,
+          "misses": 33,
+          "entries": 33,
+          "capacity": 8192,
+          "shallow_bytes": 7552
+        },
+        "accuracy": {
+          "comparisons": 100000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "3.821631371636E-11",
+              "relative": "4.546245614827357021174450561E-16",
+              "worst_bond": "SYNTH-heterogeneous-014631"
+            },
+            "clean_monetary_price": {
+              "absolute": "3.821631371636E-11",
+              "relative": "4.552432278760696189207598076E-16",
+              "worst_bond": "SYNTH-heterogeneous-014631"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "4.78486319192E-14",
+              "relative": "4.546245614827534535901015693E-16",
+              "worst_bond": "SYNTH-heterogeneous-053489"
+            },
+            "clean_per_100": {
+              "absolute": "4.78486319192E-14",
+              "relative": "4.552432278760816622305044018E-16",
+              "worst_bond": "SYNTH-heterogeneous-053489"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "heterogeneous",
+        "input_generation_ms": 3777.6486,
+        "sample_parsing_ms": 2.8498
+      }
+    ]
+  },
+  "optimized": {
+    "repeated": [
+      {
+        "bonds": 1000,
+        "flows": 8100,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 10,
+          "instruments": {
+            "FIXED_RATE": 700,
+            "ZERO_COUPON": 100,
+            "FLOATING_RATE": 200
+          }
+        },
+        "optimized_s": {
+          "median": 0.1059813,
+          "min": 0.0989351,
+          "max": 0.121018
+        },
+        "reference_s": {
+          "median": 0.8555442,
+          "min": 0.7699324,
+          "max": 0.9570819
+        },
+        "optimized_repetitions": 5,
+        "reference_repetitions": 5,
+        "optimized_warmups": 2,
+        "reference_warmups": 2,
+        "speedup": 8.072595825867394,
+        "bonds_per_s": 9435.626851152043,
+        "cash_flows_per_s": 76428.57749433155,
+        "phase_median_ms": {
+          "preparation_ns": 86.3655,
+          "kernel_ns": 1.1778,
+          "materialization_ns": 14.1974,
+          "first_chunk_ns": 103.6906,
+          "warmed_chunks_ns": 0.0
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 1000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 990,
+          "misses": 10,
+          "entries": 10,
+          "capacity": 2048,
+          "shallow_bytes": 3168
+        },
+        "discount_cache": {
+          "hits": 2304,
+          "misses": 64,
+          "entries": 64,
+          "capacity": 8192,
+          "shallow_bytes": 15640
+        },
+        "fixing_projection_cache": {
+          "hits": 1881,
+          "misses": 19,
+          "entries": 19,
+          "capacity": 8192,
+          "shallow_bytes": 4296
+        },
+        "accuracy": {
+          "comparisons": 1000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "2.904087093633E-11",
+              "relative": "3.413083280801492796914302283E-16",
+              "worst_bond": "SYNTH-repeated-000817"
+            },
+            "clean_monetary_price": {
+              "absolute": "2.904087093633E-11",
+              "relative": "3.414258445622587302832940441E-16",
+              "worst_bond": "SYNTH-repeated-000817"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "3.70755032445E-14",
+              "relative": "3.413083280807886847433624326E-16",
+              "worst_bond": "SYNTH-repeated-000817"
+            },
+            "clean_per_100": {
+              "absolute": "3.70755032445E-14",
+              "relative": "3.414258445628983554899255748E-16",
+              "worst_bond": "SYNTH-repeated-000817"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "repeated",
+        "input_generation_ms": 23.7784,
+        "sample_parsing_ms": 2.3203
+      },
+      {
+        "bonds": 10000,
+        "flows": 81000,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 10,
+          "instruments": {
+            "FIXED_RATE": 7000,
+            "ZERO_COUPON": 1000,
+            "FLOATING_RATE": 2000
+          }
+        },
+        "optimized_s": {
+          "median": 1.986784,
+          "min": 0.9469178,
+          "max": 2.2310433
+        },
+        "reference_s": {
+          "median": 9.3273085,
+          "min": 8.577703,
+          "max": 9.7905943
+        },
+        "optimized_repetitions": 5,
+        "reference_repetitions": 3,
+        "optimized_warmups": 2,
+        "reference_warmups": 1,
+        "speedup": 4.694676673458211,
+        "bonds_per_s": 5033.259780630406,
+        "cash_flows_per_s": 40769.404223106285,
+        "phase_median_ms": {
+          "preparation_ns": 1554.6679,
+          "kernel_ns": 37.6132,
+          "materialization_ns": 245.5411,
+          "first_chunk_ns": 133.9035,
+          "warmed_chunks_ns": 1858.2562
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 10000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 9990,
+          "misses": 10,
+          "entries": 10,
+          "capacity": 2048,
+          "shallow_bytes": 3168
+        },
+        "discount_cache": {
+          "hits": 23004,
+          "misses": 64,
+          "entries": 64,
+          "capacity": 8192,
+          "shallow_bytes": 15640
+        },
+        "fixing_projection_cache": {
+          "hits": 18981,
+          "misses": 19,
+          "entries": 19,
+          "capacity": 8192,
+          "shallow_bytes": 4296
+        },
+        "accuracy": {
+          "comparisons": 10000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "3.256383745363E-11",
+              "relative": "4.259938036037929423926160803E-16",
+              "worst_bond": "SYNTH-repeated-007877"
+            },
+            "clean_monetary_price": {
+              "absolute": "3.256383745363E-11",
+              "relative": "4.260602146877576425773561521E-16",
+              "worst_bond": "SYNTH-repeated-007877"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "3.993162080912E-14",
+              "relative": "4.259938036037833769760819067E-16",
+              "worst_bond": "SYNTH-repeated-007877"
+            },
+            "clean_per_100": {
+              "absolute": "3.993162080912E-14",
+              "relative": "4.260602146877480756696038546E-16",
+              "worst_bond": "SYNTH-repeated-007877"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "repeated",
+        "input_generation_ms": 179.8401,
+        "sample_parsing_ms": 2.3203
+      },
+      {
+        "bonds": 100000,
+        "flows": 810000,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 10,
+          "instruments": {
+            "FIXED_RATE": 70000,
+            "ZERO_COUPON": 10000,
+            "FLOATING_RATE": 20000
+          }
+        },
+        "optimized_s": {
+          "median": 9.5031421,
+          "min": 9.3440958,
+          "max": 9.8362923
+        },
+        "reference_s": {
+          "median": 78.8120468,
+          "min": 78.8120468,
+          "max": 78.8120468
+        },
+        "optimized_repetitions": 3,
+        "reference_repetitions": 1,
+        "optimized_warmups": 1,
+        "reference_warmups": 0,
+        "speedup": 8.293261951749622,
+        "bonds_per_s": 10522.835389360325,
+        "cash_flows_per_s": 85234.96665381864,
+        "phase_median_ms": {
+          "preparation_ns": 8125.1321,
+          "kernel_ns": 157.2582,
+          "materialization_ns": 1415.2482,
+          "first_chunk_ns": 91.6222,
+          "warmed_chunks_ns": 9345.0001
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 100000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 99990,
+          "misses": 10,
+          "entries": 10,
+          "capacity": 2048,
+          "shallow_bytes": 3168
+        },
+        "discount_cache": {
+          "hits": 230004,
+          "misses": 64,
+          "entries": 64,
+          "capacity": 8192,
+          "shallow_bytes": 15640
+        },
+        "fixing_projection_cache": {
+          "hits": 189981,
+          "misses": 19,
+          "entries": 19,
+          "capacity": 8192,
+          "shallow_bytes": 4296
+        },
+        "accuracy": {
+          "comparisons": 100000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "3.695928048840E-11",
+              "relative": "4.347999428882592707750297453E-16",
+              "worst_bond": "SYNTH-repeated-065467"
+            },
+            "clean_monetary_price": {
+              "absolute": "3.695928048840E-11",
+              "relative": "4.348461394163989215279310763E-16",
+              "worst_bond": "SYNTH-repeated-065467"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "4.45433865910E-14",
+              "relative": "4.347999428882073266057517440E-16",
+              "worst_bond": "SYNTH-repeated-019729"
+            },
+            "clean_per_100": {
+              "absolute": "4.45433865910E-14",
+              "relative": "4.348461394163469718397004693E-16",
+              "worst_bond": "SYNTH-repeated-019729"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "repeated",
+        "input_generation_ms": 1938.358,
+        "sample_parsing_ms": 2.3203
+      }
+    ],
+    "heterogeneous": [
+      {
+        "bonds": 1000,
+        "flows": 8799,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 828,
+          "instruments": {
+            "FIXED_RATE": 700,
+            "ZERO_COUPON": 100,
+            "FLOATING_RATE": 200
+          }
+        },
+        "optimized_s": {
+          "median": 0.4133251,
+          "min": 0.3729301,
+          "max": 0.4517965
+        },
+        "reference_s": {
+          "median": 0.7619979,
+          "min": 0.7282511,
+          "max": 0.7900487
+        },
+        "optimized_repetitions": 5,
+        "reference_repetitions": 5,
+        "optimized_warmups": 2,
+        "reference_warmups": 2,
+        "speedup": 1.8435800293763915,
+        "bonds_per_s": 2419.403031657163,
+        "cash_flows_per_s": 21288.327275551375,
+        "phase_median_ms": {
+          "preparation_ns": 392.5584,
+          "kernel_ns": 1.6782,
+          "materialization_ns": 9.4611,
+          "first_chunk_ns": 406.6697,
+          "warmed_chunks_ns": 0.0
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 1000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 172,
+          "misses": 828,
+          "entries": 828,
+          "capacity": 2048,
+          "shallow_bytes": 266264
+        },
+        "discount_cache": {
+          "hits": 7944,
+          "misses": 1855,
+          "entries": 1855,
+          "capacity": 8192,
+          "shallow_bytes": 462800
+        },
+        "fixing_projection_cache": {
+          "hits": 1943,
+          "misses": 33,
+          "entries": 33,
+          "capacity": 8192,
+          "shallow_bytes": 7552
+        },
+        "accuracy": {
+          "comparisons": 1000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "2.720896274820E-11",
+              "relative": "3.982951113294064746509468214E-16",
+              "worst_bond": "SYNTH-heterogeneous-000871"
+            },
+            "clean_monetary_price": {
+              "absolute": "2.720896274820E-11",
+              "relative": "3.997783774780535010291256378E-16",
+              "worst_bond": "SYNTH-heterogeneous-000871"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "4.22197370409E-14",
+              "relative": "3.982951113294070642262879135E-16",
+              "worst_bond": "SYNTH-heterogeneous-000419"
+            },
+            "clean_per_100": {
+              "absolute": "4.22197370409E-14",
+              "relative": "3.997783774780540928000677317E-16",
+              "worst_bond": "SYNTH-heterogeneous-000419"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "heterogeneous",
+        "input_generation_ms": 25.6373,
+        "sample_parsing_ms": 1.9458
+      },
+      {
+        "bonds": 10000,
+        "flows": 131872,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 8028,
+          "instruments": {
+            "FIXED_RATE": 7000,
+            "ZERO_COUPON": 1000,
+            "FLOATING_RATE": 2000
+          }
+        },
+        "optimized_s": {
+          "median": 4.5727551,
+          "min": 4.1936665,
+          "max": 4.7876173
+        },
+        "reference_s": {
+          "median": 11.4391165,
+          "min": 11.1320435,
+          "max": 12.2421284
+        },
+        "optimized_repetitions": 5,
+        "reference_repetitions": 3,
+        "optimized_warmups": 2,
+        "reference_warmups": 1,
+        "speedup": 2.501580830340116,
+        "bonds_per_s": 2186.865419492944,
+        "cash_flows_per_s": 28838.631659937353,
+        "phase_median_ms": {
+          "preparation_ns": 4338.741,
+          "kernel_ns": 34.186,
+          "materialization_ns": 199.6585,
+          "first_chunk_ns": 426.4862,
+          "warmed_chunks_ns": 4067.2905
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 10000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 1972,
+          "misses": 8028,
+          "entries": 2048,
+          "capacity": 2048,
+          "shallow_bytes": 738328
+        },
+        "discount_cache": {
+          "hits": 137385,
+          "misses": 4487,
+          "entries": 4487,
+          "capacity": 8192,
+          "shallow_bytes": 1074648
+        },
+        "fixing_projection_cache": {
+          "hits": 19919,
+          "misses": 33,
+          "entries": 33,
+          "capacity": 8192,
+          "shallow_bytes": 7552
+        },
+        "accuracy": {
+          "comparisons": 10000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "3.105940433197E-11",
+              "relative": "4.152147458704465703184848776E-16",
+              "worst_bond": "SYNTH-heterogeneous-001999"
+            },
+            "clean_monetary_price": {
+              "absolute": "3.105940433197E-11",
+              "relative": "4.155788348314258421920383191E-16",
+              "worst_bond": "SYNTH-heterogeneous-001999"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "4.49843196165E-14",
+              "relative": "4.152147458702038333999992609E-16",
+              "worst_bond": "SYNTH-heterogeneous-005479"
+            },
+            "clean_per_100": {
+              "absolute": "4.49843196165E-14",
+              "relative": "4.155788348311828924250608758E-16",
+              "worst_bond": "SYNTH-heterogeneous-005479"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "heterogeneous",
+        "input_generation_ms": 177.8985,
+        "sample_parsing_ms": 1.9458
+      },
+      {
+        "bonds": 100000,
+        "flows": 1368959,
+        "chunk_size": 1000,
+        "shape": {
+          "unique_schedule_signatures": 69999,
+          "instruments": {
+            "FIXED_RATE": 70000,
+            "ZERO_COUPON": 10000,
+            "FLOATING_RATE": 20000
+          }
+        },
+        "optimized_s": {
+          "median": 48.2993879,
+          "min": 44.2328046,
+          "max": 49.1624807
+        },
+        "reference_s": {
+          "median": 118.1204397,
+          "min": 118.1204397,
+          "max": 118.1204397
+        },
+        "optimized_repetitions": 3,
+        "reference_repetitions": 1,
+        "optimized_warmups": 1,
+        "reference_warmups": 0,
+        "speedup": 2.445588750411473,
+        "bonds_per_s": 2070.419612916047,
+        "cash_flows_per_s": 28343.195628779387,
+        "phase_median_ms": {
+          "preparation_ns": 44911.5353,
+          "kernel_ns": 423.8059,
+          "materialization_ns": 3044.7275,
+          "first_chunk_ns": 396.5136,
+          "warmed_chunks_ns": 47871.6265
+        },
+        "paths": {
+          "NUMPY_FLOAT64": 100000
+        },
+        "fallback_reasons": {},
+        "schedule_cache": {
+          "hits": 19972,
+          "misses": 80028,
+          "entries": 2048,
+          "capacity": 2048,
+          "shallow_bytes": 738328
+        },
+        "discount_cache": {
+          "hits": 1463895,
+          "misses": 5064,
+          "entries": 5064,
+          "capacity": 8192,
+          "shallow_bytes": 1185432
+        },
+        "fixing_projection_cache": {
+          "hits": 199927,
+          "misses": 33,
+          "entries": 33,
+          "capacity": 8192,
+          "shallow_bytes": 7552
+        },
+        "accuracy": {
+          "comparisons": 100000,
+          "violations": 0,
+          "metrics": {
+            "dirty_monetary_price": {
+              "absolute": "3.821631371636E-11",
+              "relative": "4.546245614827357021174450561E-16",
+              "worst_bond": "SYNTH-heterogeneous-014631"
+            },
+            "clean_monetary_price": {
+              "absolute": "3.821631371636E-11",
+              "relative": "4.552432278760696189207598076E-16",
+              "worst_bond": "SYNTH-heterogeneous-014631"
+            },
+            "accrued_interest": {
+              "absolute": "0",
+              "relative": "0"
+            },
+            "dirty_per_100": {
+              "absolute": "4.78486319192E-14",
+              "relative": "4.546245614827534535901015693E-16",
+              "worst_bond": "SYNTH-heterogeneous-053489"
+            },
+            "clean_per_100": {
+              "absolute": "4.78486319192E-14",
+              "relative": "4.552432278760816622305044018E-16",
+              "worst_bond": "SYNTH-heterogeneous-053489"
+            },
+            "accrued_per_100": {
+              "absolute": "0",
+              "relative": "0"
+            }
+          },
+          "last_violation": null
+        },
+        "family": "heterogeneous",
+        "input_generation_ms": 2696.0878,
+        "sample_parsing_ms": 1.9458
+      }
+    ]
+  },
+  "sequential_10k_recheck": {
+    "baseline": {
+      "bonds": 10000,
+      "flows": 81000,
+      "chunk_size": 1000,
+      "shape": {
+        "unique_schedule_signatures": 10,
+        "instruments": {
+          "FIXED_RATE": 7000,
+          "ZERO_COUPON": 1000,
+          "FLOATING_RATE": 2000
+        }
+      },
+      "optimized_s": {
+        "median": 2.4354854,
+        "min": 2.2543682,
+        "max": 3.2679211
+      },
+      "reference_s": {
+        "median": 11.9764205,
+        "min": 10.4748981,
+        "max": 12.0780607
+      },
+      "optimized_repetitions": 5,
+      "reference_repetitions": 3,
+      "optimized_warmups": 2,
+      "reference_warmups": 1,
+      "speedup": 4.917467581616378,
+      "bonds_per_s": 4105.9576871206045,
+      "cash_flows_per_s": 33258.2572656769,
+      "phase_median_ms": {
+        "preparation_ns": 2235.8442,
+        "kernel_ns": 34.0092,
+        "materialization_ns": 176.1363,
+        "first_chunk_ns": 263.4956,
+        "warmed_chunks_ns": 2159.692
+      },
+      "paths": {
+        "NUMPY_FLOAT64": 10000
+      },
+      "fallback_reasons": {},
+      "schedule_cache": {
+        "hits": 9990,
+        "misses": 10,
+        "entries": 10,
+        "capacity": 2048,
+        "shallow_bytes": 3168
+      },
+      "discount_cache": {
+        "hits": 90936,
+        "misses": 64,
+        "entries": 64,
+        "capacity": 8192,
+        "shallow_bytes": 15640
+      },
+      "fixing_projection_cache": {
+        "hits": 18981,
+        "misses": 19,
+        "entries": 19,
+        "capacity": 8192,
+        "shallow_bytes": 4296
+      },
+      "accuracy": {
+        "comparisons": 10000,
+        "violations": 0,
+        "metrics": {
+          "dirty_monetary_price": {
+            "absolute": "3.256383745363E-11",
+            "relative": "4.259938036037929423926160803E-16",
+            "worst_bond": "SYNTH-repeated-007877"
+          },
+          "clean_monetary_price": {
+            "absolute": "3.256383745363E-11",
+            "relative": "4.260602146877576425773561521E-16",
+            "worst_bond": "SYNTH-repeated-007877"
+          },
+          "accrued_interest": {
+            "absolute": "0",
+            "relative": "0"
+          },
+          "dirty_per_100": {
+            "absolute": "3.993162080912E-14",
+            "relative": "4.259938036037833769760819067E-16",
+            "worst_bond": "SYNTH-repeated-007877"
+          },
+          "clean_per_100": {
+            "absolute": "3.993162080912E-14",
+            "relative": "4.260602146877480756696038546E-16",
+            "worst_bond": "SYNTH-repeated-007877"
+          },
+          "accrued_per_100": {
+            "absolute": "0",
+            "relative": "0"
+          }
+        },
+        "last_violation": null
+      },
+      "family": "repeated",
+      "input_generation_ms": 237.5969,
+      "sample_parsing_ms": 4.6931
+    },
+    "optimized": {
+      "bonds": 10000,
+      "flows": 81000,
+      "chunk_size": 1000,
+      "shape": {
+        "unique_schedule_signatures": 10,
+        "instruments": {
+          "FIXED_RATE": 7000,
+          "ZERO_COUPON": 1000,
+          "FLOATING_RATE": 2000
+        }
+      },
+      "optimized_s": {
+        "median": 1.0065803,
+        "min": 0.8454631,
+        "max": 1.1260475
+      },
+      "reference_s": {
+        "median": 7.84024,
+        "min": 7.820788,
+        "max": 7.9725285
+      },
+      "optimized_repetitions": 5,
+      "reference_repetitions": 3,
+      "optimized_warmups": 2,
+      "reference_warmups": 1,
+      "speedup": 7.788986134538893,
+      "bonds_per_s": 9934.627172814728,
+      "cash_flows_per_s": 80470.48009979929,
+      "phase_median_ms": {
+        "preparation_ns": 800.1559,
+        "kernel_ns": 19.1024,
+        "materialization_ns": 135.8872,
+        "first_chunk_ns": 98.2793,
+        "warmed_chunks_ns": 896.1708
+      },
+      "paths": {
+        "NUMPY_FLOAT64": 10000
+      },
+      "fallback_reasons": {},
+      "schedule_cache": {
+        "hits": 9990,
+        "misses": 10,
+        "entries": 10,
+        "capacity": 2048,
+        "shallow_bytes": 3168
+      },
+      "discount_cache": {
+        "hits": 23004,
+        "misses": 64,
+        "entries": 64,
+        "capacity": 8192,
+        "shallow_bytes": 15640
+      },
+      "fixing_projection_cache": {
+        "hits": 18981,
+        "misses": 19,
+        "entries": 19,
+        "capacity": 8192,
+        "shallow_bytes": 4296
+      },
+      "accuracy": {
+        "comparisons": 10000,
+        "violations": 0,
+        "metrics": {
+          "dirty_monetary_price": {
+            "absolute": "3.256383745363E-11",
+            "relative": "4.259938036037929423926160803E-16",
+            "worst_bond": "SYNTH-repeated-007877"
+          },
+          "clean_monetary_price": {
+            "absolute": "3.256383745363E-11",
+            "relative": "4.260602146877576425773561521E-16",
+            "worst_bond": "SYNTH-repeated-007877"
+          },
+          "accrued_interest": {
+            "absolute": "0",
+            "relative": "0"
+          },
+          "dirty_per_100": {
+            "absolute": "3.993162080912E-14",
+            "relative": "4.259938036037833769760819067E-16",
+            "worst_bond": "SYNTH-repeated-007877"
+          },
+          "clean_per_100": {
+            "absolute": "3.993162080912E-14",
+            "relative": "4.260602146877480756696038546E-16",
+            "worst_bond": "SYNTH-repeated-007877"
+          },
+          "accrued_per_100": {
+            "absolute": "0",
+            "relative": "0"
+          }
+        },
+        "last_violation": null
+      },
+      "family": "repeated",
+      "input_generation_ms": 223.9928,
+      "sample_parsing_ms": 2.9491
+    }
+  },
+  "yield": {
+    "baseline": {
+      "cases": 120,
+      "runs": 480,
+      "converged": 480,
+      "iteration_median": 62.0,
+      "price_evals_per_solve": 67.44166666666666,
+      "derivative_evals_per_solve": 0.0,
+      "median_ms": 3.2332,
+      "p95_ms": 52.391009999999994,
+      "max_residual": "2.7919671E-18"
+    },
+    "optimized": {
+      "cases": 120,
+      "runs": 480,
+      "converged": 480,
+      "iteration_median": 8.0,
+      "price_evals_per_solve": 20.575,
+      "derivative_evals_per_solve": 15.633333333333333,
+      "median_ms": 1.1194000000000002,
+      "p95_ms": 12.011190000000001,
+      "max_residual": "4.936123E-19"
+    }
+  }
+}

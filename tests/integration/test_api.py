@@ -432,3 +432,19 @@ def test_risk_and_demand_match_engine(client):
     assert client.post(
         "/api/v1/demand/fit", json={"series": sample["demand_observations"][1]}
     ).json()["fit"] == serialize_value(fit_log_log(get_sample_demand_series()[1]))
+
+
+def test_shared_yield_overrides_are_validated_and_immutable():
+    from bond_engine.api.services import apply_yield_overrides
+    from bond_engine.models.enums import CompoundingConvention, DayCountConvention
+
+    context = get_sample_valuation_context()
+    assert apply_yield_overrides(context, None, None) is context
+    changed = apply_yield_overrides(
+        context, DayCountConvention.ACT_360, CompoundingConvention.SIMPLE
+    )
+    assert changed.yield_day_count is DayCountConvention.ACT_360
+    assert changed.yield_compounding is CompoundingConvention.SIMPLE
+    assert changed.model_dump(
+        exclude={"yield_day_count", "yield_compounding"}
+    ) == context.model_dump(exclude={"yield_day_count", "yield_compounding"})

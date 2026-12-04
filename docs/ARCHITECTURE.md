@@ -225,3 +225,8 @@ Tests under `tests/` are organized into five dedicated tiers:
 The digest-pinned Node builder runs `npm ci` and `npm run build`. The Python image installs the package non-editably with uv and locked production dependencies. Its runtime serves both React and FastAPI using one Uvicorn worker and the existing four-slot calculation limit. The image has no Node runtime or development dependency groups.
 
 `BOND_ENGINE_FRONTEND_DIR` points to `/app/frontend`. When set, startup checks for the dashboard entry point, mounts `/assets` through Starlette StaticFiles, and maps the nine known dashboard URLs to the entry point. This keeps missing API routes and static files on their own 404 paths. Local backend development without this variable stays API-only. `BOND_ENGINE_SAMPLE_DIR` points to `/app/data/sample` in Docker. The installed package serves recorded evidence directly, and the market snapshot contains the required historical fixings. The container uses UID/GID 10001 and a Python standard-library health probe against the API health route.
+
+
+### Compact portfolio preparation
+
+Compact market-curve batches reuse a bounded request-local plan of eligible coupon year fractions, earned fractions and binary64 discount factors for fixed-rate and zero-coupon schedules. The request fixes settlement and market data, and the signature captures the schedule and currency. Each position still computes its own Decimal coupon amounts, redemption and accrued interest. Floating-rate and detailed requests continue to build the full cash-flow and accrual objects. The numerical qualification and Decimal fallback protect unsupported inputs.

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, DecimalException, localcontext
 from enum import StrEnum
+from time import perf_counter_ns
 
 from bond_engine.calendars import get_calendar
 from bond_engine.conventions import year_fraction
@@ -150,8 +151,10 @@ def price(
     *,
     market: MarketDataStore | None = None,
     calendar_lookup: CalendarLookup = get_calendar,
+    _timings_ns: list[int] | None = None,
 ) -> PricingResult:
     """Price at settlement using the selected reference method."""
+    started = perf_counter_ns() if _timings_ns is not None else 0
     bond, context = request.bond, request.context
     settlement = context.settlement_date
     with localcontext(working_context()) as arithmetic:
@@ -169,6 +172,9 @@ def price(
                 assert market is not None
                 curve = market.get_discount_curve(bond.currency, curve_id=request.discount_curve_id)
                 at_settlement = discount_factor(curve, settlement)
+            if _timings_ns is not None:
+                prepared = perf_counter_ns()
+                _timings_ns[0] += prepared - started
             rows = []
             for flow in flows:
                 payment = flow.payment_date
@@ -200,7 +206,10 @@ def price(
             clean = dirty - accrued
             dirty_100 = dirty.scaleb(2) / bond.face_value
             accrued_100 = accrued.scaleb(2) / bond.face_value
-            return PricingResult(
+            if _timings_ns is not None:
+                computed = perf_counter_ns()
+                _timings_ns[1] += computed - prepared
+            result = PricingResult(
                 bond_id=bond.bond_id,
                 bond_type=bond.bond_type,
                 currency=bond.currency,
@@ -226,6 +235,9 @@ def price(
                 compounding_frequency=request.compounding_frequency,
                 working_precision=arithmetic.prec,
             )
+            if _timings_ns is not None:
+                _timings_ns[2] += perf_counter_ns() - computed
+            return result
         except DecimalException as exc:
             raise NumericalDomainError(
                 "Price exceeds the supported Decimal arithmetic domain."
@@ -239,6 +251,7 @@ def price_bond(
     *,
     discount_curve_id: str | None = None,
     calendar_lookup: CalendarLookup = get_calendar,
+    _timings_ns: list[int] | None = None,
 ) -> PricingResult:
     return price(
         PricingRequest(
@@ -246,6 +259,7 @@ def price_bond(
         ),
         market=market,
         calendar_lookup=calendar_lookup,
+        _timings_ns=_timings_ns,
     )
 
 
@@ -257,6 +271,7 @@ def price_from_yield(
     compounding_frequency: int | None = None,
     market: MarketDataStore | None = None,
     calendar_lookup: CalendarLookup = get_calendar,
+    _timings_ns: list[int] | None = None,
 ) -> PricingResult:
     return price(
         PricingRequest(
@@ -264,4 +279,5 @@ def price_from_yield(
         ),
         market=market,
         calendar_lookup=calendar_lookup,
+        _timings_ns=_timings_ns,
     )

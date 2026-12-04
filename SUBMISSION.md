@@ -39,9 +39,9 @@ Equivalent compact Python-engine market pricing at 100,000 positions per workloa
 | Repeated templates | 66.496516 | 16.393762 | 4.06× | 6,100 |
 | Heterogeneous terms | 106.018101 | 54.433029 | 1.95× | 1,837 |
 
-Across 222,220 comparisons, zero violations were observed against the metric-specific bound of 1e−9 + 1e−12 × abs(reference). Structural zeros matched exactly. Verification passed 444 automated tests, including 97 QuantLib cases, and checked 19 frozen fixtures. Each launch checks three sample valuations.
+Across 222,220 comparisons, zero violations were observed against the metric-specific bound of 1e−9 + 1e−12 × abs(reference). Structural zeros matched exactly. Verification passed 459 automated tests, including 97 QuantLib cases, and checked 19 frozen fixtures. Each launch checks three sample valuations.
 
-The hardened evaluator completed in 44.041496 s end to end against 180 s. Earlier fresh BuildKit execution took 56.838 s with host uv, Python and the bootstrap image available. See [benchmarks](docs/BENCHMARKS.md).
+The audited v1.3 evaluator completed in 26.662205 s against 180 s. At 100,000 positions, compact preparation reduced hybrid times from 18.240 to 9.503 s repeated and 60.486 to 48.299 s heterogeneous. The safeguarded Decimal yield solver reduced median iterations from 62 to eight. See [benchmarks](docs/BENCHMARKS.md).
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
@@ -49,4 +49,4 @@ Market data and calendars are synthetic. Generic time-based yield covers the sup
 
 ## 8. AI Assistance Audit Log
 
-ChatGPT assisted with project coordination. Antigravity scaffolded the project and backend, Codex audited and implemented engine and integration work, and OpenCode built the dashboard. In the AI-assisted API, middleware cached parsed Decimal JSON on a different request object from the one FastAPI validated. The audit sent an unquoted face value with 21 fractional digits and checked exact preservation, covering a gap in the original string-only test. Parsing now occurs on the route request FastAPI reads. The regression `test_wire_decimal_tokens_and_duplicate_keys` checks precision and duplicate-key rejection. See the [AI audit](docs/AI_AUDIT_LOG.md).
+ChatGPT assisted coordination, Antigravity scaffolded the backend, Codex audited and implemented engine and integration work, and OpenCode built the dashboard. Wire-level regression verifies Decimal preservation and duplicate-key rejection. The final audit verified safeguarded derivatives, compact batch results and the positive target-price boundary. See the [AI audit](docs/AI_AUDIT_LOG.md).

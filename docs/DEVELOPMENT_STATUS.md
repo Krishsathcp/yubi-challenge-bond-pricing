@@ -144,3 +144,7 @@ The candidate completed Windows desktop acceptance. The default launcher visibly
 ## Final security remediation
 
 The release candidate pins React Router 7.18.7, Vite 8.4.1 and Vitest 4.1.12, refreshes the Node builder, and preserves Python 3.12.16 and the financial engine. It adds spreadsheet text protection, trusted hosts, browser-origin and work checks, and hardened Docker launch flags. The isolated suite passed 444 tests, including 97 QuantLib comparisons. See [validation](VALIDATION_REPORT.md#hardened-release-candidate), [benchmarks](BENCHMARKS.md#hardened-evaluator-release-candidate) and [deployment controls](EVALUATOR_EXECUTION.md#local-security-controls).
+
+## v1.3 engine audit
+
+All six findings were reproduced and addressed. The Decimal implied-yield solver uses safeguarded analytical Newton steps. Fixed-rate and zero-coupon compact batches reuse eligible schedule and discount metadata. Reference profiling records executed phases, and nonpositive targets are rejected before adding accrued interest. API yield overrides share one validated helper and CLI doctor reports the deployed capabilities. See [measured results](BENCHMARKS.md#v13-optimization-measurements).

@@ -4,13 +4,25 @@ Yubi Engineering Campus Challenge · Problem 1
 
 The challenge asks for a deterministic, high-throughput engine that handles market data, complex term sheets, day counts, cash-flow schedules, and price elasticity of demand. This repository includes a Decimal reference engine, a qualified NumPy batch path, a CLI, a FastAPI service, and a nine-page React dashboard.
 
-## Quick start
+## Quick Start
 
-Install uv and Docker with a running Linux-container engine. The first build needs access to the image and package registries. Run from the repository root in PowerShell or a POSIX shell.
+### Prerequisites
 
-```powershell
+- Install uv.
+- Install Docker with Linux-container support.
+- On Windows and macOS, start Docker Desktop and wait until the Docker engine is ready.
+- On Linux, ensure the Docker daemon is running.
+- Internet access is required for initial image and dependency downloads.
+
+### One-Command Execution (Equivalent to `make run`)
+
+Run this command from the repository root in PowerShell or a POSIX shell:
+
+```bash
 uv run --no-project --python 3.12.16 python scripts/run_evaluator.py
 ```
+
+This is the primary evaluator command. Docker assigns an available localhost port, so processes using host ports 8000, 3000 or 5173 do not interfere. Make is optional. The official execution requirement is 180 seconds. The v1.3 candidate completed in **26.662205 s** wall-clock with cached Node dependencies and frontend layers and a rebuilt Python environment.
 
 The launcher checks Docker, builds the image, starts the application on a free localhost port, and verifies three sample bonds against frozen Decimal fixtures. It publishes a versioned JSON report, opens **Demo Summary**, and exits with the container running.
 
@@ -58,7 +70,9 @@ Frozen bond terms and versioned market snapshots feed the convention, schedule a
 | Repeated templates | 100,000 | 66.496516 | 16.393762 | 4.06× | 6,100 |
 | Heterogeneous terms | 100,000 | 106.018101 | 54.433029 | 1.95× | 1,837 |
 
-These synthetic workloads compared equivalent compact pricing outputs. There were no tolerance violations across 222,220 full Decimal comparisons. Binary64 comparisons use a metric-specific bound of `1e-9 + 1e-12 * abs(reference)` and exact structural zeros. The release audit passed 398 backend and 46 frontend tests, including 97 QuantLib cases, and verified all 19 frozen fixtures. [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION_REPORT.md)
+These synthetic workloads compared equivalent compact pricing outputs. There were no tolerance violations across 222,220 full Decimal comparisons. Binary64 comparisons use a metric-specific bound of `1e-9 + 1e-12 * abs(reference)` and exact structural zeros. The optimization release audit passed 413 backend and 46 frontend tests, including 97 QuantLib cases, and verified all 19 frozen fixtures. [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION_REPORT.md)
+
+The v1.3 solver and compact portfolio preparation measurements are reported separately from the historical benchmark above. [Optimization measurements](docs/BENCHMARKS.md#v13-optimization-measurements)
 
 ## Repository and API
 
@@ -98,10 +112,10 @@ uv run --locked python -m bond_engine.cli doctor
 uv run --locked python -m bond_engine.cli doctor --json
 ```
 
-Or using `make run` (`make` on Linux/macOS/MinGW):
+Or use the separate diagnostics target (`make` on Linux/macOS/MinGW):
 
 ```bash
-make run
+make doctor
 ```
 
 Inspect the sample bonds' undiscounted payments strictly after settlement with the cash-flow command. JSON encodes Decimal amounts and rates as strings. Omit `--context` to request the full contractual history if the market snapshot supplies every required historical fixing.

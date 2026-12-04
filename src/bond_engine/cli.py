@@ -48,10 +48,10 @@ from bond_engine.pricing import price_bond, price_from_yield
 from bond_engine.schedules import generate_cash_flows
 
 PACKAGE_NAME = "yubi-challenge-bond-pricing"
-ENGINE_PHASE = "phase-9-hybrid-batch-pricing"
+ENGINE_PHASE = "evaluator-release"
 ENGINE_STATUS = (
-    "Phase 9 audited Decimal pricing and hybrid NumPy market batch pricing are available. "
-    "Optimized yield solving and risk analytics are not implemented yet."
+    "Decimal bond pricing, yield solving, risk analytics, demand elasticity, "
+    "hybrid NumPy batch pricing, and the local Docker evaluator are available."
 )
 MONITORED_PACKAGES = (
     "pydantic",

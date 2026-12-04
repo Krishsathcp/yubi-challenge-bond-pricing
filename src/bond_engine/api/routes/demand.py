@@ -17,6 +17,7 @@ from bond_engine.api.schemas import (
 )
 from bond_engine.api.serialization import serialize_value
 from bond_engine.api.services import (
+    apply_yield_overrides,
     enforce_portfolio_limit,
     enforce_portfolio_work,
     get_sample_bonds,
@@ -36,7 +37,6 @@ from bond_engine.demand import (
 from bond_engine.demand.estimation import ArcElasticity
 from bond_engine.demand.evaluation import DEFAULT_PRICE_SHOCKS
 from bond_engine.models.exceptions import InvalidMarketDataError
-from bond_engine.models.valuation import ValuationContext
 from bond_engine.pricing import price_bond
 
 router = APIRouter(route_class=FinancialRoute, prefix="/demand", tags=["demand"])
@@ -94,13 +94,7 @@ def evaluate_portfolio_demand(payload: DemandPortfolioRequest) -> dict[str, Any]
     store = resolve_market_store(payload.market)
     context = resolve_context(payload.context)
 
-    overrides: dict[str, Any] = {}
-    if payload.yield_day_count is not None:
-        overrides["yield_day_count"] = payload.yield_day_count
-    if payload.yield_compounding is not None:
-        overrides["yield_compounding"] = payload.yield_compounding
-    if overrides:
-        context = ValuationContext.model_validate(context.model_dump() | overrides)
+    context = apply_yield_overrides(context, payload.yield_day_count, payload.yield_compounding)
 
     models = (
         list(payload.models)

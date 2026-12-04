@@ -48,7 +48,13 @@ def test_cli_doctor_text() -> None:
     output = result.stdout
     assert "yubi-challenge-bond-pricing" in output
     assert "Pricing implemented: True" in output
-    assert "not implemented yet" in output.lower()
+    for capability in (
+        "yield solving",
+        "risk analytics",
+        "demand elasticity",
+        "local Docker evaluator",
+    ):
+        assert capability.lower() in output.lower()
     assert "Python: 3.12." in output
     assert "pydantic:" in output
     assert "numpy:" in output
@@ -63,7 +69,7 @@ def test_cli_doctor_json() -> None:
     assert payload["package"]["name"] == "yubi-challenge-bond-pricing"
     assert payload["package"]["version"] == __version__
     assert payload["engine"]["pricing_implemented"] is True
-    assert payload["engine"]["phase"] == "phase-9-hybrid-batch-pricing"
+    assert payload["engine"]["phase"] == "evaluator-release"
     assert payload["engine"]["demand_implemented"] is True
     assert payload["runtime"]["python_version"].startswith("3.12.")
     assert "pydantic" in payload["dependencies"]

@@ -1,5 +1,6 @@
 """Implied yields and analytical derivatives for the reference timing model."""
 
+from contextlib import suppress
 from dataclasses import dataclass
 from decimal import Decimal, DecimalException, localcontext
 from enum import StrEnum
@@ -96,6 +97,48 @@ class YieldCashFlows:
                 ) from exc
 
 
+def _price_and_slope(book: YieldCashFlows, rate: Decimal) -> tuple[Decimal, Decimal | None]:
+    """Evaluate the monetary price and its analytical first derivative."""
+    values = book.present_values(rate)
+    price = sum(values, _ZERO)
+    try:
+        if book.convention is CompoundingConvention.PERIODIC:
+            base = (book.frequency + rate) / book.frequency
+            slope = -sum(
+                (pv * time / base for (_, time), pv in zip(book.terms, values, strict=True)), _ZERO
+            )
+        elif book.convention is CompoundingConvention.SIMPLE:
+            slope = -sum(
+                (
+                    pv * time / rate.fma(time, Decimal(1))
+                    for (_, time), pv in zip(book.terms, values, strict=True)
+                ),
+                _ZERO,
+            )
+        else:
+            slope = -sum(
+                (pv * time for (_, time), pv in zip(book.terms, values, strict=True)), _ZERO
+            )
+    except DecimalException:
+        return price, None
+    return price, slope
+
+
+def _newton_candidate(
+    rate: Decimal, residual: Decimal, slope: Decimal | None, lower: Decimal, upper: Decimal
+) -> Decimal | None:
+    if slope is None or not slope.is_finite() or slope >= 0:
+        return None
+    try:
+        step = residual / slope
+        candidate = rate - step
+    except DecimalException:
+        return None
+    if lower < candidate < upper and candidate != rate and abs(step) <= (upper - lower) / 2:
+        return candidate
+    return None
+
+
 def prepare_yield(
     result: PricingResult, context: ValuationContext, *, compounding_frequency: int | None = None
 ) -> YieldCashFlows:
@@ -133,10 +176,11 @@ def prepare_yield(
 
 
 def solve_implied_yield(book: YieldCashFlows, request: YieldRequest) -> YieldResult:
-    """Solve a unique root by deterministic expansion and bisection."""
+    """Solve a unique positive-price target with a safeguarded Decimal iteration."""
     if (
         not isinstance(request.target_price, Decimal)
         or not request.target_price.is_finite()
+        or request.target_price <= 0
         or request.quote_basis not in ("PER_100", "TOTAL_MONETARY")
         or request.price_type not in ("CLEAN", "DIRTY")
     ):
@@ -234,10 +278,11 @@ def _solve(book: YieldCashFlows, request: YieldRequest) -> YieldResult:
             target_dirty_per_100=target,
         )
     tolerance = max(min(Decimal("1e-18"), target * Decimal("1e-10")), target * Decimal("1e-18"))
+    mid = (lower + upper) / 2
     for iteration in range(1, request.max_iterations + 1):
-        mid = (lower + upper) / 2
         try:
-            value = residual(mid)
+            price, slope = _price_and_slope(book, mid)
+            value = price.scaleb(2) / base.face_value - target
         except NumericalDomainError:
             return YieldResult(
                 request,
@@ -252,6 +297,21 @@ def _solve(book: YieldCashFlows, request: YieldRequest) -> YieldResult:
             return YieldResult(
                 request, SolverStatus.CONVERGED, mid, iteration, expansion, value, target
             )
+        if abs(value) <= tolerance:
+            # Certify the original yield-width tolerance around the candidate. Monotonicity
+            # makes a one-sided probe sufficient because mid already supplies the other sign.
+            width = Decimal("1e-20") * max(1, abs(mid))
+            probe = min(upper, mid + width / 2) if value > 0 else max(lower, mid - width / 2)
+            try:
+                crosses = probe != mid and (
+                    (residual(probe) <= 0) if value > 0 else (residual(probe) >= 0)
+                )
+            except (DecimalException, NumericalDomainError):
+                crosses = False
+            if crosses:
+                return YieldResult(
+                    request, SolverStatus.CONVERGED, mid, iteration, expansion, value, target
+                )
         if mid in (lower, upper):
             return YieldResult(
                 request,
@@ -265,6 +325,14 @@ def _solve(book: YieldCashFlows, request: YieldRequest) -> YieldResult:
             lower = mid
         else:
             upper = mid
+        candidate = None
+        if slope is not None and iteration % 8:
+            with suppress(DecimalException):
+                candidate = _newton_candidate(
+                    mid, value, slope.scaleb(2) / base.face_value, lower, upper
+                )
+        # A periodic midpoint guarantees contraction even for a series of poor Newton steps.
+        mid = candidate if candidate is not None else (lower + upper) / 2
     return YieldResult(
         request,
         SolverStatus.ITERATION_LIMIT,

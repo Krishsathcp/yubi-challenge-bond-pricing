@@ -232,3 +232,52 @@ def test_floating_sample_frozen_projection_and_signed_rejection():
             YieldRequest(Decimal(100)),
             market=MarketDataStore(snapshot.model_copy(update={"fixings": ()})),
         )
+
+
+@pytest.mark.parametrize(
+    "convention,frequency", [("SIMPLE", None), ("PERIODIC", 4), ("CONTINUOUS", None)]
+)
+def test_solver_slope_matches_independent_price_difference(convention, frequency):
+    from bond_engine.analytics.yields import _price_and_slope
+
+    bond, ctx, rate = fixed(), context(convention), Decimal("-0.011")
+    result = price_from_yield(bond, rate, ctx, compounding_frequency=frequency)
+    book = prepare_yield(result, ctx, compounding_frequency=frequency)
+    with localcontext() as ctx:
+        ctx.prec = 28
+        step = Decimal("1e-8")
+        value, slope = _price_and_slope(book, rate)
+        numerical = (book.dirty_price(rate + step) - book.dirty_price(rate - step)) / (2 * step)
+        assert value == result.dirty_monetary_price
+        assert abs(slope - numerical) <= abs(slope) * Decimal("1e-14")
+
+
+@pytest.mark.parametrize("target_type", ["CLEAN", "DIRTY"])
+@pytest.mark.parametrize("target", [Decimal("-0.01"), Decimal(0)])
+def test_nonpositive_target_rejected_even_with_positive_accrual(target_type, target):
+    ctx = context(settlement="2021-07-01")
+    result = price_from_yield(fixed(), Decimal("0.03"), ctx)
+    assert result.accrued_per_100 > abs(target)
+    solved = solve_implied_yield(
+        prepare_yield(result, ctx), YieldRequest(target, price_type=target_type)
+    )
+    assert solved.status is SolverStatus.INVALID_TARGET
+
+
+def test_safeguard_rejects_unsuitable_steps_and_bisects(monkeypatch):
+    from bond_engine.analytics import yields
+
+    for slope in (None, Decimal("0"), Decimal("-1e-999999"), Decimal("NaN")):
+        assert (
+            yields._newton_candidate(Decimal("0.1"), Decimal(1), slope, Decimal(0), Decimal("0.2"))
+            is None
+        )
+    monkeypatch.setattr(yields, "_newton_candidate", lambda *_: None)
+    ctx, rate = context(), Decimal("0.045123456789")
+    result = price_from_yield(fixed(), rate, ctx)
+    book = prepare_yield(result, ctx)
+    request = YieldRequest(result.dirty_per_100)
+    solved = solve_implied_yield(book, request)
+    assert solved == solve_implied_yield(book, request)
+    assert solved.status is SolverStatus.CONVERGED
+    assert abs(solved.annual_yield - rate) < Decimal("1e-19")

@@ -104,3 +104,7 @@ This log records key architectural decisions, trade-offs, and rationale for `yub
 - **Status:** Accepted (Phase 2)
 - **Decision:** Prohibit cross-currency discount curve substitution, reject future fixing lookups (`fixing_date > as_of_date`) with `InvalidDateRangeError`, and raise `MissingHistoricalFixingError` instead of substituting projected forward rates.
 - **Rationale:** Silent fallbacks mask configuration bugs and produce plausible-looking but financially invalid valuations.
+
+## v1.3 performance decisions
+
+Retain Python and Decimal for authoritative yields. Safeguard the analytical Newton step with a sign-changing bracket and retain bisection. Keep compact fixed-rate and zero-coupon preparation request-local, and reuse only schedule-derived metadata. Keep floating-rate projection and detailed materialization on the existing general path.

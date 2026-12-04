@@ -22,11 +22,28 @@ from bond_engine.market_data import (
     load_valuation_context_json,
 )
 from bond_engine.models.bonds import BondSpec, FloatingRateBond, ZeroCouponBond
+from bond_engine.models.enums import CompoundingConvention, DayCountConvention
 from bond_engine.models.valuation import ValuationContext
 
 SAMPLE_DIR = Path(
     environ.get("BOND_ENGINE_SAMPLE_DIR", Path(__file__).resolve().parents[3] / "data" / "sample")
 )
+
+
+def apply_yield_overrides(
+    context: ValuationContext,
+    yield_day_count: DayCountConvention | None,
+    yield_compounding: CompoundingConvention | None,
+) -> ValuationContext:
+    """Apply supplied yield conventions to a validated copy of the context."""
+    if yield_day_count is None and yield_compounding is None:
+        return context
+    overrides = {}
+    if yield_day_count is not None:
+        overrides["yield_day_count"] = yield_day_count
+    if yield_compounding is not None:
+        overrides["yield_compounding"] = yield_compounding
+    return ValuationContext.model_validate(context.model_dump() | overrides)
 
 
 def estimated_coupon_periods(bond: BondSpec) -> int:

@@ -23,3 +23,5 @@ Use **Execution Summary** to return to the run report and the printed Docker sto
 ## Release walkthrough
 
 Dismiss the Execution Summary with Enter Dashboard, X, or Escape. It stays over Overview until dismissed, and the sidebar reopens it. In Portfolio Batch Pricing, download either three-instrument template and expand the format guide. The equivalent JSON and CSV files validate to the same fixed-rate, zero-coupon and floating-rate terms and produce identical batch rows under identical settings. Spreadsheet exports prefix formula-like text fields while preserving exact Decimal columns and original JSON. The health indicator retries failed probes automatically. The printed Docker stop command ends the evaluator instance.
+
+The v1.3 CLI doctor describes all implemented financial paths. In Risk Analytics, implied yield uses safeguarded Decimal iteration and requires a positive target. Compact fixed and zero-coupon batches avoid allocating full cash-flow detail; select detailed output to inspect complete cash-flow rows.

@@ -293,3 +293,28 @@ def test_json_rows_replay_across_processes_and_chunk_sizes():
     invalid = subprocess.run([*base, "--yield="], cwd=ROOT, capture_output=True, check=False)
     assert invalid.returncode == 1
     assert json.loads(invalid.stdout)["error_type"] == "NumericalDomainError"
+
+
+@pytest.mark.parametrize("mode", [BatchMode.REFERENCE, BatchMode.OPTIMIZED])
+@pytest.mark.parametrize("size", [0, 1, 3])
+def test_profile_chunk_accounting(mode, size):
+    from bond_engine.api.services import (
+        get_sample_bonds,
+        get_sample_market_snapshot,
+        get_sample_valuation_context,
+    )
+
+    bonds = get_sample_bonds()[:size]
+    context = get_sample_valuation_context()
+    market = MarketDataStore(get_sample_market_snapshot())
+    timed = price_batch(bonds, market, context, mode=mode, chunk_size=2, profile=True)
+    plain = price_batch(bonds, market, context, mode=mode, chunk_size=2)
+    assert timed.rows == plain.rows and plain.timings is None
+    profile = timed.timings
+    phases = profile.preparation_ns + profile.kernel_ns + profile.materialization_ns
+    assert bool(phases) is bool(size)
+    assert bool(profile.first_chunk_ns) is bool(size)
+    assert bool(profile.warmed_chunks_ns) is (size > 2)
+    assert phases <= profile.first_chunk_ns + profile.warmed_chunks_ns
+    if mode is BatchMode.REFERENCE:
+        assert profile.peak_kernel_array_bytes_bound == 0

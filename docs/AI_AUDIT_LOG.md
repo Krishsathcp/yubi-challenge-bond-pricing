@@ -150,3 +150,7 @@ Codex implemented the launcher and its Decimal report checks in Phase 14A and th
 ## Final security and publication work
 
 Codex reviewed the prospective release inventory and reachable Git history for credential patterns, reviewed application and build paths, and ran npm audit, pip-audit and Trivy. Codex updated the frontend toolchain from the advisory evidence, added focused security tests, applied local deployment controls and reran the locked suites and evaluator. Scanner reports describe affected components and cannot establish complete security. The quantitative algorithms, tolerances and frozen financial references retain their earlier independently verified behavior.
+
+## v1.3 independent review
+
+Codex reproduced the bisection and preparation profiles, implemented the numerical and Python hot-path changes, verified all portfolio rows and reran the financial, deployment and security regressions. The archived baseline and new results are distinguished in the benchmark report. The earlier frozen financial fixtures were preserved.

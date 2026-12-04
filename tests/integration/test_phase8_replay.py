@@ -196,5 +196,7 @@ def test_reference_cases_match_independent_amounts_and_entitlement():
             assert solution.status == "CONVERGED"
             assert abs(solution.annual_yield - Decimal(entry["annual_yield"])) < Decimal("1e-18")
         else:
-            assert solution.status == "INACTIVE"
+            assert price.dirty_per_100 == 0
+            assert solution.status == "INVALID_TARGET"
+            assert solve_implied_yield(book, YieldRequest(Decimal(1))).status == "INACTIVE"
             assert bond_demand_scenarios(price, None).status == "INACTIVE_BOND"

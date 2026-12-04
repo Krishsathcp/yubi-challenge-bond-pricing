@@ -182,3 +182,23 @@ The candidate's separate Windows acceptance run measured 21.344 s internally. Th
 ## Hardened evaluator release candidate
 
 On December 4, 2026, the documented command on Windows with a Linux Docker engine completed in **44.041496 s** external wall time, with **42.907 s** measured internally. Docker build took **37.938 s**, readiness **4.235 s** and frozen sample comparison **0.156 s**. The run reused the refreshed Node base from the preceding build attempt. npm installation, the Python environment and application layers were rebuilt, and the browser opened. The terminating full replay took **9.875 s**, including build and shutdown. These measurements are independent of the historical engine benchmark and the earlier **56.838 s** fresh isolated BuildKit run.
+
+## v1.3 optimization measurements
+
+Baseline commit `93c2f92856874dc77d5136c11c5a6947a047a151` and candidate used the same Windows host, Python 3.12.16, NumPy 2.5.5, 1,000-position chunks, seeded portfolio generator and precision policy. Rows show medians from the existing harness. The 100,000-position reference workload ran once per variant. The original series overlapped local verification activity. A sequential follow-up checked the inconsistent 10,000 repeated-template result. Treat the timing ratios as observations on this host.
+
+| Family | Positions | Baseline optimized (s) | Candidate optimized (s) | Candidate Decimal (s) | Preparation before → after (s) | Candidate positions/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| repeated | 1,000 | 0.124 | 0.106 | 0.856 | 0.105 → 0.086 | 9,436 |
+| repeated | 10,000 | 1.608 | 1.987 | 9.327 | 1.466 → 1.555 | 5,033 |
+| repeated | 100,000 | 18.240 | 9.503 | 78.812 | 16.539 → 8.125 | 10,523 |
+| heterogeneous | 1,000 | 0.500 | 0.413 | 0.762 | 0.474 → 0.393 | 2,419 |
+| heterogeneous | 10,000 | 5.757 | 4.573 | 11.439 | 5.552 → 4.339 | 2,187 |
+| heterogeneous | 100,000 | 60.486 | 48.299 | 118.120 | 57.836 → 44.912 | 2,070 |
+| Repeated sequential recheck | 10,000 | 2.435 | 1.007 | 7.840 | 2.236 → 0.800 | 9,935 |
+
+All 222,000 positions across the six candidate workloads were compared with Decimal using the existing metric bounds. There were zero tolerance violations. The [full observations](engine-optimization-benchmarks.json) include ranges, repetitions, phase timings, cache activity, fallback counts and maximum differences. Aggregate memory was not sampled in these runs. Historical Phase 9 results remain separate above.
+
+Across 120 cases covering all ten instruments, all three yield conventions, negative and near-zero yields and higher rates, both solvers converged on all 480 timed solves. Median iterations fell from 62 to eight. Mean price evaluations fell from 67.44 to 20.58, including 15.63 derivative evaluations per solve in the candidate. Median latency fell from 3.2332 to 1.1194 ms (2.89×), and p95 from 52.3910 to 12.0112 ms. Maximum absolute residual per 100 fell from 2.7919671e-18 to 4.936123e-19.
+
+The profiled 1,000-position baseline spent 0.463 of 0.490 s in full preparation; this instrumented result is distinct from wall-clock timings. It included 8,000 coupon products and only ten schedule generations. The uninstrumented batch timing gave 8,063 positions/s, compared with the audit's reported 5,031 on its unspecified workload. The compact path removes full cash-flow and accrual objects for eligible instruments and reuses settlement discount vectors. Reference profiling now records preparation, calculation and materialization. Optimized fallback time is included in its materialization phase. Array-byte reporting applies only to the NumPy kernel.

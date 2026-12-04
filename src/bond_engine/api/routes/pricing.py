@@ -22,6 +22,7 @@ from bond_engine.api.schemas import (
 )
 from bond_engine.api.serialization import serialize_value
 from bond_engine.api.services import (
+    apply_yield_overrides,
     enforce_portfolio_limit,
     enforce_portfolio_work,
     resolve_context,
@@ -33,7 +34,6 @@ from bond_engine.market_data.access import MarketDataStore
 from bond_engine.market_data.ingestion import parse_bonds_csv
 from bond_engine.models.bonds import BondSpec, FloatingRateBond
 from bond_engine.models.exceptions import InvalidMarketDataError
-from bond_engine.models.valuation import ValuationContext
 from bond_engine.pricing import price_bond, price_from_yield
 from bond_engine.schedules import generate_cash_flows
 
@@ -126,13 +126,7 @@ def compute_cashflows(payload: CashFlowsRequest) -> CashFlowsResponse:
 def price_single_bond(payload: PriceRequestPayload) -> PriceResponse:
     """Price a single bond using market curves or an explicit annualized yield."""
     context = resolve_context(payload.context)
-    overrides: dict[str, Any] = {}
-    if payload.yield_day_count is not None:
-        overrides["yield_day_count"] = payload.yield_day_count
-    if payload.yield_compounding is not None:
-        overrides["yield_compounding"] = payload.yield_compounding
-    if overrides:
-        context = ValuationContext.model_validate(context.model_dump() | overrides)
+    context = apply_yield_overrides(context, payload.yield_day_count, payload.yield_compounding)
     if payload.annual_yield is None and any(
         value is not None
         for value in (
