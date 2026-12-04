@@ -1,0 +1,125 @@
+[
+  {
+    "scope": {
+      "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+      "currency": "USD",
+      "quantity_unit": "BOND_UNITS",
+      "investor_segment": "fictional-demo",
+      "regime": "exact-inelastic",
+      "source_type": "synthetic",
+      "source_id": "exact-inelastic"
+    },
+    "observations": [
+      {
+        "observation_id": "A",
+        "observation_date": "2026-06-01",
+        "price": "64",
+        "quantity": "10500"
+      },
+      {
+        "observation_id": "B",
+        "observation_date": "2026-06-02",
+        "price": "100",
+        "quantity": "8400"
+      },
+      {
+        "observation_id": "C",
+        "observation_date": "2026-06-03",
+        "price": "144",
+        "quantity": "7000"
+      },
+      {
+        "observation_id": "D",
+        "observation_date": "2026-06-04",
+        "price": "196",
+        "quantity": "6000"
+      }
+    ]
+  },
+  {
+    "scope": {
+      "bond_id": "SYNTH-USD-ZERO-04",
+      "currency": "USD",
+      "quantity_unit": "BOND_UNITS",
+      "investor_segment": "fictional-demo",
+      "regime": "noisy-unit",
+      "source_type": "synthetic",
+      "source_id": "noisy-unit"
+    },
+    "observations": [
+      {
+        "observation_id": "A",
+        "observation_date": "2026-06-01",
+        "price": "80",
+        "quantity": "12750"
+      },
+      {
+        "observation_id": "B",
+        "observation_date": "2026-06-02",
+        "price": "90",
+        "quantity": "10800"
+      },
+      {
+        "observation_id": "C",
+        "observation_date": "2026-06-03",
+        "price": "100",
+        "quantity": "10100"
+      },
+      {
+        "observation_id": "D",
+        "observation_date": "2026-06-04",
+        "price": "110",
+        "quantity": "8850"
+      },
+      {
+        "observation_id": "E",
+        "observation_date": "2026-06-05",
+        "price": "125",
+        "quantity": "8200"
+      },
+      {
+        "observation_id": "F",
+        "observation_date": "2026-06-06",
+        "price": "150",
+        "quantity": "6500"
+      }
+    ]
+  },
+  {
+    "scope": {
+      "bond_id": "SYNTH-USD-FRN-HIST-05",
+      "currency": "USD",
+      "quantity_unit": "FACE_NOTIONAL",
+      "investor_segment": "fictional-demo",
+      "regime": "exact-elastic",
+      "source_type": "synthetic",
+      "source_id": "exact-elastic"
+    },
+    "observations": [
+      {
+        "observation_id": "A",
+        "observation_date": "2026-06-01",
+        "price": "50",
+        "quantity": "25600"
+      },
+      {
+        "observation_id": "B",
+        "observation_date": "2026-06-02",
+        "price": "100",
+        "quantity": "6400"
+      },
+      {
+        "observation_id": "C",
+        "observation_date": "2026-06-03",
+        "price": "200",
+        "quantity": "1600"
+      },
+      {
+        "observation_id": "D",
+        "observation_date": "2026-06-04",
+        "price": "400",
+        "quantity": "400"
+      }
+    ]
+  }
+]

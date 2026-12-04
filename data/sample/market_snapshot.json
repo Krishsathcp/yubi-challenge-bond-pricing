@@ -1,0 +1,103 @@
+{
+  "snapshot_id": "SYNTH-SNAP-2026-06-15",
+  "schema_version": "1.0.0",
+  "as_of_date": "2026-06-15",
+  "provenance": "synthetic-phase2-sample-do-not-use-as-live-market-data",
+  "discount_curves": [
+    {
+      "curve_id": "SYNTH-USD-OIS",
+      "currency": "USD",
+      "as_of_date": "2026-06-15",
+      "value_type": "DISCOUNT_FACTOR",
+      "day_count": "ACT/365F",
+      "compounding": "CONTINUOUS",
+      "interpolation": "LOG_LINEAR_DF",
+      "extrapolation": "FLAT_ZERO",
+      "nodes": [
+        {"node_date": "2026-06-15", "value": "1.0"},
+        {"node_date": "2026-09-15", "value": "0.9888"},
+        {"node_date": "2027-06-15", "value": "0.9560"},
+        {"node_date": "2029-06-15", "value": "0.8780"},
+        {"node_date": "2033-06-15", "value": "0.7420"}
+      ]
+    },
+    {
+      "curve_id": "SYNTH-INR-DISC",
+      "currency": "INR",
+      "as_of_date": "2026-06-15",
+      "value_type": "ZERO_RATE",
+      "day_count": "ACT/365F",
+      "compounding": "CONTINUOUS",
+      "interpolation": "LINEAR_ZERO",
+      "extrapolation": "FLAT_ZERO",
+      "nodes": [
+        {"node_date": "2026-09-15", "value": "0.0650"},
+        {"node_date": "2027-06-15", "value": "0.0675"},
+        {"node_date": "2029-06-15", "value": "0.0705"},
+        {"node_date": "2031-06-15", "value": "0.0725"}
+      ]
+    },
+    {
+      "curve_id": "SYNTH-EUR-NEG-DF",
+      "currency": "EUR",
+      "as_of_date": "2026-06-15",
+      "value_type": "DISCOUNT_FACTOR",
+      "day_count": "ACT/365F",
+      "compounding": "CONTINUOUS",
+      "interpolation": "LOG_LINEAR_DF",
+      "extrapolation": "FLAT_ZERO",
+      "nodes": [
+        {"node_date": "2026-06-15", "value": "1.0"},
+        {"node_date": "2027-06-15", "value": "1.0040"},
+        {"node_date": "2028-06-15", "value": "1.0075"},
+        {"node_date": "2030-06-15", "value": "1.0020"}
+      ]
+    }
+  ],
+  "projection_curves": [
+    {
+      "index_name": "SYNTH_SOFR_3M",
+      "index_day_count": "ACT/360",
+      "curve": {
+        "curve_id": "SYNTH-SOFR-3M-FWD",
+        "currency": "USD",
+        "as_of_date": "2026-06-15",
+        "value_type": "ZERO_RATE",
+        "day_count": "ACT/360",
+        "compounding": "SIMPLE",
+        "interpolation": "LINEAR_ZERO",
+        "extrapolation": "FLAT_ZERO",
+        "nodes": [
+          {"node_date": "2026-09-15", "value": "0.0440"},
+          {"node_date": "2027-06-15", "value": "0.0425"},
+          {"node_date": "2028-06-15", "value": "0.0410"}
+        ]
+      }
+    },
+    {
+      "index_name": "SYNTH_MIBOR_3M",
+      "index_day_count": "ACT/365F",
+      "curve": {
+        "curve_id": "SYNTH-MIBOR-3M-FWD",
+        "currency": "INR",
+        "as_of_date": "2026-06-15",
+        "value_type": "ZERO_RATE",
+        "day_count": "ACT/365F",
+        "compounding": "SIMPLE",
+        "interpolation": "LINEAR_ZERO",
+        "extrapolation": "FLAT_ZERO",
+        "nodes": [
+          {"node_date": "2026-09-15", "value": "0.0660"},
+          {"node_date": "2027-06-15", "value": "0.0675"},
+          {"node_date": "2029-06-15", "value": "0.0695"}
+        ]
+      }
+    }
+  ],
+  "fixings": [
+    {"index_name": "SYNTH_SOFR_3M", "fixing_date": "2026-03-13", "rate": "0.0455"},
+    {"index_name": "SYNTH_SOFR_3M", "fixing_date": "2026-06-11", "rate": "0.0443"},
+    {"index_name": "SYNTH_SOFR_3M", "fixing_date": "2026-06-12", "rate": "0.0442"},
+    {"index_name": "SYNTH_MIBOR_3M", "fixing_date": "2026-06-12", "rate": "0.0658"}
+  ]
+}

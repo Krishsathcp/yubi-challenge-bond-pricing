@@ -1,0 +1,828 @@
+{
+  "schema_version": 1,
+  "provenance": "Decimal-engine regression fixtures. Synthetic inputs, not market prices.",
+  "decimal_policy": "28 significant digits, half-even, inexact underflow trapped",
+  "market_portfolio": {
+    "method": "MARKET_CURVE",
+    "bonds_file": "data/sample/bonds.json",
+    "market_file": "data/sample/market_snapshot.json",
+    "context_file": "data/sample/valuation_context.json",
+    "expected_in_input_order": [
+      {
+        "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "1022.634499585692186744352625",
+        "clean_monetary": "1022.346828352815474415585502",
+        "accrued_monetary": "0.2876712328767123287671232876",
+        "dirty_per_100": "102.2634499585692186744352625",
+        "clean_per_100": "102.2346828352815474415585502",
+        "eligible_cash_flow_count": 4,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2027-06-15",
+            "payment_date": "2027-06-15",
+            "amount": "52.500000"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2029-06-15",
+            "payment_date": "2029-06-15",
+            "amount": "1000.000"
+          }
+        ]
+      },
+      {
+        "bond_id": "SYNTH-USD-FIXED-SEMI-02",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "1014.802645750696410388926055",
+        "clean_monetary": "1010.767319663739888649795620",
+        "accrued_monetary": "4.035326086956521739130434783",
+        "dirty_per_100": "101.4802645750696410388926055",
+        "clean_per_100": "101.0767319663739888649795620",
+        "eligible_cash_flow_count": 15,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2026-11-15",
+            "payment_date": "2026-11-16",
+            "amount": "22.500000"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2033-05-15",
+            "payment_date": "2033-05-16",
+            "amount": "1000.000"
+          }
+        ]
+      },
+      {
+        "bond_id": "SYNTH-INR-FIXED-QTR-03",
+        "currency": "INR",
+        "status": "ACTIVE",
+        "dirty_monetary": "103541.2950355576301854427670",
+        "clean_monetary": "102186.3635287083151169496163",
+        "accrued_monetary": "1354.931506849315068493150685",
+        "dirty_per_100": "103.541295035557630185442767",
+        "clean_per_100": "102.1863635287083151169496163",
+        "eligible_cash_flow_count": 16,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2026-07-15",
+            "payment_date": "2026-07-15",
+            "amount": "1957.123287671232876712328767"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2030-01-15",
+            "payment_date": "2030-01-15",
+            "amount": "100000.000"
+          }
+        ]
+      },
+      {
+        "bond_id": "SYNTH-USD-ZERO-04",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "933.2457951387130482381593527",
+        "clean_monetary": "933.2457951387130482381593527",
+        "accrued_monetary": "0",
+        "dirty_per_100": "93.32457951387130482381593527",
+        "clean_per_100": "93.32457951387130482381593527",
+        "eligible_cash_flow_count": 1,
+        "selected_payments": [
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2028-01-10",
+            "payment_date": "2028-01-10",
+            "amount": "1000.000"
+          }
+        ]
+      },
+      {
+        "bond_id": "SYNTH-USD-FRN-HIST-05",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "10157.76001200490672041608778",
+        "clean_monetary": "10154.60445644935116486053222",
+        "accrued_monetary": "3.155555555555555555555555556",
+        "dirty_per_100": "101.5776001200490672041608778",
+        "clean_per_100": "101.5460445644935116486053222",
+        "eligible_cash_flow_count": 8,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2026-09-15",
+            "payment_date": "2026-09-15",
+            "amount": "145.1555555555555555555555556"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2028-03-15",
+            "payment_date": "2028-03-15",
+            "amount": "10000.000"
+          }
+        ]
+      },
+      {
+        "bond_id": "SYNTH-INR-FRN-PROJ-06",
+        "currency": "INR",
+        "status": "ACTIVE",
+        "dirty_monetary": "102122.6681365259615702504975",
+        "clean_monetary": "102078.3941639232218442231002",
+        "accrued_monetary": "44.27397260273972602739726027",
+        "dirty_per_100": "102.1226681365259615702504975",
+        "clean_per_100": "102.0783941639232218442231002",
+        "eligible_cash_flow_count": 13,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2026-09-15",
+            "payment_date": "2026-09-15",
+            "amount": "2036.602739726027397260273973"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2029-06-15",
+            "payment_date": "2029-06-15",
+            "amount": "100000.000"
+          }
+        ]
+      },
+      {
+        "bond_id": "SYNTH-USD-EOM-07",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "1019.500596783347013070926617",
+        "clean_monetary": "1005.233930116680346404259950",
+        "accrued_monetary": "14.26666666666666666666666667",
+        "dirty_per_100": "101.9500596783347013070926617",
+        "clean_per_100": "100.5233930116680346404259950",
+        "eligible_cash_flow_count": 5,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2026-08-31",
+            "payment_date": "2026-08-31",
+            "amount": "24.000000"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2028-02-29",
+            "payment_date": "2028-02-29",
+            "amount": "1000.000"
+          }
+        ]
+      },
+      {
+        "bond_id": "SYNTH-USD-SHORT-FRONT-08",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "1023.447283441827870864633795",
+        "clean_monetary": "1023.169505664050093086856017",
+        "accrued_monetary": "0.2777777777777777777777777778",
+        "dirty_per_100": "102.3447283441827870864633795",
+        "clean_per_100": "102.3169505664050093086856017",
+        "eligible_cash_flow_count": 9,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2026-12-15",
+            "payment_date": "2026-12-15",
+            "amount": "25.00000"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2030-06-15",
+            "payment_date": "2030-06-17",
+            "amount": "1000.000"
+          }
+        ]
+      },
+      {
+        "bond_id": "SYNTH-INR-LONG-BACK-09",
+        "currency": "INR",
+        "status": "ACTIVE",
+        "dirty_monetary": "100201.5832522709471349892685",
+        "clean_monetary": "100161.8572248736868610166658",
+        "accrued_monetary": "39.72602739726027397260273972",
+        "dirty_per_100": "100.2015832522709471349892685",
+        "clean_per_100": "100.1618572248736868610166658",
+        "eligible_cash_flow_count": 7,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2026-12-15",
+            "payment_date": "2026-12-15",
+            "amount": "3634.931506849315068493150685"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2029-09-15",
+            "payment_date": "2029-09-14",
+            "amount": "100000.000"
+          }
+        ]
+      },
+      {
+        "bond_id": "SYNTH-EUR-NEG-YIELD-10",
+        "currency": "EUR",
+        "status": "ACTIVE",
+        "dirty_monetary": "1016.064684591535112821286238",
+        "clean_monetary": "1013.968794180576208711697197",
+        "accrued_monetary": "2.095890410958904109589041096",
+        "dirty_per_100": "101.6064684591535112821286238",
+        "clean_per_100": "101.3968794180576208711697197",
+        "eligible_cash_flow_count": 3,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2027-01-15",
+            "payment_date": "2027-01-15",
+            "amount": "5.000000"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2028-01-15",
+            "payment_date": "2028-01-15",
+            "amount": "1000.000"
+          }
+        ]
+      }
+    ]
+  },
+  "explicit_yield_cases": [
+    {
+      "method": "EXPLICIT_YIELD",
+      "bond": {
+        "bond_id": "AUDIT-EOM-PAR",
+        "currency": "EUR",
+        "face_value": "5000",
+        "issue_date": "2024-04-30",
+        "maturity_date": "2026-04-30",
+        "redemption_factor": "1",
+        "day_count": "30E/360",
+        "business_day": "PRECEDING",
+        "calendar_id": "WEEKENDS_ONLY",
+        "settlement_lag": 0,
+        "end_of_month": true,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "FIXED_RATE",
+        "coupon_rate": "0.06",
+        "coupon_frequency": "SEMIANNUAL"
+      },
+      "context": {
+        "valuation_date": "2024-04-30",
+        "settlement_date": "2024-04-30",
+        "snapshot_id": "REFERENCE_NO_MARKET",
+        "snapshot_version": null,
+        "yield_compounding": "PERIODIC",
+        "yield_day_count": "30E/360",
+        "rounding_policy": {
+          "working_precision": 28,
+          "price_decimal_places": 6,
+          "rate_decimal_places": 8,
+          "amount_decimal_places": 4,
+          "rounding_mode": "HALF_UP"
+        },
+        "price_quote_basis": "PER_100"
+      },
+      "annual_yield": "0.06",
+      "compounding_frequency": 2,
+      "independent_check": "Semiannual par under matching 30E/360 and par redemption.",
+      "expected": {
+        "bond_id": "AUDIT-EOM-PAR",
+        "currency": "EUR",
+        "status": "ACTIVE",
+        "dirty_monetary": "5000.000000000000000000000000",
+        "clean_monetary": "5000.000000000000000000000000",
+        "accrued_monetary": "0",
+        "dirty_per_100": "100.0000000000000000000000",
+        "clean_per_100": "100.0000000000000000000000",
+        "eligible_cash_flow_count": 5,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2024-10-31",
+            "payment_date": "2024-10-31",
+            "amount": "150.000"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2026-04-30",
+            "payment_date": "2026-04-30",
+            "amount": "5000"
+          }
+        ]
+      }
+    },
+    {
+      "method": "EXPLICIT_YIELD",
+      "bond": {
+        "bond_id": "AUDIT-NEGATIVE-NONPAR",
+        "currency": "USD",
+        "face_value": "1000",
+        "issue_date": "2021-01-01",
+        "maturity_date": "2022-01-01",
+        "redemption_factor": "1.05",
+        "day_count": "30E/360",
+        "business_day": "UNADJUSTED",
+        "calendar_id": "WEEKENDS_ONLY",
+        "settlement_lag": 0,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "ZERO_COUPON",
+        "coupon_frequency": "ZERO"
+      },
+      "context": {
+        "valuation_date": "2021-01-01",
+        "settlement_date": "2021-01-01",
+        "snapshot_id": "REFERENCE_NO_MARKET",
+        "snapshot_version": null,
+        "yield_compounding": "SIMPLE",
+        "yield_day_count": "30E/360",
+        "rounding_policy": {
+          "working_precision": 28,
+          "price_decimal_places": 6,
+          "rate_decimal_places": 8,
+          "amount_decimal_places": 4,
+          "rounding_mode": "HALF_UP"
+        },
+        "price_quote_basis": "PER_100"
+      },
+      "annual_yield": "-0.2",
+      "compounding_frequency": null,
+      "independent_check": "One-year simple discount: 1050 / 0.8 = 1312.5.",
+      "expected": {
+        "bond_id": "AUDIT-NEGATIVE-NONPAR",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "1312.5000",
+        "clean_monetary": "1312.5000",
+        "accrued_monetary": "0",
+        "dirty_per_100": "131.25",
+        "clean_per_100": "131.25",
+        "eligible_cash_flow_count": 1,
+        "selected_payments": [
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2022-01-01",
+            "payment_date": "2022-01-01",
+            "amount": "1050.00"
+          }
+        ]
+      }
+    },
+    {
+      "method": "EXPLICIT_YIELD",
+      "bond": {
+        "bond_id": "AUDIT-BEFORE-EARLY-PAYMENT",
+        "currency": "USD",
+        "face_value": "1000",
+        "issue_date": "2021-01-01",
+        "maturity_date": "2023-01-01",
+        "redemption_factor": "1",
+        "day_count": "30E/360",
+        "business_day": "PRECEDING",
+        "calendar_id": "WEEKENDS_ONLY",
+        "settlement_lag": 0,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "FIXED_RATE",
+        "coupon_rate": "0.05",
+        "coupon_frequency": "ANNUAL"
+      },
+      "context": {
+        "valuation_date": "2021-12-30",
+        "settlement_date": "2021-12-30",
+        "snapshot_id": "REFERENCE_NO_MARKET",
+        "snapshot_version": null,
+        "yield_compounding": "SIMPLE",
+        "yield_day_count": "30E/360",
+        "rounding_policy": {
+          "working_precision": 28,
+          "price_decimal_places": 6,
+          "rate_decimal_places": 8,
+          "amount_decimal_places": 4,
+          "rounding_mode": "HALF_UP"
+        },
+        "price_quote_basis": "PER_100"
+      },
+      "annual_yield": "0",
+      "compounding_frequency": null,
+      "independent_check": "Three eligible rows and accrued coupon 50 * 359 / 360.",
+      "expected": {
+        "bond_id": "AUDIT-BEFORE-EARLY-PAYMENT",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "1100.00",
+        "clean_monetary": "1050.138888888888888888888889",
+        "accrued_monetary": "49.86111111111111111111111111",
+        "dirty_per_100": "110",
+        "clean_per_100": "105.0138888888888888888888889",
+        "eligible_cash_flow_count": 3,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2022-01-01",
+            "payment_date": "2021-12-31",
+            "amount": "50.00"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2023-01-01",
+            "payment_date": "2022-12-30",
+            "amount": "1000"
+          }
+        ]
+      }
+    },
+    {
+      "method": "EXPLICIT_YIELD",
+      "bond": {
+        "bond_id": "AUDIT-ON-EARLY-PAYMENT",
+        "currency": "USD",
+        "face_value": "1000",
+        "issue_date": "2021-01-01",
+        "maturity_date": "2023-01-01",
+        "redemption_factor": "1",
+        "day_count": "30E/360",
+        "business_day": "PRECEDING",
+        "calendar_id": "WEEKENDS_ONLY",
+        "settlement_lag": 0,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "FIXED_RATE",
+        "coupon_rate": "0.05",
+        "coupon_frequency": "ANNUAL"
+      },
+      "context": {
+        "valuation_date": "2021-12-31",
+        "settlement_date": "2021-12-31",
+        "snapshot_id": "REFERENCE_NO_MARKET",
+        "snapshot_version": null,
+        "yield_compounding": "SIMPLE",
+        "yield_day_count": "30E/360",
+        "rounding_policy": {
+          "working_precision": 28,
+          "price_decimal_places": 6,
+          "rate_decimal_places": 8,
+          "amount_decimal_places": 4,
+          "rounding_mode": "HALF_UP"
+        },
+        "price_quote_basis": "PER_100"
+      },
+      "annual_yield": "0",
+      "compounding_frequency": null,
+      "independent_check": "Early-paid coupon leaves two eligible rows and no accrued interest.",
+      "expected": {
+        "bond_id": "AUDIT-ON-EARLY-PAYMENT",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "1050.00",
+        "clean_monetary": "1050.00",
+        "accrued_monetary": "0",
+        "dirty_per_100": "105",
+        "clean_per_100": "105",
+        "eligible_cash_flow_count": 2,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2023-01-01",
+            "payment_date": "2022-12-30",
+            "amount": "50.00"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2023-01-01",
+            "payment_date": "2022-12-30",
+            "amount": "1000"
+          }
+        ]
+      }
+    },
+    {
+      "method": "EXPLICIT_YIELD",
+      "bond": {
+        "bond_id": "AUDIT-AFTER-EARLY-PAYMENT",
+        "currency": "USD",
+        "face_value": "1000",
+        "issue_date": "2021-01-01",
+        "maturity_date": "2023-01-01",
+        "redemption_factor": "1",
+        "day_count": "30E/360",
+        "business_day": "PRECEDING",
+        "calendar_id": "WEEKENDS_ONLY",
+        "settlement_lag": 0,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "FIXED_RATE",
+        "coupon_rate": "0.05",
+        "coupon_frequency": "ANNUAL"
+      },
+      "context": {
+        "valuation_date": "2022-01-02",
+        "settlement_date": "2022-01-02",
+        "snapshot_id": "REFERENCE_NO_MARKET",
+        "snapshot_version": null,
+        "yield_compounding": "SIMPLE",
+        "yield_day_count": "30E/360",
+        "rounding_policy": {
+          "working_precision": 28,
+          "price_decimal_places": 6,
+          "rate_decimal_places": 8,
+          "amount_decimal_places": 4,
+          "rounding_mode": "HALF_UP"
+        },
+        "price_quote_basis": "PER_100"
+      },
+      "annual_yield": "0",
+      "compounding_frequency": null,
+      "independent_check": "Two eligible rows and new accrual 50 / 360.",
+      "expected": {
+        "bond_id": "AUDIT-AFTER-EARLY-PAYMENT",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "1050.00",
+        "clean_monetary": "1049.861111111111111111111111",
+        "accrued_monetary": "0.1388888888888888888888888889",
+        "dirty_per_100": "105",
+        "clean_per_100": "104.9861111111111111111111111",
+        "eligible_cash_flow_count": 2,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2023-01-01",
+            "payment_date": "2022-12-30",
+            "amount": "50.00"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2023-01-01",
+            "payment_date": "2022-12-30",
+            "amount": "1000"
+          }
+        ]
+      }
+    },
+    {
+      "method": "EXPLICIT_YIELD",
+      "bond": {
+        "bond_id": "AUDIT-ROLLED-FINAL-PENDING",
+        "currency": "USD",
+        "face_value": "1000",
+        "issue_date": "2021-01-01",
+        "maturity_date": "2022-01-01",
+        "redemption_factor": "1",
+        "day_count": "30E/360",
+        "business_day": "FOLLOWING",
+        "calendar_id": "WEEKENDS_ONLY",
+        "settlement_lag": 0,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "FIXED_RATE",
+        "coupon_rate": "0.05",
+        "coupon_frequency": "ANNUAL"
+      },
+      "context": {
+        "valuation_date": "2022-01-02",
+        "settlement_date": "2022-01-02",
+        "snapshot_id": "REFERENCE_NO_MARKET",
+        "snapshot_version": null,
+        "yield_compounding": "SIMPLE",
+        "yield_day_count": "30E/360",
+        "rounding_policy": {
+          "working_precision": 28,
+          "price_decimal_places": 6,
+          "rate_decimal_places": 8,
+          "amount_decimal_places": 4,
+          "rounding_mode": "HALF_UP"
+        },
+        "price_quote_basis": "PER_100"
+      },
+      "annual_yield": "0",
+      "compounding_frequency": null,
+      "independent_check": "Pending rolled coupon and principal are 50 and 1000. Full coupon accrued.",
+      "expected": {
+        "bond_id": "AUDIT-ROLLED-FINAL-PENDING",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "1050.00",
+        "clean_monetary": "1000.00",
+        "accrued_monetary": "50.00",
+        "dirty_per_100": "105",
+        "clean_per_100": "100",
+        "eligible_cash_flow_count": 2,
+        "selected_payments": [
+          {
+            "type": "COUPON",
+            "contractual_date": "2022-01-01",
+            "payment_date": "2022-01-03",
+            "amount": "50.00"
+          },
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2022-01-01",
+            "payment_date": "2022-01-03",
+            "amount": "1000"
+          }
+        ]
+      }
+    },
+    {
+      "method": "EXPLICIT_YIELD",
+      "bond": {
+        "bond_id": "AUDIT-ROLLED-FINAL-PAID",
+        "currency": "USD",
+        "face_value": "1000",
+        "issue_date": "2021-01-01",
+        "maturity_date": "2022-01-01",
+        "redemption_factor": "1",
+        "day_count": "30E/360",
+        "business_day": "FOLLOWING",
+        "calendar_id": "WEEKENDS_ONLY",
+        "settlement_lag": 0,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "FIXED_RATE",
+        "coupon_rate": "0.05",
+        "coupon_frequency": "ANNUAL"
+      },
+      "context": {
+        "valuation_date": "2022-01-03",
+        "settlement_date": "2022-01-03",
+        "snapshot_id": "REFERENCE_NO_MARKET",
+        "snapshot_version": null,
+        "yield_compounding": "SIMPLE",
+        "yield_day_count": "30E/360",
+        "rounding_policy": {
+          "working_precision": 28,
+          "price_decimal_places": 6,
+          "rate_decimal_places": 8,
+          "amount_decimal_places": 4,
+          "rounding_mode": "HALF_UP"
+        },
+        "price_quote_basis": "PER_100"
+      },
+      "annual_yield": "0",
+      "compounding_frequency": null,
+      "independent_check": "Both obligations are excluded on final adjusted payment date.",
+      "expected": {
+        "bond_id": "AUDIT-ROLLED-FINAL-PAID",
+        "currency": "USD",
+        "status": "INACTIVE",
+        "dirty_monetary": "0",
+        "clean_monetary": "0",
+        "accrued_monetary": "0",
+        "dirty_per_100": "0E+2",
+        "clean_per_100": "0E+2",
+        "eligible_cash_flow_count": 0,
+        "selected_payments": []
+      }
+    },
+    {
+      "method": "EXPLICIT_YIELD",
+      "bond": {
+        "bond_id": "AUDIT-SMALL-NOTIONAL",
+        "currency": "INR",
+        "face_value": "1E-80",
+        "issue_date": "2021-01-01",
+        "maturity_date": "2022-01-01",
+        "redemption_factor": "1",
+        "day_count": "30E/360",
+        "business_day": "UNADJUSTED",
+        "calendar_id": "WEEKENDS_ONLY",
+        "settlement_lag": 0,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "ZERO_COUPON",
+        "coupon_frequency": "ZERO"
+      },
+      "context": {
+        "valuation_date": "2021-01-01",
+        "settlement_date": "2021-01-01",
+        "snapshot_id": "REFERENCE_NO_MARKET",
+        "snapshot_version": null,
+        "yield_compounding": "SIMPLE",
+        "yield_day_count": "30E/360",
+        "rounding_policy": {
+          "working_precision": 28,
+          "price_decimal_places": 6,
+          "rate_decimal_places": 8,
+          "amount_decimal_places": 4,
+          "rounding_mode": "HALF_UP"
+        },
+        "price_quote_basis": "PER_100"
+      },
+      "annual_yield": "0",
+      "compounding_frequency": null,
+      "independent_check": "One eligible principal, monetary price equals notional.",
+      "expected": {
+        "bond_id": "AUDIT-SMALL-NOTIONAL",
+        "currency": "INR",
+        "status": "ACTIVE",
+        "dirty_monetary": "1E-80",
+        "clean_monetary": "1E-80",
+        "accrued_monetary": "0",
+        "dirty_per_100": "1E+2",
+        "clean_per_100": "1E+2",
+        "eligible_cash_flow_count": 1,
+        "selected_payments": [
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2022-01-01",
+            "payment_date": "2022-01-01",
+            "amount": "1E-80"
+          }
+        ]
+      }
+    },
+    {
+      "method": "EXPLICIT_YIELD",
+      "bond": {
+        "bond_id": "AUDIT-LARGE-NOTIONAL",
+        "currency": "USD",
+        "face_value": "1E+80",
+        "issue_date": "2021-01-01",
+        "maturity_date": "2101-01-01",
+        "redemption_factor": "1",
+        "day_count": "30E/360",
+        "business_day": "UNADJUSTED",
+        "calendar_id": "WEEKENDS_ONLY",
+        "settlement_lag": 0,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "ZERO_COUPON",
+        "coupon_frequency": "ZERO"
+      },
+      "context": {
+        "valuation_date": "2021-01-01",
+        "settlement_date": "2021-01-01",
+        "snapshot_id": "REFERENCE_NO_MARKET",
+        "snapshot_version": null,
+        "yield_compounding": "SIMPLE",
+        "yield_day_count": "30E/360",
+        "rounding_policy": {
+          "working_precision": 28,
+          "price_decimal_places": 6,
+          "rate_decimal_places": 8,
+          "amount_decimal_places": 4,
+          "rounding_mode": "HALF_UP"
+        },
+        "price_quote_basis": "PER_100"
+      },
+      "annual_yield": "0",
+      "compounding_frequency": null,
+      "independent_check": "Long-dated zero at zero yield prices at its face value.",
+      "expected": {
+        "bond_id": "AUDIT-LARGE-NOTIONAL",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "dirty_monetary": "1.000000000000000000000000000E+80",
+        "clean_monetary": "1.000000000000000000000000000E+80",
+        "accrued_monetary": "0",
+        "dirty_per_100": "100.0000000000000000000000000",
+        "clean_per_100": "100.0000000000000000000000000",
+        "eligible_cash_flow_count": 1,
+        "selected_payments": [
+          {
+            "type": "PRINCIPAL",
+            "contractual_date": "2101-01-01",
+            "payment_date": "2101-01-01",
+            "amount": "1E+80"
+          }
+        ]
+      }
+    }
+  ]
+}

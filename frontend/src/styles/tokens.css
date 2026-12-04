@@ -1,0 +1,47 @@
+:root {
+  /* Dark navy / charcoal terminal */
+  --bg: #0b0f17;
+  --bg-2: #0e1420;
+  --panel: #131a26;
+  --panel-2: #18202e;
+  --panel-3: #1e2738;
+  --border: #263041;
+  --border-strong: #344156;
+  --text: #e6edf6;
+  --text-dim: #9aa8bd;
+  --text-faint: #6b7891;
+  --accent: #4f8cff;
+  --accent-dim: #2f5fb8;
+  --teal: #2dd4bf;
+  --teal-dim: #1d9c8c;
+  --ok: #34d399;
+  --warn: #f5a524;
+  --error: #f87171;
+  --neutral: #8a96ab;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --sidebar-w: 248px;
+  --font: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Cascadia Code', 'JetBrains Mono', 'Consolas', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font-family: inherit; }
+
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+.raw { font-family: var(--mono); }
+.mono { font-family: var(--mono); }
+.muted { color: var(--text-dim); }
+.small { font-size: 11px; }

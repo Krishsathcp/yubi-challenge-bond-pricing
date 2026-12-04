@@ -1,0 +1,30 @@
+[
+  {
+    "scope": {
+      "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+      "currency": "USD",
+      "quantity_unit": "BOND_UNITS",
+      "investor_segment": "fictional-demo",
+      "regime": "demo-inelastic",
+      "source_type": "assumed",
+      "source_id": "fixed-assumption"
+    },
+    "baseline_price": "100",
+    "baseline_quantity": "8400",
+    "elasticity": "-0.5"
+  },
+  {
+    "scope": {
+      "bond_id": "SYNTH-USD-FRN-HIST-05",
+      "currency": "USD",
+      "quantity_unit": "FACE_NOTIONAL",
+      "investor_segment": "fictional-demo",
+      "regime": "demo-elastic",
+      "source_type": "synthetic",
+      "source_id": "frn-synthetic"
+    },
+    "baseline_price": "100",
+    "baseline_quantity": "6400",
+    "elasticity": "-2"
+  }
+]

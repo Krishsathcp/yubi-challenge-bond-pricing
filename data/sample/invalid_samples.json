@@ -1,0 +1,78 @@
+{
+  "provenance": "synthetic-phase2-adversarial-invalid-fixtures",
+  "invalid_bonds": [
+    {
+      "case_name": "negative_face_value",
+      "payload": {
+        "bond_id": "ADV-NEG-FACE",
+        "bond_type": "FIXED_RATE",
+        "currency": "USD",
+        "face_value": "-1000",
+        "issue_date": "2024-01-01",
+        "maturity_date": "2027-01-01",
+        "coupon_rate": "0.05",
+        "coupon_frequency": "ANNUAL",
+        "day_count": "ACT/365F",
+        "business_day": "FOLLOWING",
+        "calendar_id": "SYNTH_USD",
+        "settlement_lag": 2
+      }
+    },
+    {
+      "case_name": "inverted_dates",
+      "payload": {
+        "bond_id": "ADV-INV-DATES",
+        "bond_type": "ZERO_COUPON",
+        "currency": "USD",
+        "face_value": "1000",
+        "issue_date": "2028-01-01",
+        "maturity_date": "2026-01-01",
+        "coupon_frequency": "ZERO",
+        "day_count": "ACT/365F",
+        "business_day": "FOLLOWING",
+        "calendar_id": "SYNTH_USD",
+        "settlement_lag": 2
+      }
+    },
+    {
+      "case_name": "unsupported_day_count",
+      "payload": {
+        "bond_id": "ADV-BAD-DC",
+        "bond_type": "FIXED_RATE",
+        "currency": "INR",
+        "face_value": "100000",
+        "issue_date": "2024-01-01",
+        "maturity_date": "2028-01-01",
+        "coupon_rate": "0.07",
+        "coupon_frequency": "SEMIANNUAL",
+        "day_count": "INDIAN_GSEC_MAGIC",
+        "business_day": "FOLLOWING",
+        "calendar_id": "SYNTH_INR",
+        "settlement_lag": 1
+      }
+    },
+    {
+      "case_name": "floor_exceeds_cap",
+      "payload": {
+        "bond_id": "ADV-FLOOR-GT-CAP",
+        "bond_type": "FLOATING_RATE",
+        "currency": "USD",
+        "face_value": "1000",
+        "issue_date": "2025-01-01",
+        "maturity_date": "2028-01-01",
+        "coupon_frequency": "QUARTERLY",
+        "day_count": "ACT/360",
+        "business_day": "MODIFIED_FOLLOWING",
+        "calendar_id": "SYNTH_USD",
+        "settlement_lag": 2,
+        "reference_index": "SYNTH_SOFR_3M",
+        "spread": "0.01",
+        "reset_frequency": "QUARTERLY",
+        "fixing_lag": 2,
+        "fixing_calendar_id": "SYNTH_USD",
+        "floor_rate": "0.08",
+        "cap_rate": "0.05"
+      }
+    }
+  ]
+}

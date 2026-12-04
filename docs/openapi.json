@@ -1,0 +1,6995 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BondEngine - Fixed Income Analytics API",
+    "description": "Local competition prototype REST API exposing the deterministic Decimal & NumPy bond pricing, risk analytics, batch valuation, and economic demand engine. Intended for local demonstration only; not a production internet-facing service.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Get Health",
+        "description": "Return service health and phase status.",
+        "operationId": "get_health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/capabilities": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Get Capabilities",
+        "description": "Return supported instruments, conventions, batch modes, and prototype limits.",
+        "operationId": "get_capabilities_api_v1_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapabilitiesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/benchmarks": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Get Benchmarks",
+        "description": "Return authoritative recorded Phase 9 benchmark evidence without re-running 100k jobs.",
+        "operationId": "get_benchmarks_api_v1_benchmarks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BenchmarkEvidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/validation": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Get Validation",
+        "description": "Return recorded Phase 9 validation, QuantLib, and tolerance policy evidence.",
+        "operationId": "get_validation_api_v1_validation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationEvidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/samples": {
+      "get": {
+        "tags": [
+          "samples"
+        ],
+        "summary": "Get All Samples",
+        "description": "Return the complete synthetic sample bundle (bonds, market, context, demand).",
+        "operationId": "get_all_samples_api_v1_samples_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SamplesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/samples/bonds": {
+      "get": {
+        "tags": [
+          "samples"
+        ],
+        "summary": "Get Sample Bonds Endpoint",
+        "description": "Return the 10 synthetic sample bond specifications.",
+        "operationId": "get_sample_bonds_endpoint_api_v1_samples_bonds_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleBondsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/samples/market": {
+      "get": {
+        "tags": [
+          "samples"
+        ],
+        "summary": "Get Sample Market Endpoint",
+        "description": "Return the synthetic sample market-data snapshot.",
+        "operationId": "get_sample_market_endpoint_api_v1_samples_market_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketSnapshot-Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/samples/context": {
+      "get": {
+        "tags": [
+          "samples"
+        ],
+        "summary": "Get Sample Context Endpoint",
+        "description": "Return the sample valuation context.",
+        "operationId": "get_sample_context_endpoint_api_v1_samples_context_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValuationContext"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/validate": {
+      "post": {
+        "tags": [
+          "pricing"
+        ],
+        "summary": "Validate Inputs",
+        "description": "Validate bond term sheets, market snapshots, and valuation contexts.",
+        "operationId": "validate_inputs_api_v1_validate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cashflows": {
+      "post": {
+        "tags": [
+          "pricing"
+        ],
+        "summary": "Compute Cashflows",
+        "description": "Generate undiscounted contractual cash flows with settlement filtering.",
+        "operationId": "compute_cashflows_api_v1_cashflows_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashFlowsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashFlowsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/price": {
+      "post": {
+        "tags": [
+          "pricing"
+        ],
+        "summary": "Price Single Bond",
+        "description": "Price a single bond using market curves or an explicit annualized yield.",
+        "operationId": "price_single_bond_api_v1_price_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceRequestPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/batch": {
+      "post": {
+        "tags": [
+          "pricing"
+        ],
+        "summary": "Price Batch Portfolio",
+        "description": "Price an ordered portfolio using reference, optimized, or auto batch execution.",
+        "operationId": "price_batch_portfolio_api_v1_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequestPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics": {
+      "post": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Analyze Single Bond",
+        "description": "Solve implied yield and compute duration, convexity, DV01, curve PV01, and scenarios.",
+        "operationId": "analyze_single_bond_api_v1_analytics_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticsRequestPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scenarios": {
+      "post": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Run Bond Scenarios",
+        "description": "Run exact yield and discount-only market-curve shock scenarios for a bond.",
+        "operationId": "run_bond_scenarios_api_v1_scenarios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticsRequestPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demand/evaluate": {
+      "post": {
+        "tags": [
+          "demand"
+        ],
+        "summary": "Evaluate Constant Demand",
+        "description": "Evaluate constant-elasticity demand at a price and optional percentage shocks.",
+        "operationId": "evaluate_constant_demand_api_v1_demand_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandEvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandEvaluationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demand/arc": {
+      "post": {
+        "tags": [
+          "demand"
+        ],
+        "summary": "Compute Arc Elasticity",
+        "description": "Compute midpoint arc elasticity between two observations in a series.",
+        "operationId": "compute_arc_elasticity_api_v1_demand_arc_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandArcRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArcElasticity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demand/fit": {
+      "post": {
+        "tags": [
+          "demand"
+        ],
+        "summary": "Fit Log Log Demand",
+        "description": "Fit a centered log-log OLS demand curve and optionally predict at a target price.",
+        "operationId": "fit_log_log_demand_api_v1_demand_fit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandFitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandFitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demand/portfolio": {
+      "post": {
+        "tags": [
+          "demand"
+        ],
+        "summary": "Evaluate Portfolio Demand",
+        "description": "Evaluate integrated bond pricing and demand scenarios across a portfolio.",
+        "operationId": "evaluate_portfolio_demand_api_v1_demand_portfolio_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandPortfolioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandPortfolioResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Accrual": {
+        "properties": {
+          "cash_flow": {
+            "$ref": "#/components/schemas/CashFlow"
+          },
+          "earned_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Earned Through"
+          },
+          "year_fraction": {
+            "type": "string",
+            "title": "Year Fraction"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cash_flow",
+          "earned_through",
+          "year_fraction",
+          "amount"
+        ],
+        "title": "Accrual"
+      },
+      "AnalyticsRequestPayload": {
+        "properties": {
+          "bond": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FixedRateBond-Input"
+              },
+              {
+                "$ref": "#/components/schemas/ZeroCouponBond-Input"
+              },
+              {
+                "$ref": "#/components/schemas/FloatingRateBond-Input"
+              }
+            ],
+            "title": "Bond",
+            "discriminator": {
+              "propertyName": "bond_type",
+              "mapping": {
+                "FIXED_RATE": "#/components/schemas/FixedRateBond-Input",
+                "FLOATING_RATE": "#/components/schemas/FloatingRateBond-Input",
+                "ZERO_COUPON": "#/components/schemas/ZeroCouponBond-Input"
+              }
+            }
+          },
+          "market": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketSnapshot-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValuationContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Price"
+          },
+          "quote_basis": {
+            "type": "string",
+            "enum": [
+              "PER_100",
+              "TOTAL_MONETARY"
+            ],
+            "title": "Quote Basis",
+            "default": "PER_100"
+          },
+          "price_type": {
+            "type": "string",
+            "enum": [
+              "CLEAN",
+              "DIRTY"
+            ],
+            "title": "Price Type",
+            "default": "DIRTY"
+          },
+          "yield_day_count": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayCountConvention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yield_compounding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompoundingConvention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compounding_frequency": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 12.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compounding Frequency"
+          },
+          "shocks_bps": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shocks Bps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bond"
+        ],
+        "title": "AnalyticsRequestPayload"
+      },
+      "AnalyticsResponse": {
+        "properties": {
+          "yield_assumption": {
+            "type": "string",
+            "title": "Yield Assumption"
+          },
+          "result": {
+            "$ref": "#/components/schemas/AnalyticsView"
+          }
+        },
+        "type": "object",
+        "required": [
+          "yield_assumption",
+          "result"
+        ],
+        "title": "AnalyticsResponse"
+      },
+      "AnalyticsView": {
+        "properties": {
+          "base_price": {
+            "$ref": "#/components/schemas/PriceView"
+          },
+          "implied_yield": {
+            "$ref": "#/components/schemas/YieldResult"
+          },
+          "yield_day_count": {
+            "$ref": "#/components/schemas/DayCountConvention"
+          },
+          "yield_compounding": {
+            "$ref": "#/components/schemas/CompoundingConvention"
+          },
+          "compounding_frequency": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compounding Frequency"
+          },
+          "current_yield": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Yield"
+          },
+          "yield_risk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YieldRisk"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "curve_risk": {
+            "$ref": "#/components/schemas/CurveRisk"
+          },
+          "yield_scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioResult"
+            },
+            "type": "array",
+            "title": "Yield Scenarios"
+          },
+          "diagnostics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Diagnostics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "base_price",
+          "implied_yield",
+          "yield_day_count",
+          "yield_compounding",
+          "compounding_frequency",
+          "current_yield",
+          "yield_risk",
+          "curve_risk",
+          "yield_scenarios",
+          "diagnostics"
+        ],
+        "title": "AnalyticsView"
+      },
+      "ApiErrorResponse": {
+        "properties": {
+          "error_code": {
+            "type": "string",
+            "title": "Error Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "bond_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bond Id"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "context": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error_code",
+          "message"
+        ],
+        "title": "ApiErrorResponse",
+        "description": "Consistent structured API error payload."
+      },
+      "ArcElasticity": {
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/DemandScope"
+          },
+          "observation_ids": {
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Observation Ids"
+          },
+          "elasticity": {
+            "type": "string",
+            "title": "Elasticity"
+          },
+          "quantity_midpoint_change": {
+            "type": "string",
+            "title": "Quantity Midpoint Change"
+          },
+          "price_midpoint_change": {
+            "type": "string",
+            "title": "Price Midpoint Change"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scope",
+          "observation_ids",
+          "elasticity",
+          "quantity_midpoint_change",
+          "price_midpoint_change"
+        ],
+        "title": "ArcElasticity"
+      },
+      "BatchMode": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "optimized",
+          "reference"
+        ],
+        "title": "BatchMode"
+      },
+      "BatchPrice": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PricingStatus"
+          },
+          "discount_curve_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discount Curve Id"
+          },
+          "face_value": {
+            "type": "string",
+            "title": "Face Value"
+          },
+          "dirty_monetary_price": {
+            "type": "string",
+            "title": "Dirty Monetary Price"
+          },
+          "clean_monetary_price": {
+            "type": "string",
+            "title": "Clean Monetary Price"
+          },
+          "accrued_interest": {
+            "type": "string",
+            "title": "Accrued Interest"
+          },
+          "dirty_per_100": {
+            "type": "string",
+            "title": "Dirty Per 100"
+          },
+          "clean_per_100": {
+            "type": "string",
+            "title": "Clean Per 100"
+          },
+          "accrued_per_100": {
+            "type": "string",
+            "title": "Accrued Per 100"
+          },
+          "eligible_cash_flow_count": {
+            "type": "integer",
+            "title": "Eligible Cash Flow Count"
+          },
+          "present_values": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PresentValue"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Present Values"
+          },
+          "accruals": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Accrual"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accruals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency",
+          "status",
+          "discount_curve_id",
+          "face_value",
+          "dirty_monetary_price",
+          "clean_monetary_price",
+          "accrued_interest",
+          "dirty_per_100",
+          "clean_per_100",
+          "accrued_per_100",
+          "eligible_cash_flow_count",
+          "present_values",
+          "accruals"
+        ],
+        "title": "BatchPrice"
+      },
+      "BatchRequestPayload": {
+        "properties": {
+          "bonds": {
+            "anyOf": [
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FixedRateBond-Input"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ZeroCouponBond-Input"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FloatingRateBond-Input"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "bond_type",
+                    "mapping": {
+                      "FIXED_RATE": "#/components/schemas/FixedRateBond-Input",
+                      "FLOATING_RATE": "#/components/schemas/FloatingRateBond-Input",
+                      "ZERO_COUPON": "#/components/schemas/ZeroCouponBond-Input"
+                    }
+                  }
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonds"
+          },
+          "bonds_csv": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonds Csv"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketSnapshot-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValuationContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "$ref": "#/components/schemas/BatchMode",
+            "default": "auto"
+          },
+          "chunk_size": {
+            "type": "integer",
+            "maximum": 5000.0,
+            "minimum": 1.0,
+            "title": "Chunk Size",
+            "default": 1000
+          },
+          "include_details": {
+            "type": "boolean",
+            "title": "Include Details",
+            "default": false
+          },
+          "error_policy": {
+            "$ref": "#/components/schemas/ErrorPolicy",
+            "default": "collect-errors"
+          },
+          "annual_yield": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Yield"
+          },
+          "compounding_frequency": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 12.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compounding Frequency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BatchRequestPayload"
+      },
+      "BatchResponse": {
+        "properties": {
+          "requested_mode": {
+            "type": "string",
+            "title": "Requested Mode"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "chunk_size": {
+            "type": "integer",
+            "title": "Chunk Size"
+          },
+          "valuation_date": {
+            "type": "string",
+            "title": "Valuation Date"
+          },
+          "settlement_date": {
+            "type": "string",
+            "title": "Settlement Date"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "total_positions": {
+            "type": "integer",
+            "title": "Total Positions"
+          },
+          "succeeded_positions": {
+            "type": "integer",
+            "title": "Succeeded Positions"
+          },
+          "failed_positions": {
+            "type": "integer",
+            "title": "Failed Positions"
+          },
+          "path_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Path Counts"
+          },
+          "fallback_reasons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Fallback Reasons"
+          },
+          "elapsed_ms": {
+            "type": "number",
+            "title": "Elapsed Ms"
+          },
+          "throughput_bonds_per_sec": {
+            "type": "number",
+            "title": "Throughput Bonds Per Sec"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BatchRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "schedule_cache": {
+            "$ref": "#/components/schemas/CacheStats"
+          },
+          "discount_cache": {
+            "$ref": "#/components/schemas/CacheStats"
+          },
+          "fixing_projection_cache": {
+            "$ref": "#/components/schemas/CacheStats"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requested_mode",
+          "method",
+          "chunk_size",
+          "valuation_date",
+          "settlement_date",
+          "snapshot_id",
+          "total_positions",
+          "succeeded_positions",
+          "failed_positions",
+          "path_counts",
+          "fallback_reasons",
+          "elapsed_ms",
+          "throughput_bonds_per_sec",
+          "rows",
+          "schedule_cache",
+          "discount_cache",
+          "fixing_projection_cache"
+        ],
+        "title": "BatchResponse"
+      },
+      "BatchRow": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "bond_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bond Id"
+          },
+          "path": {
+            "$ref": "#/components/schemas/ExecutionPath"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BatchPrice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
+          "error_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Type"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "bond_id",
+          "path"
+        ],
+        "title": "BatchRow"
+      },
+      "BenchmarkEvidence": {
+        "properties": {
+          "source_document": {
+            "type": "string",
+            "title": "Source Document"
+          },
+          "provenance": {
+            "type": "string",
+            "title": "Provenance"
+          },
+          "market_data": {
+            "type": "string",
+            "title": "Market Data"
+          },
+          "environment": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Environment"
+          },
+          "methodology": {
+            "type": "string",
+            "title": "Methodology"
+          },
+          "workloads": {
+            "items": {
+              "$ref": "#/components/schemas/BenchmarkWorkload"
+            },
+            "type": "array",
+            "title": "Workloads"
+          },
+          "kernel_median_ms_at_100k": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Kernel Median Ms At 100K"
+          },
+          "memory_at_100k_mib": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Memory At 100K Mib"
+          },
+          "numerical_verification": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Numerical Verification"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_document",
+          "provenance",
+          "market_data",
+          "environment",
+          "methodology",
+          "workloads",
+          "kernel_median_ms_at_100k",
+          "memory_at_100k_mib",
+          "numerical_verification"
+        ],
+        "title": "BenchmarkEvidence"
+      },
+      "BenchmarkWorkload": {
+        "properties": {
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "bonds": {
+            "type": "integer",
+            "title": "Bonds"
+          },
+          "cash_flows": {
+            "type": "integer",
+            "title": "Cash Flows"
+          },
+          "unique_schedule_signatures": {
+            "type": "integer",
+            "title": "Unique Schedule Signatures"
+          },
+          "decimal_median_s": {
+            "type": "number",
+            "title": "Decimal Median S"
+          },
+          "hybrid_median_s": {
+            "type": "number",
+            "title": "Hybrid Median S"
+          },
+          "speedup": {
+            "type": "number",
+            "title": "Speedup"
+          },
+          "bonds_per_sec": {
+            "type": "integer",
+            "title": "Bonds Per Sec"
+          },
+          "flows_per_sec": {
+            "type": "integer",
+            "title": "Flows Per Sec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "family",
+          "bonds",
+          "cash_flows",
+          "unique_schedule_signatures",
+          "decimal_median_s",
+          "hybrid_median_s",
+          "speedup",
+          "bonds_per_sec",
+          "flows_per_sec"
+        ],
+        "title": "BenchmarkWorkload"
+      },
+      "BondType": {
+        "type": "string",
+        "enum": [
+          "FIXED_RATE",
+          "ZERO_COUPON",
+          "FLOATING_RATE"
+        ],
+        "title": "BondType",
+        "description": "Supported bond instrument classifications."
+      },
+      "BusinessDayConvention": {
+        "type": "string",
+        "enum": [
+          "UNADJUSTED",
+          "FOLLOWING",
+          "MODIFIED_FOLLOWING",
+          "PRECEDING",
+          "MODIFIED_PRECEDING"
+        ],
+        "title": "BusinessDayConvention",
+        "description": "Supported business-day date-adjustment conventions."
+      },
+      "CacheStats": {
+        "properties": {
+          "hits": {
+            "type": "integer",
+            "title": "Hits"
+          },
+          "misses": {
+            "type": "integer",
+            "title": "Misses"
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries"
+          },
+          "capacity": {
+            "type": "integer",
+            "title": "Capacity"
+          },
+          "shallow_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shallow Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hits",
+          "misses",
+          "entries",
+          "capacity"
+        ],
+        "title": "CacheStats"
+      },
+      "CapabilitiesResponse": {
+        "properties": {
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "pricing_implemented": {
+            "type": "boolean",
+            "title": "Pricing Implemented"
+          },
+          "batch_implemented": {
+            "type": "boolean",
+            "title": "Batch Implemented"
+          },
+          "demand_implemented": {
+            "type": "boolean",
+            "title": "Demand Implemented"
+          },
+          "supported_bond_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Bond Types"
+          },
+          "supported_day_counts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Day Counts"
+          },
+          "supported_business_day_conventions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Business Day Conventions"
+          },
+          "supported_frequencies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Frequencies"
+          },
+          "supported_stubs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Stubs"
+          },
+          "supported_compounding": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Compounding"
+          },
+          "batch_modes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Batch Modes"
+          },
+          "error_policies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Error Policies"
+          },
+          "prototype_limits": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Prototype Limits"
+          },
+          "known_limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Known Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phase",
+          "pricing_implemented",
+          "batch_implemented",
+          "demand_implemented",
+          "supported_bond_types",
+          "supported_day_counts",
+          "supported_business_day_conventions",
+          "supported_frequencies",
+          "supported_stubs",
+          "supported_compounding",
+          "batch_modes",
+          "error_policies",
+          "prototype_limits",
+          "known_limitations"
+        ],
+        "title": "CapabilitiesResponse"
+      },
+      "CashFlow": {
+        "properties": {
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "flow_type": {
+            "$ref": "#/components/schemas/CashFlowType"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "contractual_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Contractual Date"
+          },
+          "payment_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Payment Date"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CouponPeriod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coupon_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coupon Rate"
+          },
+          "reference_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Rate"
+          },
+          "spread": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spread"
+          },
+          "rate_provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RateProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projection_curve_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Projection Curve Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bond_id",
+          "currency",
+          "flow_type",
+          "amount",
+          "contractual_date",
+          "payment_date"
+        ],
+        "title": "CashFlow"
+      },
+      "CashFlowType": {
+        "type": "string",
+        "enum": [
+          "COUPON",
+          "PRINCIPAL"
+        ],
+        "title": "CashFlowType"
+      },
+      "CashFlowsRequest": {
+        "properties": {
+          "bond": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FixedRateBond-Input"
+              },
+              {
+                "$ref": "#/components/schemas/ZeroCouponBond-Input"
+              },
+              {
+                "$ref": "#/components/schemas/FloatingRateBond-Input"
+              }
+            ],
+            "title": "Bond",
+            "discriminator": {
+              "propertyName": "bond_type",
+              "mapping": {
+                "FIXED_RATE": "#/components/schemas/FixedRateBond-Input",
+                "FLOATING_RATE": "#/components/schemas/FloatingRateBond-Input",
+                "ZERO_COUPON": "#/components/schemas/ZeroCouponBond-Input"
+              }
+            }
+          },
+          "market": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketSnapshot-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValuationContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bond"
+        ],
+        "title": "CashFlowsRequest"
+      },
+      "CashFlowsResponse": {
+        "properties": {
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "settlement_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settlement Date"
+          },
+          "eligible_count": {
+            "type": "integer",
+            "title": "Eligible Count"
+          },
+          "cash_flows": {
+            "items": {
+              "$ref": "#/components/schemas/CashFlow"
+            },
+            "type": "array",
+            "title": "Cash Flows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bond_id",
+          "currency",
+          "eligible_count",
+          "cash_flows"
+        ],
+        "title": "CashFlowsResponse"
+      },
+      "CompoundingConvention": {
+        "type": "string",
+        "enum": [
+          "SIMPLE",
+          "PERIODIC",
+          "CONTINUOUS"
+        ],
+        "title": "CompoundingConvention",
+        "description": "Interest-rate compounding conventions."
+      },
+      "CouponFrequency": {
+        "type": "string",
+        "enum": [
+          "ANNUAL",
+          "SEMIANNUAL",
+          "QUARTERLY",
+          "MONTHLY",
+          "ZERO"
+        ],
+        "title": "CouponFrequency",
+        "description": "Contractual coupon or reset payment frequency."
+      },
+      "CouponPeriod": {
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "accrual_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Accrual Start"
+          },
+          "accrual_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Accrual End"
+          },
+          "payment_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Payment Date"
+          },
+          "reference_periods": {
+            "items": {
+              "$ref": "#/components/schemas/ReferencePeriod"
+            },
+            "type": "array",
+            "title": "Reference Periods"
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/CouponFrequency"
+          },
+          "year_fraction": {
+            "type": "string",
+            "title": "Year Fraction"
+          },
+          "stub": {
+            "$ref": "#/components/schemas/StubConvention"
+          },
+          "payment_calendar_id": {
+            "type": "string",
+            "title": "Payment Calendar Id"
+          },
+          "fixing_calendar_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixing Calendar Id"
+          },
+          "reset_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reset Date"
+          },
+          "fixing_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixing Date"
+          },
+          "projection_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Projection End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sequence",
+          "accrual_start",
+          "accrual_end",
+          "payment_date",
+          "reference_periods",
+          "frequency",
+          "year_fraction",
+          "stub",
+          "payment_calendar_id"
+        ],
+        "title": "CouponPeriod"
+      },
+      "CurveNode-Input": {
+        "properties": {
+          "node_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Node Date"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node_date",
+          "value"
+        ],
+        "title": "CurveNode",
+        "description": "Single dated node on an interest-rate or discount curve."
+      },
+      "CurveNode-Output": {
+        "properties": {
+          "node_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Node Date"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node_date",
+          "value"
+        ],
+        "title": "CurveNode",
+        "description": "Single dated node on an interest-rate or discount curve."
+      },
+      "CurveRisk": {
+        "properties": {
+          "pv01": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pv01"
+          },
+          "pv01_per_100": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pv01 Per 100"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioResult"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          },
+          "shock_basis": {
+            "$ref": "#/components/schemas/DayCountConvention",
+            "default": "ACT/365F"
+          },
+          "assumption": {
+            "type": "string",
+            "title": "Assumption",
+            "default": "Parallel continuous zero-rate discount shock. Coupon amounts frozen."
+          },
+          "diagnostics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Diagnostics",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "pv01",
+          "pv01_per_100",
+          "scenarios"
+        ],
+        "title": "CurveRisk"
+      },
+      "CurveValueType": {
+        "type": "string",
+        "enum": [
+          "DISCOUNT_FACTOR",
+          "ZERO_RATE",
+          "FORWARD_RATE"
+        ],
+        "title": "CurveValueType",
+        "description": "Explicit representation of values stored on a yield/discount curve."
+      },
+      "DayCountConvention": {
+        "type": "string",
+        "enum": [
+          "ACT/360",
+          "ACT/365F",
+          "ACT/ACT ISDA",
+          "ACT/ACT ICMA",
+          "30U/360",
+          "30E/360"
+        ],
+        "title": "DayCountConvention",
+        "description": "Supported contractual day-count fraction conventions."
+      },
+      "DemandArcRequest": {
+        "properties": {
+          "series": {
+            "$ref": "#/components/schemas/DemandSeries-Input"
+          },
+          "first_id": {
+            "type": "string",
+            "title": "First Id"
+          },
+          "second_id": {
+            "type": "string",
+            "title": "Second Id"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "series",
+          "first_id",
+          "second_id"
+        ],
+        "title": "DemandArcRequest"
+      },
+      "DemandBondView": {
+        "properties": {
+          "pricing": {
+            "$ref": "#/components/schemas/PriceView"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemandEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "price_scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/DemandScenarioResult"
+            },
+            "type": "array",
+            "title": "Price Scenarios"
+          },
+          "rate_scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/DemandScenarioResult"
+            },
+            "type": "array",
+            "title": "Rate Scenarios"
+          },
+          "diagnostics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Diagnostics"
+          },
+          "rate_assumption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Assumption"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pricing",
+          "status",
+          "estimate",
+          "price_scenarios",
+          "rate_scenarios",
+          "diagnostics",
+          "rate_assumption"
+        ],
+        "title": "DemandBondView"
+      },
+      "DemandDataset-Input": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/DemandSourceType"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/bond_engine__market_data__models__DemandObservation-Input"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Observations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "bond_id",
+          "source_type",
+          "observations"
+        ],
+        "title": "DemandDataset",
+        "description": "Optional price-demand dataset interface with explicit provenance."
+      },
+      "DemandDataset-Output": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/DemandSourceType"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/bond_engine__market_data__models__DemandObservation-Output"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Observations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "bond_id",
+          "source_type",
+          "observations"
+        ],
+        "title": "DemandDataset",
+        "description": "Optional price-demand dataset interface with explicit provenance."
+      },
+      "DemandEstimate": {
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/DemandScope"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "elasticity": {
+            "type": "string",
+            "title": "Elasticity"
+          },
+          "derivative": {
+            "type": "string",
+            "title": "Derivative"
+          },
+          "classification": {
+            "type": "string",
+            "title": "Classification"
+          },
+          "model_type": {
+            "type": "string",
+            "title": "Model Type"
+          },
+          "indicative_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indicative Value"
+          },
+          "price_quantity_index": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Quantity Index"
+          },
+          "diagnostics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Diagnostics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scope",
+          "price",
+          "quantity",
+          "elasticity",
+          "derivative",
+          "classification",
+          "model_type",
+          "indicative_value",
+          "price_quantity_index",
+          "diagnostics"
+        ],
+        "title": "DemandEstimate"
+      },
+      "DemandEvaluateRequest": {
+        "properties": {
+          "model": {
+            "$ref": "#/components/schemas/DemandModelParameters-Input"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Price"
+          },
+          "face_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Face Value"
+          },
+          "shocks": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shocks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "price"
+        ],
+        "title": "DemandEvaluateRequest"
+      },
+      "DemandEvaluationResponse": {
+        "properties": {
+          "estimate": {
+            "$ref": "#/components/schemas/DemandEstimate"
+          },
+          "scenarios": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DemandScenarioResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenarios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimate"
+        ],
+        "title": "DemandEvaluationResponse"
+      },
+      "DemandFitRequest": {
+        "properties": {
+          "series": {
+            "$ref": "#/components/schemas/DemandSeries-Input"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "predict_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predict Price"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "series"
+        ],
+        "title": "DemandFitRequest"
+      },
+      "DemandFitResponse": {
+        "properties": {
+          "fit": {
+            "$ref": "#/components/schemas/ElasticityEstimate"
+          },
+          "prediction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemandEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "fit"
+        ],
+        "title": "DemandFitResponse"
+      },
+      "DemandModelParameters-Input": {
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/DemandScope"
+          },
+          "baseline_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Baseline Price"
+          },
+          "baseline_quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Baseline Quantity"
+          },
+          "elasticity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Elasticity"
+          },
+          "effective_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scope",
+          "baseline_price",
+          "baseline_quantity",
+          "elasticity"
+        ],
+        "title": "DemandModelParameters"
+      },
+      "DemandModelParameters-Output": {
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/DemandScope"
+          },
+          "baseline_price": {
+            "type": "string",
+            "title": "Baseline Price"
+          },
+          "baseline_quantity": {
+            "type": "string",
+            "title": "Baseline Quantity"
+          },
+          "elasticity": {
+            "type": "string",
+            "title": "Elasticity"
+          },
+          "effective_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scope",
+          "baseline_price",
+          "baseline_quantity",
+          "elasticity"
+        ],
+        "title": "DemandModelParameters"
+      },
+      "DemandPortfolioRequest": {
+        "properties": {
+          "bonds": {
+            "anyOf": [
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FixedRateBond-Input"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ZeroCouponBond-Input"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FloatingRateBond-Input"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "bond_type",
+                    "mapping": {
+                      "FIXED_RATE": "#/components/schemas/FixedRateBond-Input",
+                      "FLOATING_RATE": "#/components/schemas/FloatingRateBond-Input",
+                      "ZERO_COUPON": "#/components/schemas/ZeroCouponBond-Input"
+                    }
+                  }
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonds"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketSnapshot-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValuationContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "models": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DemandModelParameters-Input"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Models"
+          },
+          "observations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DemandSeries-Input"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observations"
+          },
+          "fit_series_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fit Series Ids"
+          },
+          "convert_price": {
+            "type": "boolean",
+            "title": "Convert Price",
+            "default": false
+          },
+          "yield_day_count": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayCountConvention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yield_compounding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompoundingConvention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compounding_frequency": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 12.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compounding Frequency"
+          },
+          "rate_shocks_bps": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Shocks Bps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DemandPortfolioRequest"
+      },
+      "DemandPortfolioResponse": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "valuation_date": {
+            "type": "string",
+            "title": "Valuation Date"
+          },
+          "settlement_date": {
+            "type": "string",
+            "title": "Settlement Date"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "bonds": {
+            "items": {
+              "$ref": "#/components/schemas/DemandBondView"
+            },
+            "type": "array",
+            "title": "Bonds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "valuation_date",
+          "settlement_date",
+          "count",
+          "bonds"
+        ],
+        "title": "DemandPortfolioResponse"
+      },
+      "DemandScenarioResult": {
+        "properties": {
+          "shock_type": {
+            "type": "string",
+            "title": "Shock Type"
+          },
+          "shock": {
+            "type": "string",
+            "title": "Shock"
+          },
+          "base": {
+            "$ref": "#/components/schemas/DemandEstimate"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemandEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "absolute_price_change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Absolute Price Change"
+          },
+          "percentage_price_change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage Price Change"
+          },
+          "absolute_quantity_change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Absolute Quantity Change"
+          },
+          "percentage_quantity_change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage Quantity Change"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shock_type",
+          "shock",
+          "base"
+        ],
+        "title": "DemandScenarioResult"
+      },
+      "DemandScope": {
+        "properties": {
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "price_basis": {
+            "$ref": "#/components/schemas/PriceBasis",
+            "default": "CLEAN_PER_100"
+          },
+          "quantity_unit": {
+            "$ref": "#/components/schemas/QuantityUnit"
+          },
+          "investor_segment": {
+            "type": "string",
+            "title": "Investor Segment"
+          },
+          "regime": {
+            "type": "string",
+            "title": "Regime"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/DemandSourceType"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bond_id",
+          "currency",
+          "quantity_unit",
+          "investor_segment",
+          "regime",
+          "source_type",
+          "source_id"
+        ],
+        "title": "DemandScope"
+      },
+      "DemandSeries-Input": {
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/DemandScope"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/bond_engine__demand__models__DemandObservation-Input"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Observations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scope",
+          "observations"
+        ],
+        "title": "DemandSeries"
+      },
+      "DemandSeries-Output": {
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/DemandScope"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/bond_engine__demand__models__DemandObservation-Output"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Observations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scope",
+          "observations"
+        ],
+        "title": "DemandSeries"
+      },
+      "DemandSourceType": {
+        "type": "string",
+        "enum": [
+          "observed",
+          "simulated",
+          "synthetic",
+          "assumed"
+        ],
+        "title": "DemandSourceType",
+        "description": "Provenance classification for price-demand observations."
+      },
+      "ElasticityEstimate": {
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/DemandScope"
+          },
+          "sample_size": {
+            "type": "integer",
+            "title": "Sample Size"
+          },
+          "latest_observation_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Latest Observation Date"
+          },
+          "price_range": {
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Price Range"
+          },
+          "quantity_range": {
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Quantity Range"
+          },
+          "intercept": {
+            "type": "number",
+            "title": "Intercept"
+          },
+          "elasticity": {
+            "type": "number",
+            "title": "Elasticity"
+          },
+          "r_squared": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R Squared"
+          },
+          "residual_sum_squares": {
+            "type": "number",
+            "title": "Residual Sum Squares"
+          },
+          "residual_standard_error": {
+            "type": "number",
+            "title": "Residual Standard Error"
+          },
+          "elasticity_standard_error": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elasticity Standard Error"
+          },
+          "reference_price": {
+            "type": "string",
+            "title": "Reference Price"
+          },
+          "reference_quantity": {
+            "type": "string",
+            "title": "Reference Quantity"
+          },
+          "relative_log_intercept": {
+            "type": "number",
+            "title": "Relative Log Intercept"
+          },
+          "diagnostics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Diagnostics"
+          },
+          "numerical_policy": {
+            "type": "string",
+            "title": "Numerical Policy",
+            "default": "FLOAT64_CENTERED_OLS"
+          },
+          "prediction_semantics": {
+            "type": "string",
+            "title": "Prediction Semantics",
+            "default": "GEOMETRIC_SCALE"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scope",
+          "sample_size",
+          "latest_observation_date",
+          "price_range",
+          "quantity_range",
+          "intercept",
+          "elasticity",
+          "r_squared",
+          "residual_sum_squares",
+          "residual_standard_error",
+          "elasticity_standard_error",
+          "reference_price",
+          "reference_quantity",
+          "relative_log_intercept",
+          "diagnostics"
+        ],
+        "title": "ElasticityEstimate"
+      },
+      "ErrorPolicy": {
+        "type": "string",
+        "enum": [
+          "fail-fast",
+          "collect-errors"
+        ],
+        "title": "ErrorPolicy"
+      },
+      "ExecutionPath": {
+        "type": "string",
+        "enum": [
+          "NUMPY_FLOAT64",
+          "DECIMAL_REFERENCE",
+          "DECIMAL_FALLBACK",
+          "ERROR"
+        ],
+        "title": "ExecutionPath"
+      },
+      "ExtrapolationPolicy": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "FLAT_ZERO",
+          "LINEAR_ZERO"
+        ],
+        "title": "ExtrapolationPolicy",
+        "description": "Curve extrapolation policies beyond terminal node dates."
+      },
+      "FixedRateBond-Input": {
+        "properties": {
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "face_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Face Value"
+          },
+          "issue_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Issue Date"
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Maturity Date"
+          },
+          "redemption_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Redemption Factor",
+            "default": "1"
+          },
+          "day_count": {
+            "$ref": "#/components/schemas/DayCountConvention"
+          },
+          "business_day": {
+            "$ref": "#/components/schemas/BusinessDayConvention"
+          },
+          "calendar_id": {
+            "type": "string",
+            "title": "Calendar Id"
+          },
+          "settlement_lag": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Settlement Lag"
+          },
+          "end_of_month": {
+            "type": "boolean",
+            "title": "End Of Month",
+            "default": false
+          },
+          "stub_convention": {
+            "$ref": "#/components/schemas/StubConvention",
+            "default": "NONE"
+          },
+          "dated_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dated Date"
+          },
+          "first_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Coupon Date"
+          },
+          "penultimate_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Penultimate Coupon Date"
+          },
+          "bond_type": {
+            "type": "string",
+            "const": "FIXED_RATE",
+            "title": "Bond Type",
+            "default": "FIXED_RATE"
+          },
+          "coupon_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Coupon Rate"
+          },
+          "coupon_frequency": {
+            "$ref": "#/components/schemas/CouponFrequency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bond_id",
+          "currency",
+          "face_value",
+          "issue_date",
+          "maturity_date",
+          "day_count",
+          "business_day",
+          "calendar_id",
+          "settlement_lag",
+          "coupon_rate",
+          "coupon_frequency"
+        ],
+        "title": "FixedRateBond",
+        "description": "Contractual specification for a fixed-rate coupon bond."
+      },
+      "FixedRateBond-Output": {
+        "properties": {
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "face_value": {
+            "type": "string",
+            "title": "Face Value"
+          },
+          "issue_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Issue Date"
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Maturity Date"
+          },
+          "redemption_factor": {
+            "type": "string",
+            "title": "Redemption Factor",
+            "default": "1"
+          },
+          "day_count": {
+            "$ref": "#/components/schemas/DayCountConvention"
+          },
+          "business_day": {
+            "$ref": "#/components/schemas/BusinessDayConvention"
+          },
+          "calendar_id": {
+            "type": "string",
+            "title": "Calendar Id"
+          },
+          "settlement_lag": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Settlement Lag"
+          },
+          "end_of_month": {
+            "type": "boolean",
+            "title": "End Of Month",
+            "default": false
+          },
+          "stub_convention": {
+            "$ref": "#/components/schemas/StubConvention",
+            "default": "NONE"
+          },
+          "dated_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dated Date"
+          },
+          "first_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Coupon Date"
+          },
+          "penultimate_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Penultimate Coupon Date"
+          },
+          "bond_type": {
+            "type": "string",
+            "const": "FIXED_RATE",
+            "title": "Bond Type",
+            "default": "FIXED_RATE"
+          },
+          "coupon_rate": {
+            "type": "string",
+            "title": "Coupon Rate"
+          },
+          "coupon_frequency": {
+            "$ref": "#/components/schemas/CouponFrequency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bond_id",
+          "currency",
+          "face_value",
+          "issue_date",
+          "maturity_date",
+          "day_count",
+          "business_day",
+          "calendar_id",
+          "settlement_lag",
+          "coupon_rate",
+          "coupon_frequency"
+        ],
+        "title": "FixedRateBond",
+        "description": "Contractual specification for a fixed-rate coupon bond."
+      },
+      "FixingObservation-Input": {
+        "properties": {
+          "index_name": {
+            "type": "string",
+            "title": "Index Name"
+          },
+          "fixing_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Fixing Date"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Rate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index_name",
+          "fixing_date",
+          "rate"
+        ],
+        "title": "FixingObservation",
+        "description": "Immutable historical reference-rate fixing observation."
+      },
+      "FixingObservation-Output": {
+        "properties": {
+          "index_name": {
+            "type": "string",
+            "title": "Index Name"
+          },
+          "fixing_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Fixing Date"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index_name",
+          "fixing_date",
+          "rate"
+        ],
+        "title": "FixingObservation",
+        "description": "Immutable historical reference-rate fixing observation."
+      },
+      "FloatingRateBond-Input": {
+        "properties": {
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "face_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Face Value"
+          },
+          "issue_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Issue Date"
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Maturity Date"
+          },
+          "redemption_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Redemption Factor",
+            "default": "1"
+          },
+          "day_count": {
+            "$ref": "#/components/schemas/DayCountConvention"
+          },
+          "business_day": {
+            "$ref": "#/components/schemas/BusinessDayConvention"
+          },
+          "calendar_id": {
+            "type": "string",
+            "title": "Calendar Id"
+          },
+          "settlement_lag": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Settlement Lag"
+          },
+          "end_of_month": {
+            "type": "boolean",
+            "title": "End Of Month",
+            "default": false
+          },
+          "stub_convention": {
+            "$ref": "#/components/schemas/StubConvention",
+            "default": "NONE"
+          },
+          "dated_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dated Date"
+          },
+          "first_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Coupon Date"
+          },
+          "penultimate_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Penultimate Coupon Date"
+          },
+          "bond_type": {
+            "type": "string",
+            "const": "FLOATING_RATE",
+            "title": "Bond Type",
+            "default": "FLOATING_RATE"
+          },
+          "coupon_frequency": {
+            "$ref": "#/components/schemas/CouponFrequency"
+          },
+          "reference_index": {
+            "type": "string",
+            "title": "Reference Index"
+          },
+          "spread": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Spread"
+          },
+          "reset_frequency": {
+            "$ref": "#/components/schemas/CouponFrequency"
+          },
+          "fixing_lag": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Fixing Lag"
+          },
+          "fixing_calendar_id": {
+            "type": "string",
+            "title": "Fixing Calendar Id"
+          },
+          "reset_convention": {
+            "$ref": "#/components/schemas/BusinessDayConvention",
+            "default": "MODIFIED_FOLLOWING"
+          },
+          "floor_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Rate"
+          },
+          "cap_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Rate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bond_id",
+          "currency",
+          "face_value",
+          "issue_date",
+          "maturity_date",
+          "day_count",
+          "business_day",
+          "calendar_id",
+          "settlement_lag",
+          "coupon_frequency",
+          "reference_index",
+          "spread",
+          "reset_frequency",
+          "fixing_lag",
+          "fixing_calendar_id"
+        ],
+        "title": "FloatingRateBond",
+        "description": "Contractual specification for a floating-rate bond (FRN)."
+      },
+      "FloatingRateBond-Output": {
+        "properties": {
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "face_value": {
+            "type": "string",
+            "title": "Face Value"
+          },
+          "issue_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Issue Date"
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Maturity Date"
+          },
+          "redemption_factor": {
+            "type": "string",
+            "title": "Redemption Factor",
+            "default": "1"
+          },
+          "day_count": {
+            "$ref": "#/components/schemas/DayCountConvention"
+          },
+          "business_day": {
+            "$ref": "#/components/schemas/BusinessDayConvention"
+          },
+          "calendar_id": {
+            "type": "string",
+            "title": "Calendar Id"
+          },
+          "settlement_lag": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Settlement Lag"
+          },
+          "end_of_month": {
+            "type": "boolean",
+            "title": "End Of Month",
+            "default": false
+          },
+          "stub_convention": {
+            "$ref": "#/components/schemas/StubConvention",
+            "default": "NONE"
+          },
+          "dated_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dated Date"
+          },
+          "first_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Coupon Date"
+          },
+          "penultimate_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Penultimate Coupon Date"
+          },
+          "bond_type": {
+            "type": "string",
+            "const": "FLOATING_RATE",
+            "title": "Bond Type",
+            "default": "FLOATING_RATE"
+          },
+          "coupon_frequency": {
+            "$ref": "#/components/schemas/CouponFrequency"
+          },
+          "reference_index": {
+            "type": "string",
+            "title": "Reference Index"
+          },
+          "spread": {
+            "type": "string",
+            "title": "Spread"
+          },
+          "reset_frequency": {
+            "$ref": "#/components/schemas/CouponFrequency"
+          },
+          "fixing_lag": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Fixing Lag"
+          },
+          "fixing_calendar_id": {
+            "type": "string",
+            "title": "Fixing Calendar Id"
+          },
+          "reset_convention": {
+            "$ref": "#/components/schemas/BusinessDayConvention",
+            "default": "MODIFIED_FOLLOWING"
+          },
+          "floor_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Rate"
+          },
+          "cap_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Rate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bond_id",
+          "currency",
+          "face_value",
+          "issue_date",
+          "maturity_date",
+          "day_count",
+          "business_day",
+          "calendar_id",
+          "settlement_lag",
+          "coupon_frequency",
+          "reference_index",
+          "spread",
+          "reset_frequency",
+          "fixing_lag",
+          "fixing_calendar_id"
+        ],
+        "title": "FloatingRateBond",
+        "description": "Contractual specification for a floating-rate bond (FRN)."
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "package_name": {
+            "type": "string",
+            "title": "Package Name"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "engine_phase": {
+            "type": "string",
+            "title": "Engine Phase"
+          },
+          "prototype_notice": {
+            "type": "string",
+            "title": "Prototype Notice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "package_name",
+          "version",
+          "engine_phase",
+          "prototype_notice"
+        ],
+        "title": "HealthResponse"
+      },
+      "InterestRateCurve-Input": {
+        "properties": {
+          "curve_id": {
+            "type": "string",
+            "title": "Curve Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of Date"
+          },
+          "value_type": {
+            "$ref": "#/components/schemas/CurveValueType"
+          },
+          "day_count": {
+            "$ref": "#/components/schemas/DayCountConvention"
+          },
+          "compounding": {
+            "$ref": "#/components/schemas/CompoundingConvention"
+          },
+          "interpolation": {
+            "$ref": "#/components/schemas/InterpolationPolicy"
+          },
+          "extrapolation": {
+            "$ref": "#/components/schemas/ExtrapolationPolicy"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/CurveNode-Input"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Nodes"
+          },
+          "compounding_frequency": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compounding Frequency"
+          },
+          "forward_tenor_months": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forward Tenor Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "curve_id",
+          "currency",
+          "as_of_date",
+          "value_type",
+          "day_count",
+          "compounding",
+          "interpolation",
+          "extrapolation",
+          "nodes"
+        ],
+        "title": "InterestRateCurve",
+        "description": "Immutable, explicitly typed interest-rate curve."
+      },
+      "InterestRateCurve-Output": {
+        "properties": {
+          "curve_id": {
+            "type": "string",
+            "title": "Curve Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of Date"
+          },
+          "value_type": {
+            "$ref": "#/components/schemas/CurveValueType"
+          },
+          "day_count": {
+            "$ref": "#/components/schemas/DayCountConvention"
+          },
+          "compounding": {
+            "$ref": "#/components/schemas/CompoundingConvention"
+          },
+          "interpolation": {
+            "$ref": "#/components/schemas/InterpolationPolicy"
+          },
+          "extrapolation": {
+            "$ref": "#/components/schemas/ExtrapolationPolicy"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/CurveNode-Output"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Nodes"
+          },
+          "compounding_frequency": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compounding Frequency"
+          },
+          "forward_tenor_months": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forward Tenor Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "curve_id",
+          "currency",
+          "as_of_date",
+          "value_type",
+          "day_count",
+          "compounding",
+          "interpolation",
+          "extrapolation",
+          "nodes"
+        ],
+        "title": "InterestRateCurve",
+        "description": "Immutable, explicitly typed interest-rate curve."
+      },
+      "InterpolationPolicy": {
+        "type": "string",
+        "enum": [
+          "LINEAR_ZERO",
+          "LOG_LINEAR_DF",
+          "PIECEWISE_CONSTANT_FORWARD"
+        ],
+        "title": "InterpolationPolicy",
+        "description": "Curve interpolation policies."
+      },
+      "MarketSnapshot-Input": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0.0"
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of Date"
+          },
+          "provenance": {
+            "type": "string",
+            "title": "Provenance"
+          },
+          "discount_curves": {
+            "items": {
+              "$ref": "#/components/schemas/InterestRateCurve-Input"
+            },
+            "type": "array",
+            "title": "Discount Curves",
+            "default": []
+          },
+          "projection_curves": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectionCurveBinding-Input"
+            },
+            "type": "array",
+            "title": "Projection Curves",
+            "default": []
+          },
+          "fixings": {
+            "items": {
+              "$ref": "#/components/schemas/FixingObservation-Input"
+            },
+            "type": "array",
+            "title": "Fixings",
+            "default": []
+          },
+          "demand_datasets": {
+            "items": {
+              "$ref": "#/components/schemas/DemandDataset-Input"
+            },
+            "type": "array",
+            "title": "Demand Datasets",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "as_of_date",
+          "provenance"
+        ],
+        "title": "MarketSnapshot",
+        "description": "Immutable, versioned offline market-data snapshot."
+      },
+      "MarketSnapshot-Output": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0.0"
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of Date"
+          },
+          "provenance": {
+            "type": "string",
+            "title": "Provenance"
+          },
+          "discount_curves": {
+            "items": {
+              "$ref": "#/components/schemas/InterestRateCurve-Output"
+            },
+            "type": "array",
+            "title": "Discount Curves",
+            "default": []
+          },
+          "projection_curves": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectionCurveBinding-Output"
+            },
+            "type": "array",
+            "title": "Projection Curves",
+            "default": []
+          },
+          "fixings": {
+            "items": {
+              "$ref": "#/components/schemas/FixingObservation-Output"
+            },
+            "type": "array",
+            "title": "Fixings",
+            "default": []
+          },
+          "demand_datasets": {
+            "items": {
+              "$ref": "#/components/schemas/DemandDataset-Output"
+            },
+            "type": "array",
+            "title": "Demand Datasets",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "as_of_date",
+          "provenance"
+        ],
+        "title": "MarketSnapshot",
+        "description": "Immutable, versioned offline market-data snapshot."
+      },
+      "PresentValue": {
+        "properties": {
+          "cash_flow": {
+            "$ref": "#/components/schemas/CashFlow"
+          },
+          "payment_discount_factor": {
+            "type": "string",
+            "title": "Payment Discount Factor"
+          },
+          "settlement_discount_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settlement Discount Factor"
+          },
+          "effective_discount_factor": {
+            "type": "string",
+            "title": "Effective Discount Factor"
+          },
+          "present_value": {
+            "type": "string",
+            "title": "Present Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cash_flow",
+          "payment_discount_factor",
+          "settlement_discount_factor",
+          "effective_discount_factor",
+          "present_value"
+        ],
+        "title": "PresentValue"
+      },
+      "PriceBasis": {
+        "type": "string",
+        "enum": [
+          "CLEAN_PER_100",
+          "CLEAN_MONETARY"
+        ],
+        "title": "PriceBasis"
+      },
+      "PriceRequestPayload": {
+        "properties": {
+          "bond": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FixedRateBond-Input"
+              },
+              {
+                "$ref": "#/components/schemas/ZeroCouponBond-Input"
+              },
+              {
+                "$ref": "#/components/schemas/FloatingRateBond-Input"
+              }
+            ],
+            "title": "Bond",
+            "discriminator": {
+              "propertyName": "bond_type",
+              "mapping": {
+                "FIXED_RATE": "#/components/schemas/FixedRateBond-Input",
+                "FLOATING_RATE": "#/components/schemas/FloatingRateBond-Input",
+                "ZERO_COUPON": "#/components/schemas/ZeroCouponBond-Input"
+              }
+            }
+          },
+          "market": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketSnapshot-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValuationContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "annual_yield": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Yield"
+          },
+          "yield_day_count": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayCountConvention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yield_compounding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompoundingConvention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compounding_frequency": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 12.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compounding Frequency"
+          },
+          "discount_curve_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discount Curve Id"
+          },
+          "include_details": {
+            "type": "boolean",
+            "title": "Include Details",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bond"
+        ],
+        "title": "PriceRequestPayload"
+      },
+      "PriceResponse": {
+        "properties": {
+          "pricing_implemented": {
+            "type": "boolean",
+            "title": "Pricing Implemented",
+            "default": true
+          },
+          "execution_path": {
+            "type": "string",
+            "title": "Execution Path",
+            "default": "DECIMAL_REFERENCE"
+          },
+          "result": {
+            "$ref": "#/components/schemas/PriceView"
+          }
+        },
+        "type": "object",
+        "required": [
+          "result"
+        ],
+        "title": "PriceResponse"
+      },
+      "PriceView": {
+        "properties": {
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "bond_type": {
+            "$ref": "#/components/schemas/BondType"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "valuation_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Valuation Date"
+          },
+          "settlement_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Settlement Date"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PricingMethod"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PricingStatus"
+          },
+          "discount_curve_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discount Curve Id"
+          },
+          "face_value": {
+            "type": "string",
+            "title": "Face Value"
+          },
+          "dirty_monetary_price": {
+            "type": "string",
+            "title": "Dirty Monetary Price"
+          },
+          "clean_monetary_price": {
+            "type": "string",
+            "title": "Clean Monetary Price"
+          },
+          "accrued_interest": {
+            "type": "string",
+            "title": "Accrued Interest"
+          },
+          "dirty_per_100": {
+            "type": "string",
+            "title": "Dirty Per 100"
+          },
+          "clean_per_100": {
+            "type": "string",
+            "title": "Clean Per 100"
+          },
+          "accrued_per_100": {
+            "type": "string",
+            "title": "Accrued Per 100"
+          },
+          "eligible_cash_flow_count": {
+            "type": "integer",
+            "title": "Eligible Cash Flow Count"
+          },
+          "present_values": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PresentValue"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Present Values"
+          },
+          "accruals": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Accrual"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accruals"
+          },
+          "annual_yield": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Yield"
+          },
+          "yield_day_count": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayCountConvention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yield_compounding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompoundingConvention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compounding_frequency": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compounding Frequency"
+          },
+          "working_precision": {
+            "type": "integer",
+            "title": "Working Precision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bond_id",
+          "bond_type",
+          "currency",
+          "valuation_date",
+          "settlement_date",
+          "snapshot_id",
+          "method",
+          "status",
+          "discount_curve_id",
+          "face_value",
+          "dirty_monetary_price",
+          "clean_monetary_price",
+          "accrued_interest",
+          "dirty_per_100",
+          "clean_per_100",
+          "accrued_per_100",
+          "eligible_cash_flow_count",
+          "annual_yield",
+          "yield_day_count",
+          "yield_compounding",
+          "compounding_frequency",
+          "working_precision"
+        ],
+        "title": "PriceView"
+      },
+      "PricingMethod": {
+        "type": "string",
+        "enum": [
+          "MARKET_CURVE",
+          "EXPLICIT_YIELD"
+        ],
+        "title": "PricingMethod"
+      },
+      "PricingStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "INACTIVE"
+        ],
+        "title": "PricingStatus"
+      },
+      "ProjectionCurveBinding-Input": {
+        "properties": {
+          "index_name": {
+            "type": "string",
+            "title": "Index Name"
+          },
+          "curve": {
+            "$ref": "#/components/schemas/InterestRateCurve-Input"
+          },
+          "index_day_count": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayCountConvention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index_name",
+          "curve"
+        ],
+        "title": "ProjectionCurveBinding",
+        "description": "Explicit binding between a floating-rate reference index and its projection curve."
+      },
+      "ProjectionCurveBinding-Output": {
+        "properties": {
+          "index_name": {
+            "type": "string",
+            "title": "Index Name"
+          },
+          "curve": {
+            "$ref": "#/components/schemas/InterestRateCurve-Output"
+          },
+          "index_day_count": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayCountConvention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index_name",
+          "curve"
+        ],
+        "title": "ProjectionCurveBinding",
+        "description": "Explicit binding between a floating-rate reference index and its projection curve."
+      },
+      "QuantityUnit": {
+        "type": "string",
+        "enum": [
+          "BOND_UNITS",
+          "FACE_NOTIONAL"
+        ],
+        "title": "QuantityUnit"
+      },
+      "RateProvenance": {
+        "type": "string",
+        "enum": [
+          "OBSERVED",
+          "PROJECTED"
+        ],
+        "title": "RateProvenance"
+      },
+      "ReferencePeriod": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "ReferencePeriod",
+        "description": "One unadjusted regular or notional ICMA reference coupon period."
+      },
+      "RoundingMode": {
+        "type": "string",
+        "enum": [
+          "HALF_UP",
+          "HALF_EVEN"
+        ],
+        "title": "RoundingMode",
+        "description": "Output rounding policies aligned with Python Decimal rounding."
+      },
+      "RoundingPolicy": {
+        "properties": {
+          "working_precision": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 18.0,
+            "title": "Working Precision",
+            "default": 28
+          },
+          "price_decimal_places": {
+            "type": "integer",
+            "maximum": 18.0,
+            "minimum": 0.0,
+            "title": "Price Decimal Places",
+            "default": 6
+          },
+          "rate_decimal_places": {
+            "type": "integer",
+            "maximum": 18.0,
+            "minimum": 0.0,
+            "title": "Rate Decimal Places",
+            "default": 8
+          },
+          "amount_decimal_places": {
+            "type": "integer",
+            "maximum": 18.0,
+            "minimum": 0.0,
+            "title": "Amount Decimal Places",
+            "default": 4
+          },
+          "rounding_mode": {
+            "$ref": "#/components/schemas/RoundingMode",
+            "default": "HALF_UP"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RoundingPolicy",
+        "description": "Explicit final-output rounding and internal Decimal working precision."
+      },
+      "SampleBondsResponse": {
+        "properties": {
+          "provenance": {
+            "type": "string",
+            "title": "Provenance"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "bonds": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FixedRateBond-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/ZeroCouponBond-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/FloatingRateBond-Output"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "bond_type",
+                "mapping": {
+                  "FIXED_RATE": "#/components/schemas/FixedRateBond-Output",
+                  "FLOATING_RATE": "#/components/schemas/FloatingRateBond-Output",
+                  "ZERO_COUPON": "#/components/schemas/ZeroCouponBond-Output"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Bonds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provenance",
+          "count",
+          "bonds"
+        ],
+        "title": "SampleBondsResponse"
+      },
+      "SamplesResponse": {
+        "properties": {
+          "provenance": {
+            "type": "string",
+            "title": "Provenance"
+          },
+          "bonds": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FixedRateBond-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/ZeroCouponBond-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/FloatingRateBond-Output"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "bond_type",
+                "mapping": {
+                  "FIXED_RATE": "#/components/schemas/FixedRateBond-Output",
+                  "FLOATING_RATE": "#/components/schemas/FloatingRateBond-Output",
+                  "ZERO_COUPON": "#/components/schemas/ZeroCouponBond-Output"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Bonds"
+          },
+          "market": {
+            "$ref": "#/components/schemas/MarketSnapshot-Output"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ValuationContext"
+          },
+          "demand_models": {
+            "items": {
+              "$ref": "#/components/schemas/DemandModelParameters-Output"
+            },
+            "type": "array",
+            "title": "Demand Models"
+          },
+          "demand_observations": {
+            "items": {
+              "$ref": "#/components/schemas/DemandSeries-Output"
+            },
+            "type": "array",
+            "title": "Demand Observations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provenance",
+          "bonds",
+          "market",
+          "context",
+          "demand_models",
+          "demand_observations"
+        ],
+        "title": "SamplesResponse"
+      },
+      "ScenarioResult": {
+        "properties": {
+          "shock_bps": {
+            "type": "string",
+            "title": "Shock Bps"
+          },
+          "shock_type": {
+            "$ref": "#/components/schemas/ShockType"
+          },
+          "base_dirty": {
+            "type": "string",
+            "title": "Base Dirty"
+          },
+          "dirty_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dirty Price"
+          },
+          "clean_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clean Price"
+          },
+          "monetary_change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monetary Change"
+          },
+          "percentage_change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage Change"
+          },
+          "duration_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Price"
+          },
+          "duration_convexity_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Convexity Price"
+          },
+          "approximation_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approximation Error"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shock_bps",
+          "shock_type",
+          "base_dirty"
+        ],
+        "title": "ScenarioResult"
+      },
+      "ShockType": {
+        "type": "string",
+        "enum": [
+          "YIELD",
+          "DISCOUNT_ONLY"
+        ],
+        "title": "ShockType"
+      },
+      "SolverStatus": {
+        "type": "string",
+        "enum": [
+          "CONVERGED",
+          "INVALID_TARGET",
+          "INACTIVE",
+          "UNSUPPORTED_CASH_FLOWS",
+          "NO_BRACKET",
+          "NUMERICAL_FAILURE",
+          "ITERATION_LIMIT"
+        ],
+        "title": "SolverStatus"
+      },
+      "StubConvention": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "SHORT_FRONT",
+          "LONG_FRONT",
+          "SHORT_BACK",
+          "LONG_BACK"
+        ],
+        "title": "StubConvention",
+        "description": "Irregular coupon stub period placement conventions."
+      },
+      "ValidateRequest": {
+        "properties": {
+          "bonds": {
+            "anyOf": [
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FixedRateBond-Input"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ZeroCouponBond-Input"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FloatingRateBond-Input"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "bond_type",
+                    "mapping": {
+                      "FIXED_RATE": "#/components/schemas/FixedRateBond-Input",
+                      "FLOATING_RATE": "#/components/schemas/FloatingRateBond-Input",
+                      "ZERO_COUPON": "#/components/schemas/ZeroCouponBond-Input"
+                    }
+                  }
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonds"
+          },
+          "bonds_csv": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonds Csv"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketSnapshot-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValuationContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ValidateRequest"
+      },
+      "ValidateResponse": {
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "bonds_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonds Count"
+          },
+          "by_type": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Type"
+          },
+          "currencies": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currencies"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "valuation_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Date"
+          },
+          "settlement_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settlement Date"
+          },
+          "cross_check": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cross Check"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valid"
+        ],
+        "title": "ValidateResponse"
+      },
+      "ValidationEvidence": {
+        "properties": {
+          "source_document": {
+            "type": "string",
+            "title": "Source Document"
+          },
+          "provenance": {
+            "type": "string",
+            "title": "Provenance"
+          },
+          "historical_phase9_counts": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Historical Phase9 Counts"
+          },
+          "tolerance_policy": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Tolerance Policy"
+          },
+          "determinism_and_precision": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Determinism And Precision"
+          },
+          "supported_scope": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Scope"
+          },
+          "known_limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Known Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_document",
+          "provenance",
+          "historical_phase9_counts",
+          "tolerance_policy",
+          "determinism_and_precision",
+          "supported_scope",
+          "known_limitations"
+        ],
+        "title": "ValidationEvidence"
+      },
+      "ValuationContext": {
+        "properties": {
+          "valuation_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Valuation Date"
+          },
+          "settlement_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Settlement Date"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version"
+          },
+          "yield_compounding": {
+            "$ref": "#/components/schemas/CompoundingConvention",
+            "default": "PERIODIC"
+          },
+          "yield_day_count": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayCountConvention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rounding_policy": {
+            "$ref": "#/components/schemas/RoundingPolicy"
+          },
+          "price_quote_basis": {
+            "type": "string",
+            "enum": [
+              "PER_100",
+              "TOTAL_MONETARY"
+            ],
+            "title": "Price Quote Basis",
+            "default": "PER_100"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valuation_date",
+          "settlement_date",
+          "snapshot_id"
+        ],
+        "title": "ValuationContext",
+        "description": "Explicit deterministic context governing a valuation run."
+      },
+      "YieldRequest": {
+        "properties": {
+          "target_price": {
+            "type": "string",
+            "title": "Target Price"
+          },
+          "quote_basis": {
+            "type": "string",
+            "enum": [
+              "PER_100",
+              "TOTAL_MONETARY"
+            ],
+            "title": "Quote Basis",
+            "default": "PER_100"
+          },
+          "price_type": {
+            "type": "string",
+            "enum": [
+              "CLEAN",
+              "DIRTY"
+            ],
+            "title": "Price Type",
+            "default": "DIRTY"
+          },
+          "max_iterations": {
+            "type": "integer",
+            "title": "Max Iterations",
+            "default": 512
+          },
+          "max_expansions": {
+            "type": "integer",
+            "title": "Max Expansions",
+            "default": 512
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_price"
+        ],
+        "title": "YieldRequest"
+      },
+      "YieldResult": {
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/YieldRequest"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SolverStatus"
+          },
+          "annual_yield": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Yield"
+          },
+          "iterations": {
+            "type": "integer",
+            "title": "Iterations",
+            "default": 0
+          },
+          "bracket_expansions": {
+            "type": "integer",
+            "title": "Bracket Expansions",
+            "default": 0
+          },
+          "residual_per_100": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Per 100"
+          },
+          "target_dirty_per_100": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Dirty Per 100"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request",
+          "status"
+        ],
+        "title": "YieldResult"
+      },
+      "YieldRisk": {
+        "properties": {
+          "dirty_price": {
+            "type": "string",
+            "title": "Dirty Price"
+          },
+          "macaulay_duration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Macaulay Duration"
+          },
+          "yield_duration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield Duration"
+          },
+          "convexity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Convexity"
+          },
+          "dv01_analytic": {
+            "type": "string",
+            "title": "Dv01 Analytic"
+          },
+          "dv01_central": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dv01 Central"
+          },
+          "dv01_analytic_per_100": {
+            "type": "string",
+            "title": "Dv01 Analytic Per 100"
+          },
+          "dv01_central_per_100": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dv01 Central Per 100"
+          },
+          "diagnostics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Diagnostics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dirty_price",
+          "macaulay_duration",
+          "yield_duration",
+          "convexity",
+          "dv01_analytic",
+          "dv01_central",
+          "dv01_analytic_per_100",
+          "dv01_central_per_100",
+          "diagnostics"
+        ],
+        "title": "YieldRisk"
+      },
+      "ZeroCouponBond-Input": {
+        "properties": {
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "face_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Face Value"
+          },
+          "issue_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Issue Date"
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Maturity Date"
+          },
+          "redemption_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Redemption Factor",
+            "default": "1"
+          },
+          "day_count": {
+            "$ref": "#/components/schemas/DayCountConvention"
+          },
+          "business_day": {
+            "$ref": "#/components/schemas/BusinessDayConvention"
+          },
+          "calendar_id": {
+            "type": "string",
+            "title": "Calendar Id"
+          },
+          "settlement_lag": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Settlement Lag"
+          },
+          "end_of_month": {
+            "type": "boolean",
+            "title": "End Of Month",
+            "default": false
+          },
+          "stub_convention": {
+            "$ref": "#/components/schemas/StubConvention",
+            "default": "NONE"
+          },
+          "dated_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dated Date"
+          },
+          "first_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Coupon Date"
+          },
+          "penultimate_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Penultimate Coupon Date"
+          },
+          "bond_type": {
+            "type": "string",
+            "const": "ZERO_COUPON",
+            "title": "Bond Type",
+            "default": "ZERO_COUPON"
+          },
+          "coupon_frequency": {
+            "type": "string",
+            "const": "ZERO",
+            "title": "Coupon Frequency",
+            "default": "ZERO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bond_id",
+          "currency",
+          "face_value",
+          "issue_date",
+          "maturity_date",
+          "day_count",
+          "business_day",
+          "calendar_id",
+          "settlement_lag"
+        ],
+        "title": "ZeroCouponBond",
+        "description": "Contractual specification for a zero-coupon bond."
+      },
+      "ZeroCouponBond-Output": {
+        "properties": {
+          "bond_id": {
+            "type": "string",
+            "title": "Bond Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "face_value": {
+            "type": "string",
+            "title": "Face Value"
+          },
+          "issue_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Issue Date"
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Maturity Date"
+          },
+          "redemption_factor": {
+            "type": "string",
+            "title": "Redemption Factor",
+            "default": "1"
+          },
+          "day_count": {
+            "$ref": "#/components/schemas/DayCountConvention"
+          },
+          "business_day": {
+            "$ref": "#/components/schemas/BusinessDayConvention"
+          },
+          "calendar_id": {
+            "type": "string",
+            "title": "Calendar Id"
+          },
+          "settlement_lag": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Settlement Lag"
+          },
+          "end_of_month": {
+            "type": "boolean",
+            "title": "End Of Month",
+            "default": false
+          },
+          "stub_convention": {
+            "$ref": "#/components/schemas/StubConvention",
+            "default": "NONE"
+          },
+          "dated_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dated Date"
+          },
+          "first_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Coupon Date"
+          },
+          "penultimate_coupon_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Penultimate Coupon Date"
+          },
+          "bond_type": {
+            "type": "string",
+            "const": "ZERO_COUPON",
+            "title": "Bond Type",
+            "default": "ZERO_COUPON"
+          },
+          "coupon_frequency": {
+            "type": "string",
+            "const": "ZERO",
+            "title": "Coupon Frequency",
+            "default": "ZERO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bond_id",
+          "currency",
+          "face_value",
+          "issue_date",
+          "maturity_date",
+          "day_count",
+          "business_day",
+          "calendar_id",
+          "settlement_lag"
+        ],
+        "title": "ZeroCouponBond",
+        "description": "Contractual specification for a zero-coupon bond."
+      },
+      "bond_engine__demand__models__DemandObservation-Input": {
+        "properties": {
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Price"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "observation_id": {
+            "type": "string",
+            "title": "Observation Id"
+          },
+          "observation_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Observation Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "price",
+          "quantity",
+          "observation_id",
+          "observation_date"
+        ],
+        "title": "DemandObservation"
+      },
+      "bond_engine__demand__models__DemandObservation-Output": {
+        "properties": {
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "observation_id": {
+            "type": "string",
+            "title": "Observation Id"
+          },
+          "observation_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Observation Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "price",
+          "quantity",
+          "observation_id",
+          "observation_date"
+        ],
+        "title": "DemandObservation"
+      },
+      "bond_engine__market_data__models__DemandObservation-Input": {
+        "properties": {
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Price"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "price",
+          "quantity"
+        ],
+        "title": "DemandObservation",
+        "description": "Single price-quantity observation for demand elasticity modeling."
+      },
+      "bond_engine__market_data__models__DemandObservation-Output": {
+        "properties": {
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "price",
+          "quantity"
+        ],
+        "title": "DemandObservation",
+        "description": "Single price-quantity observation for demand elasticity modeling."
+      }
+    }
+  }
+}

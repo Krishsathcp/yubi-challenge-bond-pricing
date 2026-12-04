@@ -1,0 +1,1844 @@
+{
+  "validate": {
+    "method": "POST",
+    "path": "/api/v1/validate",
+    "request": {
+      "context": {
+        "valuation_date": "2026-06-15",
+        "settlement_date": "2026-06-17",
+        "snapshot_id": "SYNTH-SNAP-2026-06-15",
+        "snapshot_version": "1.0.0",
+        "yield_compounding": "PERIODIC",
+        "yield_day_count": null,
+        "rounding_policy": {
+          "working_precision": 28,
+          "price_decimal_places": 6,
+          "rate_decimal_places": 8,
+          "amount_decimal_places": 4,
+          "rounding_mode": "HALF_UP"
+        },
+        "price_quote_basis": "PER_100"
+      }
+    },
+    "status": 200,
+    "response": {
+      "valid": true,
+      "bonds_count": null,
+      "by_type": null,
+      "currencies": null,
+      "snapshot_id": null,
+      "valuation_date": "2026-06-15",
+      "settlement_date": "2026-06-17",
+      "cross_check": null
+    }
+  },
+  "cashflows": {
+    "method": "POST",
+    "path": "/api/v1/cashflows",
+    "request": {
+      "bond": {
+        "bond_id": "SYNTH-USD-ZERO-04",
+        "currency": "USD",
+        "face_value": "1000.00",
+        "issue_date": "2024-01-10",
+        "maturity_date": "2028-01-10",
+        "redemption_factor": "1.0",
+        "day_count": "ACT/365F",
+        "business_day": "FOLLOWING",
+        "calendar_id": "SYNTH_USD",
+        "settlement_lag": 2,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "ZERO_COUPON",
+        "coupon_frequency": "ZERO"
+      }
+    },
+    "status": 200,
+    "response": {
+      "bond_id": "SYNTH-USD-ZERO-04",
+      "currency": "USD",
+      "settlement_date": "2026-06-17",
+      "eligible_count": 1,
+      "cash_flows": [
+        {
+          "bond_id": "SYNTH-USD-ZERO-04",
+          "currency": "USD",
+          "flow_type": "PRINCIPAL",
+          "amount": "1000.000",
+          "contractual_date": "2028-01-10",
+          "payment_date": "2028-01-10",
+          "period": null,
+          "coupon_rate": null,
+          "reference_rate": null,
+          "spread": null,
+          "rate_provenance": null,
+          "projection_curve_id": null
+        }
+      ]
+    }
+  },
+  "price": {
+    "method": "POST",
+    "path": "/api/v1/price",
+    "request": {
+      "bond": {
+        "bond_id": "SYNTH-USD-ZERO-04",
+        "currency": "USD",
+        "face_value": "1000.00",
+        "issue_date": "2024-01-10",
+        "maturity_date": "2028-01-10",
+        "redemption_factor": "1.0",
+        "day_count": "ACT/365F",
+        "business_day": "FOLLOWING",
+        "calendar_id": "SYNTH_USD",
+        "settlement_lag": 2,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "ZERO_COUPON",
+        "coupon_frequency": "ZERO"
+      },
+      "include_details": false
+    },
+    "status": 200,
+    "response": {
+      "pricing_implemented": true,
+      "execution_path": "DECIMAL_REFERENCE",
+      "result": {
+        "bond_id": "SYNTH-USD-ZERO-04",
+        "bond_type": "ZERO_COUPON",
+        "currency": "USD",
+        "valuation_date": "2026-06-15",
+        "settlement_date": "2026-06-17",
+        "snapshot_id": "SYNTH-SNAP-2026-06-15",
+        "method": "MARKET_CURVE",
+        "status": "ACTIVE",
+        "discount_curve_id": "SYNTH-USD-OIS",
+        "face_value": "1000.00",
+        "dirty_monetary_price": "933.2457951387130482381593527",
+        "clean_monetary_price": "933.2457951387130482381593527",
+        "accrued_interest": "0",
+        "dirty_per_100": "93.32457951387130482381593527",
+        "clean_per_100": "93.32457951387130482381593527",
+        "accrued_per_100": "0E+4",
+        "eligible_cash_flow_count": 1,
+        "annual_yield": null,
+        "yield_day_count": null,
+        "yield_compounding": null,
+        "compounding_frequency": null,
+        "working_precision": 28
+      }
+    }
+  },
+  "explicit_yield": {
+    "method": "POST",
+    "path": "/api/v1/price",
+    "request": {
+      "bond": {
+        "bond_id": "SYNTH-USD-ZERO-04",
+        "currency": "USD",
+        "face_value": "1000.00",
+        "issue_date": "2024-01-10",
+        "maturity_date": "2028-01-10",
+        "redemption_factor": "1.0",
+        "day_count": "ACT/365F",
+        "business_day": "FOLLOWING",
+        "calendar_id": "SYNTH_USD",
+        "settlement_lag": 2,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "ZERO_COUPON",
+        "coupon_frequency": "ZERO"
+      },
+      "annual_yield": "0.05",
+      "yield_day_count": "ACT/365F",
+      "compounding_frequency": 2
+    },
+    "status": 200,
+    "response": {
+      "pricing_implemented": true,
+      "execution_path": "DECIMAL_REFERENCE",
+      "result": {
+        "bond_id": "SYNTH-USD-ZERO-04",
+        "bond_type": "ZERO_COUPON",
+        "currency": "USD",
+        "valuation_date": "2026-06-15",
+        "settlement_date": "2026-06-17",
+        "snapshot_id": null,
+        "method": "EXPLICIT_YIELD",
+        "status": "ACTIVE",
+        "discount_curve_id": null,
+        "face_value": "1000.00",
+        "dirty_monetary_price": "925.5262943106593630709666981",
+        "clean_monetary_price": "925.5262943106593630709666981",
+        "accrued_interest": "0",
+        "dirty_per_100": "92.55262943106593630709666981",
+        "clean_per_100": "92.55262943106593630709666981",
+        "accrued_per_100": "0E+4",
+        "eligible_cash_flow_count": 1,
+        "present_values": [
+          {
+            "cash_flow": {
+              "bond_id": "SYNTH-USD-ZERO-04",
+              "currency": "USD",
+              "flow_type": "PRINCIPAL",
+              "amount": "1000.000",
+              "contractual_date": "2028-01-10",
+              "payment_date": "2028-01-10",
+              "period": null,
+              "coupon_rate": null,
+              "reference_rate": null,
+              "spread": null,
+              "rate_provenance": null,
+              "projection_curve_id": null
+            },
+            "payment_discount_factor": "0.9255262943106593630709666981",
+            "settlement_discount_factor": null,
+            "effective_discount_factor": "0.9255262943106593630709666981",
+            "present_value": "925.5262943106593630709666981"
+          }
+        ],
+        "accruals": [],
+        "annual_yield": "0.05",
+        "yield_day_count": "ACT/365F",
+        "yield_compounding": "PERIODIC",
+        "compounding_frequency": 2,
+        "working_precision": 28
+      }
+    }
+  },
+  "batch": {
+    "method": "POST",
+    "path": "/api/v1/batch",
+    "request": {
+      "bonds": [
+        {
+          "bond_id": "SYNTH-USD-ZERO-04",
+          "currency": "USD",
+          "face_value": "1000.00",
+          "issue_date": "2024-01-10",
+          "maturity_date": "2028-01-10",
+          "redemption_factor": "1.0",
+          "day_count": "ACT/365F",
+          "business_day": "FOLLOWING",
+          "calendar_id": "SYNTH_USD",
+          "settlement_lag": 2,
+          "end_of_month": false,
+          "stub_convention": "NONE",
+          "dated_date": null,
+          "first_coupon_date": null,
+          "penultimate_coupon_date": null,
+          "bond_type": "ZERO_COUPON",
+          "coupon_frequency": "ZERO"
+        },
+        {
+          "bond_id": "SYNTH-USD-ZERO-04",
+          "currency": "USD",
+          "face_value": "1000.00",
+          "issue_date": "2024-01-10",
+          "maturity_date": "2028-01-10",
+          "redemption_factor": "1.0",
+          "day_count": "ACT/365F",
+          "business_day": "FOLLOWING",
+          "calendar_id": "SYNTH_USD",
+          "settlement_lag": 2,
+          "end_of_month": false,
+          "stub_convention": "NONE",
+          "dated_date": null,
+          "first_coupon_date": null,
+          "penultimate_coupon_date": null,
+          "bond_type": "ZERO_COUPON",
+          "coupon_frequency": "ZERO"
+        }
+      ],
+      "mode": "auto"
+    },
+    "status": 200,
+    "response": {
+      "requested_mode": "auto",
+      "method": "MARKET_CURVE",
+      "chunk_size": 1000,
+      "valuation_date": "2026-06-15",
+      "settlement_date": "2026-06-17",
+      "snapshot_id": "SYNTH-SNAP-2026-06-15",
+      "total_positions": 2,
+      "succeeded_positions": 2,
+      "failed_positions": 0,
+      "path_counts": {
+        "NUMPY_FLOAT64": 2
+      },
+      "fallback_reasons": {},
+      "elapsed_ms": 0.632,
+      "throughput_bonds_per_sec": 3166.56,
+      "rows": [
+        {
+          "index": 0,
+          "bond_id": "SYNTH-USD-ZERO-04",
+          "path": "NUMPY_FLOAT64",
+          "price": {
+            "currency": "USD",
+            "status": "ACTIVE",
+            "discount_curve_id": "SYNTH-USD-OIS",
+            "face_value": "1000.00",
+            "dirty_monetary_price": "933.2457951387131",
+            "clean_monetary_price": "933.2457951387131",
+            "accrued_interest": "0",
+            "dirty_per_100": "93.32457951387131",
+            "clean_per_100": "93.32457951387131",
+            "accrued_per_100": "0E+4",
+            "eligible_cash_flow_count": 1,
+            "present_values": null,
+            "accruals": null
+          },
+          "fallback_reason": null,
+          "error_type": null,
+          "error": null
+        },
+        {
+          "index": 1,
+          "bond_id": "SYNTH-USD-ZERO-04",
+          "path": "NUMPY_FLOAT64",
+          "price": {
+            "currency": "USD",
+            "status": "ACTIVE",
+            "discount_curve_id": "SYNTH-USD-OIS",
+            "face_value": "1000.00",
+            "dirty_monetary_price": "933.2457951387131",
+            "clean_monetary_price": "933.2457951387131",
+            "accrued_interest": "0",
+            "dirty_per_100": "93.32457951387131",
+            "clean_per_100": "93.32457951387131",
+            "accrued_per_100": "0E+4",
+            "eligible_cash_flow_count": 1,
+            "present_values": null,
+            "accruals": null
+          },
+          "fallback_reason": null,
+          "error_type": null,
+          "error": null
+        }
+      ],
+      "schedule_cache": {
+        "hits": 1,
+        "misses": 1,
+        "entries": 1,
+        "capacity": 2048,
+        "shallow_bytes": null
+      },
+      "discount_cache": {
+        "hits": 2,
+        "misses": 2,
+        "entries": 2,
+        "capacity": 8192,
+        "shallow_bytes": null
+      },
+      "fixing_projection_cache": {
+        "hits": 0,
+        "misses": 0,
+        "entries": 0,
+        "capacity": 8192,
+        "shallow_bytes": null
+      }
+    }
+  },
+  "analytics": {
+    "method": "POST",
+    "path": "/api/v1/analytics",
+    "request": {
+      "bond": {
+        "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+        "currency": "USD",
+        "face_value": "1000.00",
+        "issue_date": "2024-06-15",
+        "maturity_date": "2029-06-15",
+        "redemption_factor": "1.0",
+        "day_count": "ACT/ACT ISDA",
+        "business_day": "MODIFIED_FOLLOWING",
+        "calendar_id": "SYNTH_USD",
+        "settlement_lag": 2,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "FIXED_RATE",
+        "coupon_rate": "0.0525",
+        "coupon_frequency": "ANNUAL"
+      },
+      "yield_day_count": "ACT/365F",
+      "compounding_frequency": 2,
+      "shocks_bps": [
+        "0",
+        "100"
+      ]
+    },
+    "status": 200,
+    "response": {
+      "yield_assumption": "CONTRACTUAL_CASH_FLOW_IMPLIED_YIELD",
+      "result": {
+        "base_price": {
+          "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+          "bond_type": "FIXED_RATE",
+          "currency": "USD",
+          "valuation_date": "2026-06-15",
+          "settlement_date": "2026-06-17",
+          "snapshot_id": "SYNTH-SNAP-2026-06-15",
+          "method": "MARKET_CURVE",
+          "status": "ACTIVE",
+          "discount_curve_id": "SYNTH-USD-OIS",
+          "face_value": "1000.00",
+          "dirty_monetary_price": "1022.634499585692186744352625",
+          "clean_monetary_price": "1022.346828352815474415585502",
+          "accrued_interest": "0.2876712328767123287671232876",
+          "dirty_per_100": "102.2634499585692186744352625",
+          "clean_per_100": "102.2346828352815474415585502",
+          "accrued_per_100": "0.02876712328767123287671232876",
+          "eligible_cash_flow_count": 4,
+          "annual_yield": null,
+          "yield_day_count": null,
+          "yield_compounding": null,
+          "compounding_frequency": null,
+          "working_precision": 28
+        },
+        "implied_yield": {
+          "request": {
+            "target_price": "102.2634499585692186744352625",
+            "quote_basis": "PER_100",
+            "price_type": "DIRTY",
+            "max_iterations": 512,
+            "max_expansions": 512
+          },
+          "status": "CONVERGED",
+          "annual_yield": "0.04384352641660947058881853123",
+          "iterations": 63,
+          "bracket_expansions": 4,
+          "residual_per_100": "-1.0571335E-18",
+          "target_dirty_per_100": "102.2634499585692186744352625"
+        },
+        "yield_day_count": "ACT/365F",
+        "yield_compounding": "PERIODIC",
+        "compounding_frequency": 2,
+        "current_yield": "0.05135243592880014878413103209",
+        "yield_risk": {
+          "dirty_price": "1022.634499585692186733781290",
+          "macaulay_duration": "2.851635388507268172117051550",
+          "yield_duration": "2.790463508238253861009879921",
+          "convexity": "9.365681068683672628811155016",
+          "dv01_analytic": "0.2853624253359361783929536013",
+          "dv01_central": "0.2853624315188667337029275",
+          "dv01_analytic_per_100": "0.02853624253359361783929536013",
+          "dv01_central_per_100": "0.02853624315188667337029275",
+          "diagnostics": []
+        },
+        "curve_risk": {
+          "pv01": "0.2916379739528919610680775",
+          "pv01_per_100": "0.02916379739528919610680775",
+          "scenarios": [
+            {
+              "shock_bps": "0",
+              "shock_type": "DISCOUNT_ONLY",
+              "base_dirty": "1022.634499585692186744352625",
+              "dirty_price": "1022.634499585692186744352625",
+              "clean_price": "1022.346828352815474415585502",
+              "monetary_change": "0E-24",
+              "percentage_change": "0",
+              "duration_price": null,
+              "duration_convexity_price": null,
+              "approximation_error": null,
+              "error": null
+            },
+            {
+              "shock_bps": "100",
+              "shock_type": "DISCOUNT_ONLY",
+              "base_dirty": "1022.634499585692186744352625",
+              "dirty_price": "993.8937603841634417163634158",
+              "clean_price": "993.6060891512867293875962925",
+              "monetary_change": "-28.7407392015287450279892092",
+              "percentage_change": "-2.810460551954065962296665845",
+              "duration_price": null,
+              "duration_convexity_price": null,
+              "approximation_error": null,
+              "error": null
+            }
+          ],
+          "shock_basis": "ACT/365F",
+          "assumption": "Parallel continuous zero-rate discount shock. Coupon amounts frozen.",
+          "diagnostics": []
+        },
+        "yield_scenarios": [
+          {
+            "shock_bps": "0",
+            "shock_type": "YIELD",
+            "base_dirty": "1022.634499585692186733781290",
+            "dirty_price": "1022.634499585692186733781290",
+            "clean_price": "1022.346828352815474405014167",
+            "monetary_change": "0E-24",
+            "percentage_change": "0",
+            "duration_price": "1022.634499585692186733781290",
+            "duration_convexity_price": "1022.634499585692186733781290",
+            "approximation_error": "0E-24",
+            "error": null
+          },
+          {
+            "shock_bps": "100",
+            "shock_type": "YIELD",
+            "base_dirty": "1022.634499585692186733781290",
+            "dirty_price": "994.5710245320323791151690388",
+            "clean_price": "994.2833532991556667864019155",
+            "monetary_change": "-28.0634750536598076186122512",
+            "percentage_change": "-2.744233161019834556624087919",
+            "duration_price": "994.0982570520985688944859299",
+            "duration_convexity_price": "994.5771404807461948131665712",
+            "approximation_error": "0.0061159487138156979975324",
+            "error": null
+          }
+        ],
+        "diagnostics": []
+      }
+    }
+  },
+  "scenarios": {
+    "method": "POST",
+    "path": "/api/v1/scenarios",
+    "request": {
+      "bond": {
+        "bond_id": "SYNTH-USD-ZERO-04",
+        "currency": "USD",
+        "face_value": "1000.00",
+        "issue_date": "2024-01-10",
+        "maturity_date": "2028-01-10",
+        "redemption_factor": "1.0",
+        "day_count": "ACT/365F",
+        "business_day": "FOLLOWING",
+        "calendar_id": "SYNTH_USD",
+        "settlement_lag": 2,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "ZERO_COUPON",
+        "coupon_frequency": "ZERO"
+      },
+      "yield_day_count": "ACT/365F",
+      "compounding_frequency": 2,
+      "shocks_bps": [
+        "-100",
+        "0",
+        "100"
+      ]
+    },
+    "status": 200,
+    "response": {
+      "yield_assumption": "CONTRACTUAL_CASH_FLOW_IMPLIED_YIELD",
+      "result": {
+        "base_price": {
+          "bond_id": "SYNTH-USD-ZERO-04",
+          "bond_type": "ZERO_COUPON",
+          "currency": "USD",
+          "valuation_date": "2026-06-15",
+          "settlement_date": "2026-06-17",
+          "snapshot_id": "SYNTH-SNAP-2026-06-15",
+          "method": "MARKET_CURVE",
+          "status": "ACTIVE",
+          "discount_curve_id": "SYNTH-USD-OIS",
+          "face_value": "1000.00",
+          "dirty_monetary_price": "933.2457951387130482381593527",
+          "clean_monetary_price": "933.2457951387130482381593527",
+          "accrued_interest": "0",
+          "dirty_per_100": "93.32457951387130482381593527",
+          "clean_per_100": "93.32457951387130482381593527",
+          "accrued_per_100": "0E+4",
+          "eligible_cash_flow_count": 1,
+          "annual_yield": null,
+          "yield_day_count": null,
+          "yield_compounding": null,
+          "compounding_frequency": null,
+          "working_precision": 28
+        },
+        "implied_yield": {
+          "request": {
+            "target_price": "93.32457951387130482381593527",
+            "quote_basis": "PER_100",
+            "price_type": "DIRTY",
+            "max_iterations": 512,
+            "max_expansions": 512
+          },
+          "status": "CONVERGED",
+          "annual_yield": "0.04457448543100884535538702691",
+          "iterations": 63,
+          "bracket_expansions": 4,
+          "residual_per_100": "5.7661001E-19",
+          "target_dirty_per_100": "93.32457951387130482381593527"
+        },
+        "yield_day_count": "ACT/365F",
+        "yield_compounding": "PERIODIC",
+        "compounding_frequency": 2,
+        "current_yield": "0",
+        "yield_risk": {
+          "dirty_price": "933.2457951387130482439254528",
+          "macaulay_duration": "1.567123287671232876712328767",
+          "yield_duration": "1.532957883254494074440481857",
+          "convexity": "3.099728537233074753606937101",
+          "dv01_analytic": "0.1430626498671998770639783149",
+          "dv01_central": "0.1430626510779157620902385",
+          "dv01_analytic_per_100": "0.01430626498671998770639783149",
+          "dv01_central_per_100": "0.01430626510779157620902385",
+          "diagnostics": []
+        },
+        "curve_risk": {
+          "pv01": "0.14625112246693760841671505",
+          "pv01_per_100": "0.014625112246693760841671505",
+          "scenarios": [
+            {
+              "shock_bps": "-100",
+              "shock_type": "DISCOUNT_ONLY",
+              "base_dirty": "933.2457951387130482381593527",
+              "dirty_price": "947.9861050718935873622223204",
+              "clean_price": "947.9861050718935873622223204",
+              "monetary_change": "14.7403099331805391240629677",
+              "percentage_change": "1.579467061085403788796469605",
+              "duration_price": null,
+              "duration_convexity_price": null,
+              "approximation_error": null,
+              "error": null
+            },
+            {
+              "shock_bps": "0",
+              "shock_type": "DISCOUNT_ONLY",
+              "base_dirty": "933.2457951387130482381593527",
+              "dirty_price": "933.2457951387130482381593527",
+              "clean_price": "933.2457951387130482381593527",
+              "monetary_change": "0E-25",
+              "percentage_change": "0",
+              "duration_price": null,
+              "duration_convexity_price": null,
+              "approximation_error": null,
+              "error": null
+            },
+            {
+              "shock_bps": "100",
+              "shock_type": "DISCOUNT_ONLY",
+              "base_dirty": "933.2457951387130482381593527",
+              "dirty_price": "918.7346834350885667810350987",
+              "clean_price": "918.7346834350885667810350987",
+              "monetary_change": "-14.5111117036244814571242540",
+              "percentage_change": "-1.554907804483343152297018354",
+              "duration_price": null,
+              "duration_convexity_price": null,
+              "approximation_error": null,
+              "error": null
+            }
+          ],
+          "shock_basis": "ACT/365F",
+          "assumption": "Parallel continuous zero-rate discount shock. Coupon amounts frozen.",
+          "diagnostics": []
+        },
+        "yield_scenarios": [
+          {
+            "shock_bps": "-100",
+            "shock_type": "YIELD",
+            "base_dirty": "933.2457951387130482439254528",
+            "dirty_price": "947.6979204174250439120118038",
+            "clean_price": "947.6979204174250439120118038",
+            "monetary_change": "14.4521252787119956680863510",
+            "percentage_change": "1.548587237573773703007295074",
+            "duration_price": "947.5520601254330359503232847",
+            "duration_convexity_price": "947.6967005566052479874659157",
+            "approximation_error": "-0.0012198608197959245458881",
+            "error": null
+          },
+          {
+            "shock_bps": "0",
+            "shock_type": "YIELD",
+            "base_dirty": "933.2457951387130482439254528",
+            "dirty_price": "933.2457951387130482439254528",
+            "clean_price": "933.2457951387130482439254528",
+            "monetary_change": "0E-25",
+            "percentage_change": "0",
+            "duration_price": "933.2457951387130482439254528",
+            "duration_convexity_price": "933.2457951387130482439254528",
+            "approximation_error": "0E-25",
+            "error": null
+          },
+          {
+            "shock_bps": "100",
+            "shock_type": "YIELD",
+            "base_dirty": "933.2457951387130482439254528",
+            "dirty_price": "919.0829688854729860749309447",
+            "clean_price": "919.0829688854729860749309447",
+            "monetary_change": "-14.1628262532400621689945081",
+            "percentage_change": "-1.517588005969528058375014737",
+            "duration_price": "918.9395301519930605375276213",
+            "duration_convexity_price": "919.0841705831652725746702523",
+            "approximation_error": "0.0012016976922864997393076",
+            "error": null
+          }
+        ],
+        "diagnostics": []
+      }
+    }
+  },
+  "constant": {
+    "method": "POST",
+    "path": "/api/v1/demand/evaluate",
+    "request": {
+      "model": {
+        "scope": {
+          "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+          "currency": "USD",
+          "price_basis": "CLEAN_PER_100",
+          "quantity_unit": "BOND_UNITS",
+          "investor_segment": "fictional-demo",
+          "regime": "demo-inelastic",
+          "source_type": "assumed",
+          "source_id": "fixed-assumption"
+        },
+        "baseline_price": "100",
+        "baseline_quantity": "8400",
+        "elasticity": "-0.5",
+        "effective_date": null
+      },
+      "price": "100",
+      "shocks": [
+        "-10",
+        "0",
+        "10"
+      ]
+    },
+    "status": 200,
+    "response": {
+      "estimate": {
+        "scope": {
+          "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+          "currency": "USD",
+          "price_basis": "CLEAN_PER_100",
+          "quantity_unit": "BOND_UNITS",
+          "investor_segment": "fictional-demo",
+          "regime": "demo-inelastic",
+          "source_type": "assumed",
+          "source_id": "fixed-assumption"
+        },
+        "price": "100",
+        "quantity": "8400",
+        "elasticity": "-0.5",
+        "derivative": "-42.0",
+        "classification": "INELASTIC",
+        "model_type": "CONSTANT_ELASTICITY",
+        "indicative_value": null,
+        "price_quantity_index": "840000",
+        "diagnostics": []
+      },
+      "scenarios": [
+        {
+          "shock_type": "PRICE_PERCENT",
+          "shock": "-10",
+          "base": {
+            "scope": {
+              "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+              "currency": "USD",
+              "price_basis": "CLEAN_PER_100",
+              "quantity_unit": "BOND_UNITS",
+              "investor_segment": "fictional-demo",
+              "regime": "demo-inelastic",
+              "source_type": "assumed",
+              "source_id": "fixed-assumption"
+            },
+            "price": "100",
+            "quantity": "8400",
+            "elasticity": "-0.5",
+            "derivative": "-42.0",
+            "classification": "INELASTIC",
+            "model_type": "CONSTANT_ELASTICITY",
+            "indicative_value": null,
+            "price_quantity_index": "840000",
+            "diagnostics": []
+          },
+          "scenario": {
+            "scope": {
+              "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+              "currency": "USD",
+              "price_basis": "CLEAN_PER_100",
+              "quantity_unit": "BOND_UNITS",
+              "investor_segment": "fictional-demo",
+              "regime": "demo-inelastic",
+              "source_type": "assumed",
+              "source_id": "fixed-assumption"
+            },
+            "price": "90.0",
+            "quantity": "8854.377448471462129596901926",
+            "elasticity": "-0.5",
+            "derivative": "-49.19098582484145627553834403",
+            "classification": "INELASTIC",
+            "model_type": "CONSTANT_ELASTICITY",
+            "indicative_value": null,
+            "price_quantity_index": "796893.9703624315916637211733",
+            "diagnostics": []
+          },
+          "absolute_price_change": "-10.0",
+          "percentage_price_change": "-10.0",
+          "absolute_quantity_change": "454.377448471462129596901926",
+          "percentage_quantity_change": "5.409255338945977733296451500",
+          "error": null
+        },
+        {
+          "shock_type": "PRICE_PERCENT",
+          "shock": "0",
+          "base": {
+            "scope": {
+              "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+              "currency": "USD",
+              "price_basis": "CLEAN_PER_100",
+              "quantity_unit": "BOND_UNITS",
+              "investor_segment": "fictional-demo",
+              "regime": "demo-inelastic",
+              "source_type": "assumed",
+              "source_id": "fixed-assumption"
+            },
+            "price": "100",
+            "quantity": "8400",
+            "elasticity": "-0.5",
+            "derivative": "-42.0",
+            "classification": "INELASTIC",
+            "model_type": "CONSTANT_ELASTICITY",
+            "indicative_value": null,
+            "price_quantity_index": "840000",
+            "diagnostics": []
+          },
+          "scenario": {
+            "scope": {
+              "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+              "currency": "USD",
+              "price_basis": "CLEAN_PER_100",
+              "quantity_unit": "BOND_UNITS",
+              "investor_segment": "fictional-demo",
+              "regime": "demo-inelastic",
+              "source_type": "assumed",
+              "source_id": "fixed-assumption"
+            },
+            "price": "100",
+            "quantity": "8400",
+            "elasticity": "-0.5",
+            "derivative": "-42.0",
+            "classification": "INELASTIC",
+            "model_type": "CONSTANT_ELASTICITY",
+            "indicative_value": null,
+            "price_quantity_index": "840000",
+            "diagnostics": []
+          },
+          "absolute_price_change": "0",
+          "percentage_price_change": "0",
+          "absolute_quantity_change": "0",
+          "percentage_quantity_change": "0",
+          "error": null
+        },
+        {
+          "shock_type": "PRICE_PERCENT",
+          "shock": "10",
+          "base": {
+            "scope": {
+              "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+              "currency": "USD",
+              "price_basis": "CLEAN_PER_100",
+              "quantity_unit": "BOND_UNITS",
+              "investor_segment": "fictional-demo",
+              "regime": "demo-inelastic",
+              "source_type": "assumed",
+              "source_id": "fixed-assumption"
+            },
+            "price": "100",
+            "quantity": "8400",
+            "elasticity": "-0.5",
+            "derivative": "-42.0",
+            "classification": "INELASTIC",
+            "model_type": "CONSTANT_ELASTICITY",
+            "indicative_value": null,
+            "price_quantity_index": "840000",
+            "diagnostics": []
+          },
+          "scenario": {
+            "scope": {
+              "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+              "currency": "USD",
+              "price_basis": "CLEAN_PER_100",
+              "quantity_unit": "BOND_UNITS",
+              "investor_segment": "fictional-demo",
+              "regime": "demo-inelastic",
+              "source_type": "assumed",
+              "source_id": "fixed-assumption"
+            },
+            "price": "110.0",
+            "quantity": "8009.085749662975449752917741",
+            "elasticity": "-0.5",
+            "derivative": "-36.40493522574079749887689882",
+            "classification": "INELASTIC",
+            "model_type": "CONSTANT_ELASTICITY",
+            "indicative_value": null,
+            "price_quantity_index": "880999.4324629272994728209515",
+            "diagnostics": []
+          },
+          "absolute_price_change": "10.0",
+          "percentage_price_change": "10.0",
+          "absolute_quantity_change": "-390.914250337024550247082259",
+          "percentage_quantity_change": "-4.653741075440768455322407845",
+          "error": null
+        }
+      ]
+    }
+  },
+  "arc": {
+    "method": "POST",
+    "path": "/api/v1/demand/arc",
+    "request": {
+      "series": {
+        "scope": {
+          "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+          "currency": "USD",
+          "price_basis": "CLEAN_PER_100",
+          "quantity_unit": "BOND_UNITS",
+          "investor_segment": "fictional-demo",
+          "regime": "exact-inelastic",
+          "source_type": "synthetic",
+          "source_id": "exact-inelastic"
+        },
+        "observations": [
+          {
+            "price": "64",
+            "quantity": "10500",
+            "observation_id": "A",
+            "observation_date": "2026-06-01"
+          },
+          {
+            "price": "100",
+            "quantity": "8400",
+            "observation_id": "B",
+            "observation_date": "2026-06-02"
+          },
+          {
+            "price": "144",
+            "quantity": "7000",
+            "observation_id": "C",
+            "observation_date": "2026-06-03"
+          },
+          {
+            "price": "196",
+            "quantity": "6000",
+            "observation_id": "D",
+            "observation_date": "2026-06-04"
+          }
+        ]
+      },
+      "first_id": "A",
+      "second_id": "B"
+    },
+    "status": 200,
+    "response": {
+      "scope": {
+        "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+        "currency": "USD",
+        "price_basis": "CLEAN_PER_100",
+        "quantity_unit": "BOND_UNITS",
+        "investor_segment": "fictional-demo",
+        "regime": "exact-inelastic",
+        "source_type": "synthetic",
+        "source_id": "exact-inelastic"
+      },
+      "observation_ids": [
+        "A",
+        "B"
+      ],
+      "elasticity": "-0.5061728395061728395061728395",
+      "quantity_midpoint_change": "-0.2222222222222222222222222222",
+      "price_midpoint_change": "0.4390243902439024390243902439"
+    }
+  },
+  "fit": {
+    "method": "POST",
+    "path": "/api/v1/demand/fit",
+    "request": {
+      "series": {
+        "scope": {
+          "bond_id": "SYNTH-USD-ZERO-04",
+          "currency": "USD",
+          "price_basis": "CLEAN_PER_100",
+          "quantity_unit": "BOND_UNITS",
+          "investor_segment": "fictional-demo",
+          "regime": "noisy-unit",
+          "source_type": "synthetic",
+          "source_id": "noisy-unit"
+        },
+        "observations": [
+          {
+            "price": "80",
+            "quantity": "12750",
+            "observation_id": "A",
+            "observation_date": "2026-06-01"
+          },
+          {
+            "price": "90",
+            "quantity": "10800",
+            "observation_id": "B",
+            "observation_date": "2026-06-02"
+          },
+          {
+            "price": "100",
+            "quantity": "10100",
+            "observation_id": "C",
+            "observation_date": "2026-06-03"
+          },
+          {
+            "price": "110",
+            "quantity": "8850",
+            "observation_id": "D",
+            "observation_date": "2026-06-04"
+          },
+          {
+            "price": "125",
+            "quantity": "8200",
+            "observation_id": "E",
+            "observation_date": "2026-06-05"
+          },
+          {
+            "price": "150",
+            "quantity": "6500",
+            "observation_id": "F",
+            "observation_date": "2026-06-06"
+          }
+        ]
+      },
+      "predict_price": "100"
+    },
+    "status": 200,
+    "response": {
+      "fit": {
+        "scope": {
+          "bond_id": "SYNTH-USD-ZERO-04",
+          "currency": "USD",
+          "price_basis": "CLEAN_PER_100",
+          "quantity_unit": "BOND_UNITS",
+          "investor_segment": "fictional-demo",
+          "regime": "noisy-unit",
+          "source_type": "synthetic",
+          "source_id": "noisy-unit"
+        },
+        "sample_size": 6,
+        "latest_observation_date": "2026-06-06",
+        "price_range": [
+          "80",
+          "150"
+        ],
+        "quantity_range": [
+          "6500",
+          "12750"
+        ],
+        "intercept": 13.938195201937774,
+        "elasticity": -1.0271970732496358,
+        "r_squared": 0.9892302770703085,
+        "residual_sum_squares": 0.0029650117161767187,
+        "residual_standard_error": 0.027225960571560733,
+        "elasticity_standard_error": 0.053589208511944174,
+        "reference_price": "80",
+        "reference_quantity": "12750",
+        "relative_log_intercept": -0.01629628268776212,
+        "diagnostics": [
+          "Observational association under the fitted model.",
+          "Classical coefficient SE assumes independent homoskedastic log errors.",
+          "Synthetic calibration. No inference about actual investors."
+        ],
+        "numerical_policy": "FLOAT64_CENTERED_OLS",
+        "prediction_semantics": "GEOMETRIC_SCALE"
+      },
+      "prediction": {
+        "scope": {
+          "bond_id": "SYNTH-USD-ZERO-04",
+          "currency": "USD",
+          "price_basis": "CLEAN_PER_100",
+          "quantity_unit": "BOND_UNITS",
+          "investor_segment": "fictional-demo",
+          "regime": "noisy-unit",
+          "source_type": "synthetic",
+          "source_id": "noisy-unit"
+        },
+        "price": "100",
+        "quantity": "9974.407735163225424130777762",
+        "elasticity": "-1.0271970732496358",
+        "derivative": "-102.456824329581935873999784",
+        "classification": "ELASTIC",
+        "model_type": "LOG_LOG_OLS_GEOMETRIC",
+        "indicative_value": null,
+        "price_quantity_index": "997440.7735163225424130777762",
+        "diagnostics": []
+      }
+    }
+  },
+  "portfolio": {
+    "method": "POST",
+    "path": "/api/v1/demand/portfolio",
+    "request": {
+      "bonds": [
+        {
+          "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+          "currency": "USD",
+          "face_value": "1000.00",
+          "issue_date": "2024-06-15",
+          "maturity_date": "2029-06-15",
+          "redemption_factor": "1.0",
+          "day_count": "ACT/ACT ISDA",
+          "business_day": "MODIFIED_FOLLOWING",
+          "calendar_id": "SYNTH_USD",
+          "settlement_lag": 2,
+          "end_of_month": false,
+          "stub_convention": "NONE",
+          "dated_date": null,
+          "first_coupon_date": null,
+          "penultimate_coupon_date": null,
+          "bond_type": "FIXED_RATE",
+          "coupon_rate": "0.0525",
+          "coupon_frequency": "ANNUAL"
+        },
+        {
+          "bond_id": "SYNTH-USD-ZERO-04",
+          "currency": "USD",
+          "face_value": "1000.00",
+          "issue_date": "2024-01-10",
+          "maturity_date": "2028-01-10",
+          "redemption_factor": "1.0",
+          "day_count": "ACT/365F",
+          "business_day": "FOLLOWING",
+          "calendar_id": "SYNTH_USD",
+          "settlement_lag": 2,
+          "end_of_month": false,
+          "stub_convention": "NONE",
+          "dated_date": null,
+          "first_coupon_date": null,
+          "penultimate_coupon_date": null,
+          "bond_type": "ZERO_COUPON",
+          "coupon_frequency": "ZERO"
+        }
+      ],
+      "models": [
+        {
+          "scope": {
+            "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+            "currency": "USD",
+            "price_basis": "CLEAN_PER_100",
+            "quantity_unit": "BOND_UNITS",
+            "investor_segment": "fictional-demo",
+            "regime": "demo-inelastic",
+            "source_type": "assumed",
+            "source_id": "fixed-assumption"
+          },
+          "baseline_price": "100",
+          "baseline_quantity": "8400",
+          "elasticity": "-0.5",
+          "effective_date": null
+        }
+      ],
+      "yield_day_count": "ACT/365F",
+      "compounding_frequency": 2,
+      "rate_shocks_bps": [
+        "0"
+      ]
+    },
+    "status": 200,
+    "response": {
+      "snapshot_id": "SYNTH-SNAP-2026-06-15",
+      "valuation_date": "2026-06-15",
+      "settlement_date": "2026-06-17",
+      "count": 2,
+      "bonds": [
+        {
+          "pricing": {
+            "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+            "bond_type": "FIXED_RATE",
+            "currency": "USD",
+            "valuation_date": "2026-06-15",
+            "settlement_date": "2026-06-17",
+            "snapshot_id": "SYNTH-SNAP-2026-06-15",
+            "method": "MARKET_CURVE",
+            "status": "ACTIVE",
+            "discount_curve_id": "SYNTH-USD-OIS",
+            "face_value": "1000.00",
+            "dirty_monetary_price": "1022.634499585692186744352625",
+            "clean_monetary_price": "1022.346828352815474415585502",
+            "accrued_interest": "0.2876712328767123287671232876",
+            "dirty_per_100": "102.2634499585692186744352625",
+            "clean_per_100": "102.2346828352815474415585502",
+            "accrued_per_100": "0.02876712328767123287671232876",
+            "eligible_cash_flow_count": 4,
+            "annual_yield": null,
+            "yield_day_count": null,
+            "yield_compounding": null,
+            "compounding_frequency": null,
+            "working_precision": 28
+          },
+          "status": "AVAILABLE",
+          "estimate": {
+            "scope": {
+              "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+              "currency": "USD",
+              "price_basis": "CLEAN_PER_100",
+              "quantity_unit": "BOND_UNITS",
+              "investor_segment": "fictional-demo",
+              "regime": "demo-inelastic",
+              "source_type": "assumed",
+              "source_id": "fixed-assumption"
+            },
+            "price": "102.2346828352815474415585502",
+            "quantity": "8307.687637863342293482449767",
+            "elasticity": "-0.5",
+            "derivative": "-40.63047591808212743889207934",
+            "classification": "INELASTIC",
+            "model_type": "CONSTANT_ELASTICITY",
+            "indicative_value": "8493338.107515481446469277589",
+            "price_quantity_index": null,
+            "diagnostics": []
+          },
+          "price_scenarios": [
+            {
+              "shock_type": "PRICE_PERCENT",
+              "shock": "-20",
+              "base": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "scenario": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "81.78774626822523795324684016",
+                "quantity": "9288.277147048544543517903346",
+                "elasticity": "-0.5",
+                "derivative": "-56.78281631937488352887381949",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "7596672.54571761358737728777",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "absolute_price_change": "-20.44693656705630948831171004",
+              "percentage_price_change": "-20.0",
+              "absolute_quantity_change": "980.589509185202250035453579",
+              "percentage_quantity_change": "11.80339887498948482045868339",
+              "error": null
+            },
+            {
+              "shock_type": "PRICE_PERCENT",
+              "shock": "-10",
+              "base": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "scenario": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "92.01121455175339269740269518",
+                "quantity": "8757.071674957420120843869965",
+                "elasticity": "-0.5",
+                "derivative": "-47.58698011768904964413527301",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8057488.007295896303789545752",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "absolute_price_change": "-10.22346828352815474415585502",
+              "percentage_price_change": "-10.0",
+              "absolute_quantity_change": "449.384037094077827361420198",
+              "percentage_quantity_change": "5.409255338945977733296451478",
+              "error": null
+            },
+            {
+              "shock_type": "PRICE_PERCENT",
+              "shock": "-5",
+              "base": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "scenario": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "97.12294869351747006948062269",
+                "quantity": "8523.507672333238353617878663",
+                "elasticity": "-0.5",
+                "derivative": "-43.87998813354677845809155741",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8278281.983488236243243899217",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "absolute_price_change": "-5.11173414176407737207792751",
+              "percentage_price_change": "-5.00",
+              "absolute_quantity_change": "215.820034469896060135428896",
+              "percentage_quantity_change": "2.597835208515409545667507360",
+              "error": null
+            },
+            {
+              "shock_type": "PRICE_PERCENT",
+              "shock": "-1",
+              "base": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "scenario": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "101.2123360069287319671429647",
+                "quantity": "8349.540233414137762366658223",
+                "elasticity": "-0.5",
+                "derivative": "-41.24764116126392963897244466",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8450764.716076818646811452346",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "absolute_price_change": "-1.0223468283528154744155855",
+              "percentage_price_change": "-0.9999999999999999999999999980",
+              "absolute_quantity_change": "41.852595550795468884208456",
+              "percentage_quantity_change": "0.5037815259212075489373556544",
+              "error": null
+            },
+            {
+              "shock_type": "PRICE_PERCENT",
+              "shock": "0",
+              "base": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "scenario": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "absolute_price_change": "0E-25",
+              "percentage_price_change": "0",
+              "absolute_quantity_change": "0E-24",
+              "percentage_quantity_change": "0",
+              "error": null
+            },
+            {
+              "shock_type": "PRICE_PERCENT",
+              "shock": "1",
+              "base": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "scenario": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "103.2570296636343629159741357",
+                "quantity": "8266.458164321801866166935167",
+                "elasticity": "-0.5",
+                "derivative": "-40.02854910338917702546916571",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8535699.158865687580783053599",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "absolute_price_change": "1.0223468283528154744155855",
+              "percentage_price_change": "0.9999999999999999999999999980",
+              "absolute_quantity_change": "-41.229473541540427315514600",
+              "percentage_quantity_change": "-0.4962809790010864334726246215",
+              "error": null
+            },
+            {
+              "shock_type": "PRICE_PERCENT",
+              "shock": "5",
+              "base": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "scenario": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "107.3464169770456248136364777",
+                "quantity": "8107.472971824463038595801553",
+                "elasticity": "-0.5",
+                "derivative": "-37.76312801179997025789348207",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8703081.742635960837336316292",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "absolute_price_change": "5.1117341417640773720779275",
+              "percentage_price_change": "4.999999999999999999999999990",
+              "absolute_quantity_change": "-200.214666038879254886648214",
+              "percentage_quantity_change": "-2.409992705146682064561536377",
+              "error": null
+            },
+            {
+              "shock_type": "PRICE_PERCENT",
+              "shock": "10",
+              "base": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "scenario": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "112.4581511188097021857144052",
+                "quantity": "7921.069365840781014328389069",
+                "elasticity": "-0.5",
+                "derivative": "-35.21785342830479072812749056",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8907888.157662966856152039991",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "absolute_price_change": "10.2234682835281547441558550",
+              "percentage_price_change": "9.999999999999999999999999980",
+              "absolute_quantity_change": "-386.618272022561279154060698",
+              "percentage_quantity_change": "-4.653741075440768455322407842",
+              "error": null
+            },
+            {
+              "shock_type": "PRICE_PERCENT",
+              "shock": "20",
+              "base": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "scenario": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "122.6816194023378569298702602",
+                "quantity": "7583.846533274270222310650481",
+                "elasticity": "-0.5",
+                "derivative": "-30.90865025347778470038109088",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "9303985.740008934033991564124",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "absolute_price_change": "20.4469365670563094883117100",
+              "percentage_price_change": "19.99999999999999999999999996",
+              "absolute_quantity_change": "-723.841104589072071171799286",
+              "percentage_quantity_change": "-8.712907082472314423838369522",
+              "error": null
+            }
+          ],
+          "rate_scenarios": [
+            {
+              "shock_type": "YIELD",
+              "shock": "0",
+              "base": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "scenario": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "absolute_price_change": "0E-25",
+              "percentage_price_change": "0",
+              "absolute_quantity_change": "0E-24",
+              "percentage_quantity_change": "0",
+              "error": null
+            },
+            {
+              "shock_type": "DISCOUNT_ONLY",
+              "shock": "0",
+              "base": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "scenario": {
+                "scope": {
+                  "bond_id": "SYNTH-USD-FIXED-ANNUAL-01",
+                  "currency": "USD",
+                  "price_basis": "CLEAN_PER_100",
+                  "quantity_unit": "BOND_UNITS",
+                  "investor_segment": "fictional-demo",
+                  "regime": "demo-inelastic",
+                  "source_type": "assumed",
+                  "source_id": "fixed-assumption"
+                },
+                "price": "102.2346828352815474415585502",
+                "quantity": "8307.687637863342293482449767",
+                "elasticity": "-0.5",
+                "derivative": "-40.63047591808212743889207934",
+                "classification": "INELASTIC",
+                "model_type": "CONSTANT_ELASTICITY",
+                "indicative_value": "8493338.107515481446469277589",
+                "price_quantity_index": null,
+                "diagnostics": []
+              },
+              "absolute_price_change": "0E-25",
+              "percentage_price_change": "0",
+              "absolute_quantity_change": "0E-24",
+              "percentage_quantity_change": "0",
+              "error": null
+            }
+          ],
+          "diagnostics": [],
+          "rate_assumption": "Demand responds through exact bond repricing. Coupon amounts are frozen."
+        },
+        {
+          "pricing": {
+            "bond_id": "SYNTH-USD-ZERO-04",
+            "bond_type": "ZERO_COUPON",
+            "currency": "USD",
+            "valuation_date": "2026-06-15",
+            "settlement_date": "2026-06-17",
+            "snapshot_id": "SYNTH-SNAP-2026-06-15",
+            "method": "MARKET_CURVE",
+            "status": "ACTIVE",
+            "discount_curve_id": "SYNTH-USD-OIS",
+            "face_value": "1000.00",
+            "dirty_monetary_price": "933.2457951387130482381593527",
+            "clean_monetary_price": "933.2457951387130482381593527",
+            "accrued_interest": "0",
+            "dirty_per_100": "93.32457951387130482381593527",
+            "clean_per_100": "93.32457951387130482381593527",
+            "accrued_per_100": "0E+4",
+            "eligible_cash_flow_count": 1,
+            "annual_yield": null,
+            "yield_day_count": null,
+            "yield_compounding": null,
+            "compounding_frequency": null,
+            "working_precision": 28
+          },
+          "status": "NO_MODEL",
+          "estimate": null,
+          "price_scenarios": [],
+          "rate_scenarios": [],
+          "diagnostics": [],
+          "rate_assumption": null
+        }
+      ]
+    }
+  },
+  "invalid_face": {
+    "method": "POST",
+    "path": "/api/v1/price",
+    "request": {
+      "bond": {
+        "bond_id": "SYNTH-USD-ZERO-04",
+        "currency": "USD",
+        "face_value": "-1",
+        "issue_date": "2024-01-10",
+        "maturity_date": "2028-01-10",
+        "redemption_factor": "1.0",
+        "day_count": "ACT/365F",
+        "business_day": "FOLLOWING",
+        "calendar_id": "SYNTH_USD",
+        "settlement_lag": 2,
+        "end_of_month": false,
+        "stub_convention": "NONE",
+        "dated_date": null,
+        "first_coupon_date": null,
+        "penultimate_coupon_date": null,
+        "bond_type": "ZERO_COUPON",
+        "coupon_frequency": "ZERO"
+      }
+    },
+    "status": 422,
+    "response": {
+      "error_code": "VALIDATION_ERROR",
+      "message": "Value error, Value must be strictly positive (got -1).",
+      "field": "bond.ZERO_COUPON.face_value",
+      "bond_id": null,
+      "position": null,
+      "context": {
+        "error_count": 1
+      }
+    }
+  }
+}
