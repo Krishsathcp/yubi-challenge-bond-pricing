@@ -19,3 +19,7 @@ Use `--no-browser` for headless execution. The launcher prints the localhost URL
 The [frozen prices](../data/reference/phase9_pricing.json) and [captured API exchanges](api_examples.json) contain the exact outputs. For the automated check, run `uv run --no-project --python 3.12.16 python scripts/docker_smoke.py` from the repository root with Docker and uv on the host. The [README](../README.md) also documents full HTTP replay and CLI-only execution.
 
 Use **Execution Summary** to return to the run report and the printed Docker stop command to shut down the container.
+
+## Release walkthrough
+
+Dismiss the Execution Summary with Enter Dashboard, X, or Escape. It stays over Overview until dismissed, and the sidebar reopens it. In Portfolio Batch Pricing, download either three-instrument template and expand the format guide. The equivalent JSON and CSV files validate to the same fixed-rate, zero-coupon and floating-rate terms and produce identical batch rows under identical settings. Spreadsheet exports prefix formula-like text fields while preserving exact Decimal columns and original JSON. The health indicator retries failed probes automatically. The printed Docker stop command ends the evaluator instance.

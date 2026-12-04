@@ -1,5 +1,5 @@
 import type { CashFlow, PresentValue, PriceView, ScenarioResult, BatchRow, DemandScenarioResult } from '../api/types';
-import { buildCsv } from './csv';
+import { buildCsv, buildSpreadsheetCsv } from './csv';
 
 /** CSV export for single-bond pricing: authoritative strings, explicit units. */
 export function priceViewToCsv(p: PriceView): string {
@@ -18,7 +18,7 @@ export function priceViewToCsv(p: PriceView): string {
     p.compounding_frequency ?? null, p.working_precision,
     `monetary in ${p.currency}; per_100 per 100 face; rates annual decimal`,
   ];
-  return buildCsv(headers, [row.map((v) => (v === null || v === undefined ? null : String(v)))]);
+  return buildSpreadsheetCsv(headers, [row], ['bond_id', 'snapshot_id', 'discount_curve_id']);
 }
 
 /** Cash-flow table export (undiscounted obligations). */
@@ -37,7 +37,7 @@ export function cashFlowsToCsv(flows: CashFlow[]): string {
     f.rate_provenance ?? null, f.projection_curve_id ?? null, f.period?.fixing_date ?? null,
     f.period?.reset_date ?? null, f.period?.projection_end ?? null, f.period?.fixing_calendar_id ?? null,
   ]);
-  return buildCsv(headers, rows);
+  return buildSpreadsheetCsv(headers, rows, ['bond_id', 'projection_curve_id', 'fixing_calendar_id']);
 }
 
 /** Discounted cash-flow export. */
@@ -66,7 +66,7 @@ export function scenariosToCsv(scenarios: ScenarioResult[], shockTypeLabel: stri
     s.monetary_change ?? null, s.percentage_change ?? null, s.duration_price ?? null,
     s.duration_convexity_price ?? null, s.approximation_error ?? null, s.error ?? null,
   ]);
-  return buildCsv(headers, body);
+  return buildSpreadsheetCsv(headers, body, ['shock_type', 'error']);
 }
 
 /** Batch rows export. */
@@ -83,7 +83,7 @@ export function batchRowsToCsv(rows: BatchRow[]): string {
     r.price?.accrued_per_100 ?? null, r.price?.eligible_cash_flow_count ?? null,
     r.fallback_reason ?? null, r.error_type ?? null, r.error ?? null,
   ]);
-  return buildCsv(headers, body);
+  return buildSpreadsheetCsv(headers, body, ['bond_id', 'fallback_reason', 'error_type', 'error']);
 }
 
 /** Demand scenario export. */
@@ -99,5 +99,5 @@ export function demandScenariosToCsv(scenarios: DemandScenarioResult[]): string 
     s.percentage_quantity_change ?? null, s.error ?? null, s.base.scope.currency, s.base.scope.quantity_unit,
     s.base.scope.source_type, s.base.scope.source_id,
   ]);
-  return buildCsv(headers, body);
+  return buildSpreadsheetCsv(headers, body, ['shock_type', 'error', 'source_id']);
 }

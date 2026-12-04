@@ -21,12 +21,32 @@ from bond_engine.market_data import (
     load_market_snapshot_json,
     load_valuation_context_json,
 )
-from bond_engine.models.bonds import BondSpec
+from bond_engine.models.bonds import BondSpec, FloatingRateBond, ZeroCouponBond
 from bond_engine.models.valuation import ValuationContext
 
 SAMPLE_DIR = Path(
     environ.get("BOND_ENGINE_SAMPLE_DIR", Path(__file__).resolve().parents[3] / "data" / "sample")
 )
+
+
+def estimated_coupon_periods(bond: BondSpec) -> int:
+    """Conservative preflight estimate without building the contractual grid."""
+    if isinstance(bond, ZeroCouponBond):
+        return 0
+    start = bond.dated_date or bond.issue_date
+    end = bond.maturity_date
+    months = (end.year - start.year) * 12 + end.month - start.month
+    step = 12 // bond.coupon_frequency.periods_per_year
+    return months // step + 1
+
+
+def validate_bond_work(bond: BondSpec) -> BondSpec:
+    """Bound work on HTTP input before entering schedule and calendar loops."""
+    if estimated_coupon_periods(bond) > 1200:
+        raise ValueError("The local API supports up to 1,200 estimated coupon periods per bond.")
+    if isinstance(bond, FloatingRateBond) and bond.fixing_lag > 366:
+        raise ValueError("The local API supports fixing lags up to 366 business days.")
+    return bond
 
 
 def enforce_portfolio_limit(count: int) -> None:
@@ -36,6 +56,18 @@ def enforce_portfolio_limit(count: int) -> None:
             "PORTFOLIO_LIMIT_EXCEEDED",
             f"Portfolio size {count} exceeds the synchronous prototype limit of "
             f"{MAX_PORTFOLIO_BONDS} positions.",
+            status_code=422,
+        )
+
+
+def enforce_portfolio_work(bonds: tuple[BondSpec, ...], *, detailed: bool) -> None:
+    """Limit aggregate schedule work and the size of detailed responses."""
+    limit = 100_000 if detailed else 1_000_000
+    periods = sum(estimated_coupon_periods(bond) for bond in bonds)
+    if periods > limit:
+        raise ApiLimitExceededError(
+            "PORTFOLIO_WORK_LIMIT_EXCEEDED",
+            f"Estimated coupon periods exceed the local API work limit of {limit:,}.",
             status_code=422,
         )
 

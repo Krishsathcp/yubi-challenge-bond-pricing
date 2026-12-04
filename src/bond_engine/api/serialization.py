@@ -25,7 +25,14 @@ def parse_decimal_safe_json(raw_bytes: bytes, *, source: str = "<request>") -> A
             context={"file": source},
             cause=exc,
         ) from exc
-    return _loads_decimal_json(text, source=source)
+    try:
+        return _loads_decimal_json(text, source=source)
+    except RecursionError as exc:
+        raise InputParsingError(
+            "Request JSON nesting exceeds the parser limit.",
+            context={"file": source},
+            cause=exc,
+        ) from exc
 
 
 def serialize_value(value: Any) -> Any:

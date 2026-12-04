@@ -1,4 +1,4 @@
-FROM node:22.21.1-bookworm-slim@sha256:25b3eb23a00590b7499f2a2ce939322727fcce1b15fdd69754fcd09536a3ae2c AS frontend-build
+FROM node:22-trixie-slim@sha256:f0960f8dc047f358e3fb428f36ccba21732194fa5f0cac849f401e63e62fb9e6 AS frontend-build
 
 WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json ./

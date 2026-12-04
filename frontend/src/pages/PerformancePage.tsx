@@ -114,8 +114,8 @@ function Chart({ title, data, xKey, lines }: { title: string; data: Array<Record
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={data}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-            <XAxis dataKey={xKey} stroke="var(--text-dim)" fontSize={10} />
-            <YAxis stroke="var(--text-dim)" fontSize={10} />
+            <XAxis dataKey={xKey} stroke="var(--text-dim)" fontSize="var(--type-note)" />
+            <YAxis stroke="var(--text-dim)" fontSize="var(--type-note)" />
             <Tooltip contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} />
             <Legend />
             {lines.map((l) => <Line key={l.key} type="monotone" dataKey={l.key} name={l.name} stroke={l.color} dot={{ r: 2 }} />)}
@@ -132,8 +132,8 @@ function BarChartView({ data }: { data: Array<{ name: string; ms: number }> }) {
       <ResponsiveContainer width="100%" height={200}>
         <BarChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-          <XAxis dataKey="name" stroke="var(--text-dim)" fontSize={10} />
-          <YAxis stroke="var(--text-dim)" fontSize={10} />
+          <XAxis dataKey="name" stroke="var(--text-dim)" fontSize="var(--type-note)" />
+          <YAxis stroke="var(--text-dim)" fontSize="var(--type-note)" />
           <Tooltip contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} />
           <Bar dataKey="ms" name="ms" fill="var(--accent)" />
         </BarChart>

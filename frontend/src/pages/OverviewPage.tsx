@@ -123,8 +123,8 @@ export function OverviewPage() {
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={currencyDist.map((d) => ({ name: d.key, count: d.count }))}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="name" stroke="var(--text-dim)" fontSize={11} />
-                <YAxis allowDecimals={false} stroke="var(--text-dim)" fontSize={11} />
+                <XAxis dataKey="name" stroke="var(--text-dim)" fontSize="var(--type-note)" />
+                <YAxis allowDecimals={false} stroke="var(--text-dim)" fontSize="var(--type-note)" />
                 <Tooltip contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} />
                 <Bar dataKey="count" fill="var(--accent)" />
               </BarChart>
@@ -141,8 +141,8 @@ export function OverviewPage() {
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={priceByInstrument}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="id" stroke="var(--text-dim)" fontSize={9} interval={0} angle={-25} textAnchor="end" height={70} />
-                <YAxis stroke="var(--text-dim)" fontSize={11} />
+                <XAxis dataKey="id" stroke="var(--text-dim)" fontSize="var(--type-note)" minTickGap={14} angle={-30} textAnchor="end" height={96} />
+                <YAxis stroke="var(--text-dim)" fontSize="var(--type-note)" />
                 <Tooltip contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} formatter={(v: number, _n, p) => [String(p?.payload?.clean ?? v), `clean/100 ${p?.payload?.currency ?? ''}`]} />
                 <Bar dataKey="cleanNum" fill="var(--teal)" />
               </BarChart>
@@ -155,8 +155,8 @@ export function OverviewPage() {
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={maturityDist}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="year" stroke="var(--text-dim)" fontSize={11} />
-                <YAxis allowDecimals={false} stroke="var(--text-dim)" fontSize={11} />
+                <XAxis dataKey="year" stroke="var(--text-dim)" fontSize="var(--type-note)" />
+                <YAxis allowDecimals={false} stroke="var(--text-dim)" fontSize="var(--type-note)" />
                 <Tooltip contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} />
                 <Bar dataKey="count" fill="var(--accent)" />
               </BarChart>

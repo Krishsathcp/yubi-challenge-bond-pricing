@@ -154,8 +154,8 @@ export function RiskAnalyticsPage() {
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={chartData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="shock" stroke="var(--text-dim)" fontSize={11} label={{ value: 'shock (bps)', position: 'insideBottom', offset: -2, fill: 'var(--text-dim)', fontSize: 10 }} />
-                    <YAxis stroke="var(--text-dim)" fontSize={11} domain={['auto', 'auto']} />
+                    <XAxis dataKey="shock" stroke="var(--text-dim)" fontSize="var(--type-note)" label={{ value: 'shock (bps)', position: 'insideBottom', offset: -2, fill: 'var(--text-dim)', fontSize: 'var(--type-note)' }} />
+                    <YAxis stroke="var(--text-dim)" fontSize="var(--type-note)" domain={['auto', 'auto']} />
                     <Tooltip contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} />
                     <Legend />
                     <Line type="monotone" dataKey="dirty" name={`Dirty (${cur})`} stroke="var(--accent)" dot={false} />
@@ -171,8 +171,8 @@ export function RiskAnalyticsPage() {
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={curveChartData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="shock" stroke="var(--text-dim)" fontSize={11} />
-                    <YAxis stroke="var(--text-dim)" fontSize={11} domain={['auto', 'auto']} />
+                    <XAxis dataKey="shock" stroke="var(--text-dim)" fontSize="var(--type-note)" />
+                    <YAxis stroke="var(--text-dim)" fontSize="var(--type-note)" domain={['auto', 'auto']} />
                     <Tooltip contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} />
                     <Line type="monotone" dataKey="dirty" name={`Dirty (${cur})`} stroke="var(--teal)" dot={false} />
                   </LineChart>

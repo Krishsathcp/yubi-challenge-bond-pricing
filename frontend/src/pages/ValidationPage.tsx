@@ -48,11 +48,11 @@ export function ValidationPage() {
           <div className="grid-2">
             <div className="panel">
               <h2>Numerical tolerance policy</h2>
-              <table className="data-table compact"><tbody>{Object.entries(v.tolerance_policy).map(([k, val]) => <tr key={k}><td className="mono small">{k}</td><td className="mono small">{val}</td></tr>)}</tbody></table>
+              <table className="data-table data-table--wrap compact"><tbody>{Object.entries(v.tolerance_policy).map(([k, val]) => <tr key={k}><td className="mono small">{k}</td><td className="mono small">{val}</td></tr>)}</tbody></table>
             </div>
             <div className="panel">
               <h2>Determinism & precision</h2>
-              <table className="data-table compact"><tbody>{Object.entries(v.determinism_and_precision).map(([k, val]) => <tr key={k}><td className="mono small">{k}</td><td className="small">{val}</td></tr>)}</tbody></table>
+              <table className="data-table data-table--wrap compact"><tbody>{Object.entries(v.determinism_and_precision).map(([k, val]) => <tr key={k}><td className="mono small">{k}</td><td className="small">{val}</td></tr>)}</tbody></table>
             </div>
           </div>
 

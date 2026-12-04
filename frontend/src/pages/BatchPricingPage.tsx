@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Download, FileJson, FileSpreadsheet, Play, RotateCcw, Search, Upload } from 'lucide-react';
-import { estimateBodyBytes, MAX_PORTFOLIO_BONDS, MAX_REQUEST_BODY_BYTES, postBatch } from '../api/client';
+import { estimateBodyBytes, MAX_PORTFOLIO_BONDS, MAX_REQUEST_BODY_BYTES, postBatch, validateInputs } from '../api/client';
 import type { BatchMode, BatchRequestPayload, BatchResponse, Bond, ErrorPolicy } from '../api/types';
 import { ContextEditor } from '../components/ContextEditor';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
+import { PortfolioFormat } from '../components/PortfolioFormat';
+import { portfolioTemplates } from '../utils/portfolioTemplates';
 import { Field } from '../components/Field';
 import { LoadingState } from '../components/LoadingState';
 import { PageHeader } from '../components/PageHeader';
@@ -47,42 +49,56 @@ export function BatchPricingPage() {
 
   const context = ws.context;
 
-  async function onUploadJson(file: File) {
-    setClientError(null);
-    try {
-      const text = await file.text();
-      const parsed = parseFinancialJson(text, [
-        'face_value', 'coupon_rate', 'redemption_factor', 'spread', 'floor_rate', 'cap_rate',
-      ]) as { bonds?: unknown } | unknown[] | null;
-      const list = Array.isArray(parsed) ? parsed : parsed?.bonds;
-      if (!Array.isArray(list)) throw new Error('JSON must be an array of bonds or {"bonds": [...]}.');
-      if (list.length > MAX_PORTFOLIO_BONDS) throw new Error(`Portfolio exceeds ${MAX_PORTFOLIO_BONDS} positions.`);
-      setUploadedBonds(list as Bond[]);
-      setUploadedCsv(null);
-      setUploadName(file.name);
-      setSource('json');
-    } catch (err) {
-      setClientError(`Could not read JSON: ${err instanceof Error ? err.message : String(err)}`);
-    }
-  }
+  const [uploadedCount, setUploadedCount] = useState<number | null>(null);
+  const [validating, setValidating] = useState(false);
+  const templates = useMemo(() => portfolioTemplates(ws.bonds), [ws.bonds]);
 
-  async function onUploadCsv(file: File) {
+  async function upload(file: File, format: 'json' | 'csv') {
     setClientError(null);
+    setError(null);
+    setUploadName(null);
+    setUploadedCount(null);
+    setUploadedBonds(null);
+    setUploadedCsv(null);
+    setResponse(null);
+    setValidating(true);
     try {
+      if (file.size > MAX_REQUEST_BODY_BYTES) throw new Error('File exceeds 10 MiB. Split the portfolio.');
       const text = await file.text();
-      if (text.trim().length === 0) throw new Error('CSV file is empty.');
-      // Send raw CSV to the backend's strict ingestion; do not reinterpret values.
-      setUploadedCsv(text);
-      setUploadedBonds(null);
+      let bonds: Bond[] | undefined;
+      if (format === 'json') {
+        const parsed = parseFinancialJson(text, [
+          'face_value', 'coupon_rate', 'redemption_factor', 'spread', 'floor_rate', 'cap_rate',
+        ]) as { bonds?: unknown } | unknown[] | null;
+        const list = Array.isArray(parsed) ? parsed : parsed?.bonds;
+        if (!Array.isArray(list)) throw new Error('Use a JSON array or an object with a bonds array.');
+        if (!list.length || list.length > MAX_PORTFOLIO_BONDS) {
+          throw new Error(`Provide 1–${MAX_PORTFOLIO_BONDS} bond positions.`);
+        }
+        bonds = list as Bond[];
+      } else if (!text.trim()) {
+        throw new Error('CSV is empty. Include a header and at least one bond.');
+      }
+      const payload = bonds ? { bonds } : { bonds_csv: text };
+      if (estimateBodyBytes(payload) > MAX_REQUEST_BODY_BYTES) {
+        throw new Error('Encoded upload exceeds 10 MiB. Split the portfolio.');
+      }
+      const validation = await validateInputs(payload);
+      if (!validation.bonds_count) throw new Error('The file contains no valid bond positions.');
+      setUploadedCount(validation.bonds_count);
       setUploadName(file.name);
-      setSource('csv');
+      if (bonds) setUploadedBonds(bonds);
+      else setUploadedCsv(text);
     } catch (err) {
-      setClientError(`Could not read CSV: ${err instanceof Error ? err.message : String(err)}`);
+      setError(err);
+      setClientError(`Could not load ${format.toUpperCase()}. Check the indicated field or row against View file format.`);
+    } finally {
+      setValidating(false);
     }
   }
 
   async function run() {
-    if (!context) return;
+    if (!context || validating) return;
     setClientError(null);
     setError(null);
     const chunk = Number(chunkSize);
@@ -115,9 +131,12 @@ export function BatchPricingPage() {
     } else if (source === 'json' && uploadedBonds) {
       if (uploadedBonds.length > MAX_PORTFOLIO_BONDS) { setClientError(`Portfolio exceeds ${MAX_PORTFOLIO_BONDS} positions.`); return; }
       payload.bonds = uploadedBonds;
-    } else {
+    } else if (source === 'sample') {
       if (ws.bonds.length === 0) { setClientError('No sample portfolio available.'); return; }
       payload.bonds = ws.bonds;
+    } else {
+      setClientError('Choose and validate a portfolio file before pricing.');
+      return;
     }
 
     const bytes = estimateBodyBytes(payload);
@@ -200,29 +219,28 @@ export function BatchPricingPage() {
       <div className="two-col">
         <section className="panel">
           <h2>Portfolio source</h2>
+          <PortfolioFormat templates={templates} />
           <div className="segmented" role="group" aria-label="Portfolio source">
-            <button className={source === 'sample' ? 'active' : ''} onClick={() => { setSource('sample'); setUploadName(null); }} type="button">Sample portfolio</button>
-            <button className={source === 'json' ? 'active' : ''} onClick={() => setSource('json')} type="button"><FileJson size={13} /> Upload JSON</button>
-            <button className={source === 'csv' ? 'active' : ''} onClick={() => setSource('csv')} type="button"><FileSpreadsheet size={13} /> Upload CSV</button>
+            <button className={source === 'sample' ? 'active' : ''} disabled={validating} onClick={() => { setSource('sample'); setUploadName(null); setUploadedCount(null); setUploadedBonds(null); setUploadedCsv(null); }} type="button">Sample portfolio</button>
+            <button className={source === 'json' ? 'active' : ''} disabled={validating} onClick={() => setSource('json')} type="button"><FileJson size={13} /> Upload JSON</button>
+            <button className={source === 'csv' ? 'active' : ''} disabled={validating} onClick={() => setSource('csv')} type="button"><FileSpreadsheet size={13} /> Upload CSV</button>
           </div>
           {source === 'sample' ? <p className="muted small">{ws.bonds.length} synthetic bonds from GET /samples.</p> : null}
           {source === 'json' ? (
             <label className="upload-zone">
               <Upload size={16} /> <span>Choose JSON file (array or {'{bonds: [...]}'})</span>
-              <input type="file" accept=".json,application/json" onChange={(e) => { const f = e.target.files?.[0]; if (f) void onUploadJson(f); }} />
+              <input type="file" disabled={validating} accept=".json,application/json" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f, "json"); e.currentTarget.value = ""; }} />
             </label>
           ) : null}
           {source === 'csv' ? (
             <label className="upload-zone">
               <Upload size={16} /> <span>Choose CSV (backend strict ingestion)</span>
-              <input type="file" accept=".csv,text/csv" onChange={(e) => { const f = e.target.files?.[0]; if (f) void onUploadCsv(f); }} />
+              <input type="file" disabled={validating} accept=".csv,text/csv" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f, "csv"); e.currentTarget.value = ""; }} />
             </label>
           ) : null}
-          {uploadName ? <p className="muted small">Loaded <strong>{uploadName}</strong>{uploadedBonds ? ` · ${uploadedBonds.length} bonds` : ' · raw CSV'}</p> : null}
-          <p className="muted small">
-            JSON decimals stay strings; CSV financial values are passed verbatim to backend <code>bonds_csv</code> — never reinterpreted in JavaScript.
-            Sample CSV columns: see <code>data/sample/bonds.csv</code>.
-          </p>
+          {validating ? <LoadingState label="Validating portfolio file…" /> : null}
+          {uploadName && ((source === 'json' && uploadedBonds) || (source === 'csv' && uploadedCsv)) ?
+            <p className="muted small" role="status">Loaded <strong>{uploadName}</strong> · {uploadedCount} bonds</p> : null}
 
           <h3 className="subsection">Execution</h3>
           <div className="form-grid">
@@ -264,7 +282,7 @@ export function BatchPricingPage() {
           </div>
           {showContext && context ? <ContextEditor context={context} onChange={ws.setContext} /> : null}
           <p className="muted small">Snapshot {ws.market?.snapshot_id ?? '—'} · context {context?.snapshot_id ?? '—'}</p>
-          <button className="btn btn--small btn--ghost" type="button" onClick={() => { setResponse(null); setError(null); setClientError(null); setSource('sample'); setUploadName(null); setUploadedBonds(null); setUploadedCsv(null); }}><RotateCcw size={13} /> Reset</button>
+          <button className="btn btn--small btn--ghost" type="button" onClick={() => { setResponse(null); setError(null); setClientError(null); setSource('sample'); setUploadName(null); setUploadedCount(null); setUploadedBonds(null); setUploadedCsv(null); }}><RotateCcw size={13} /> Reset</button>
         </section>
       </div>
 

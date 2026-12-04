@@ -19,6 +19,16 @@ export function buildCsv(headers: string[], rows: CsvValue[][]): string {
   return lines.join('\r\n') + '\r\n';
 }
 
+/** Keep formula-like text inert in spreadsheet exports. Numeric columns stay verbatim. */
+export function buildSpreadsheetCsv(headers: string[], rows: CsvValue[][], textColumns: string[]): string {
+  const textIndices = new Set(textColumns.map((column) => headers.indexOf(column)));
+  return buildCsv(headers, rows.map((row) => row.map((value, index) => {
+    if (!textIndices.has(index) || typeof value !== 'string') return value;
+    const leading = value.normalize('NFKC').replace(/^[\s\p{Cc}\p{Cf}]*/u, '');
+    return /^[=+@-]/.test(leading) || /^[\t\r\n]/.test(value) ? `'${value}` : value;
+  })));
+}
+
 /** Serialize rows of records to CSV; missing keys become empty cells. */
 export function recordsToCsv(headers: string[], records: Array<Record<string, CsvValue>>): string {
   return buildCsv(

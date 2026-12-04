@@ -146,3 +146,7 @@ On 2026-12-04 Codex replaced the Phase 1 CLI-only container startup with a singl
 ## Phase 14 evaluator workflow and release
 
 Codex implemented the launcher and its Decimal report checks in Phase 14A and the React Demo Summary and exports in Phase 14B. In Phase 14C, Codex independently audited an isolated source copy, measured the full command externally, compared JSON and CSV values against the live report, and injected build, readiness and pricing failures to verify cleanup. The candidate separately confirmed automatic Windows browser opening and interactive navigation. Phase 14D used Codex for documentation reconciliation, final isolated evaluator verification and publication. Phase 14D made no executable source changes.
+
+## Final security and publication work
+
+Codex reviewed the prospective release inventory and reachable Git history for credential patterns, reviewed application and build paths, and ran npm audit, pip-audit and Trivy. Codex updated the frontend toolchain from the advisory evidence, added focused security tests, applied local deployment controls and reran the locked suites and evaluator. Scanner reports describe affected components and cannot establish complete security. The quantitative algorithms, tolerances and frozen financial references retain their earlier independently verified behavior.

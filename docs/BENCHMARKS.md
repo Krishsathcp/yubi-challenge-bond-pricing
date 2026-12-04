@@ -178,3 +178,7 @@ Measured externally from before invoking uv through launcher exit in a clean pub
 The fresh builder fetched pinned base layers, installed dependencies, built both stages and loaded the image. uv, Python and the BuildKit bootstrap image were available. The external timing includes report publication, HTTP readback and browser invocation where applicable. The internal timer starts before the launcher checks Docker and stops immediately before report publication.
 
 The candidate's separate Windows acceptance run measured 21.344 s internally. The build reused several layers, rebuilt the frontend and reinstalled Python production dependencies. Historical 100,000-position Python pricing benchmarks above are independent of launcher timing.
+
+## Hardened evaluator release candidate
+
+On December 4, 2026, the documented command on Windows with a Linux Docker engine completed in **44.041496 s** external wall time, with **42.907 s** measured internally. Docker build took **37.938 s**, readiness **4.235 s** and frozen sample comparison **0.156 s**. The run reused the refreshed Node base from the preceding build attempt. npm installation, the Python environment and application layers were rebuilt, and the browser opened. The terminating full replay took **9.875 s**, including build and shutdown. These measurements are independent of the historical engine benchmark and the earlier **56.838 s** fresh isolated BuildKit run.

@@ -4,7 +4,7 @@ from fastapi import Request
 from fastapi.routing import APIRoute
 from starlette.concurrency import run_in_threadpool
 
-from bond_engine.api.config import MAX_REQUEST_BODY_BYTES
+from bond_engine.api.config import CORS_ORIGINS, MAX_REQUEST_BODY_BYTES
 from bond_engine.api.errors import ApiLimitExceededError
 from bond_engine.api.serialization import parse_decimal_safe_json
 
@@ -29,6 +29,14 @@ class FinancialRoute(APIRoute):
         handle = super().get_route_handler()
 
         async def bounded(request: Request):
+            origins = request.headers.getlist("origin")
+            same_origin = f"{request.url.scheme}://{request.url.netloc}"
+            if len(origins) > 1 or any(
+                origin != same_origin and origin not in CORS_ORIGINS for origin in origins
+            ):
+                raise ApiLimitExceededError(
+                    "ORIGIN_NOT_ALLOWED", "Calculations accept only trusted local origins.", 403
+                )
             length = request.headers.get("content-length")
             if length and length.isdecimal() and int(length) > MAX_REQUEST_BODY_BYTES:
                 raise ApiLimitExceededError("REQUEST_TOO_LARGE", "Request exceeds 10 MiB.")

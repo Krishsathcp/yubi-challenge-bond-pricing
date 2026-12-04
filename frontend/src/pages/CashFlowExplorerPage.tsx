@@ -110,8 +110,8 @@ export function CashFlowExplorerPage() {
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="date" stroke="var(--text-dim)" fontSize={11} />
-                  <YAxis stroke="var(--text-dim)" fontSize={11} />
+                  <XAxis dataKey="date" stroke="var(--text-dim)" fontSize="var(--type-note)" />
+                  <YAxis stroke="var(--text-dim)" fontSize="var(--type-note)" />
                   <Tooltip contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} />
                   <Legend />
                   <Bar dataKey="coupon" name="Coupon" fill="var(--accent)" />

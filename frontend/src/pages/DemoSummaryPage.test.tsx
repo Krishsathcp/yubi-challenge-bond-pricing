@@ -1,12 +1,18 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { executionBudget, parseExecutionReport } from '../api/execution';
 import { downloadCsv, downloadJson } from '../utils/download';
 import { DemoSummaryPage } from './DemoSummaryPage';
 
 vi.mock('../utils/download', () => ({ downloadCsv: vi.fn(), downloadJson: vi.fn() }));
+
+beforeAll(() => {
+  // jsdom lacks native modal methods. Edge tests cover focus and modal inertness.
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
+});
 
 const exact = '102.2346828352815474415585502';
 const quotes = {
@@ -71,6 +77,14 @@ describe('Demo Summary', () => {
     await screen.findByText('No execution report available');
     expect(screen.getByText(/scripts\/run_evaluator.py/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'Enter Dashboard' }));
+    expect(screen.getByRole('heading', { name: 'Dashboard route' })).toBeInTheDocument();
+  });
+
+  it('dismisses through the close button', async () => {
+    setup(report);
+    await screen.findByText('Execution verified');
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('High-Precision Bond Pricing Engine');
+    await userEvent.click(screen.getByRole('button', { name: 'Close execution summary' }));
     expect(screen.getByRole('heading', { name: 'Dashboard route' })).toBeInTheDocument();
   });
 

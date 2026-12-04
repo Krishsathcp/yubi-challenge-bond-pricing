@@ -1,4 +1,4 @@
-import { buildCsv } from '../utils/csv';
+import { buildSpreadsheetCsv } from '../utils/csv';
 import { isValidDecimalString } from '../utils/decimal';
 
 export const EXECUTION_PATH = '/api/v1/demo/execution';
@@ -79,11 +79,12 @@ export function executionBudget(report: ExecutionReport) {
 }
 
 export function executionCsv(report: ExecutionReport): string {
-  return buildCsv(
+  return buildSpreadsheetCsv(
     ['bond_id', 'bond_type', 'metric', 'actual_currency', 'expected_currency', 'actual', 'expected', 'comparison', 'validation'],
     report.results.flatMap((r) => quoteKeys.map((key) => [
       r.bond_id, r.bond_type, key, r.actual.currency, r.expected.currency,
       r.actual[key], r.expected[key], r.comparison, r.validation,
     ])),
+    ['bond_id', 'bond_type', 'actual_currency', 'expected_currency', 'comparison'],
   );
 }

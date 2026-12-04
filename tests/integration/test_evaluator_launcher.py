@@ -1,7 +1,9 @@
 """Orchestration tests without requiring a Docker daemon."""
 
 import importlib
+import io
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -79,3 +81,79 @@ def test_missing_docker_and_foreign_container_are_safe(launcher, monkeypatch):
     monkeypatch.setattr(launcher, "docker", lambda *args: calls.append(args) or "foreign-id")
     launcher.stop_owned("other-container", "own-id")
     assert [call[0] for call in calls] == ["inspect"]
+
+
+@pytest.mark.parametrize("total", [26.125, 185.25])
+def test_headless_summary_uses_report_values(launcher, monkeypatch, capsys, total):
+    price = "102.2346828352815474415585502"
+    report = {
+        "execution_id": "test-run",
+        "timings_seconds": {
+            "docker_build": 18.123456,
+            "application_readiness": 3.25,
+            "sample_evaluation": 0.125,
+            "total": total,
+        },
+        "time_limit": {"seconds": 180, "status": "within_limit" if total < 180 else "exceeded"},
+        "results": [
+            {
+                "bond_type": "FIXED_RATE",
+                "bond_id": "fixture-id",
+                "actual": {"clean_per_100": price},
+                "comparison": "exact",
+                "validation": "passed",
+            }
+        ],
+        "demo_summary_url": "http://localhost/demo-summary",
+        "swagger_url": "http://localhost/docs",
+        "container": {"name": "test-container"},
+    }
+    monkeypatch.setattr(sys, "argv", ["run_evaluator.py", "--no-browser"])
+    monkeypatch.setattr(launcher, "run", lambda _: (report, Path("report.json")))
+    monkeypatch.setattr(
+        launcher, "open_browser", lambda _: pytest.fail("Unexpected browser launch")
+    )
+    assert launcher.main() == 0
+    output = capsys.readouterr().out
+    for value in (
+        "EVALUATOR PASSED",
+        "[7/7] Headless execution complete",
+        "18.123456 s",
+        "1 bonds",
+        price,
+        "PASSED (exact)",
+        "test-run",
+        "docker stop test-container",
+    ):
+        assert value in output
+    assert "\x1b" not in output
+    assert ("EXCEEDED" if total > 180 else "WITHIN LIMIT") in output
+    assert ("Budget overrun" in output) == (total > 180)
+
+
+def test_failed_validation_displays_only_failure_summary(launcher, monkeypatch, capsys):
+    calls = fake_engine(launcher, monkeypatch)
+
+    def fail(_request):
+        raise RuntimeError("Frozen price mismatch")
+
+    monkeypatch.setattr(sys, "argv", ["run_evaluator.py"])
+    monkeypatch.setattr(launcher, "verify_prices", fail)
+    assert launcher.main() == 1
+    out, err = capsys.readouterr()
+    assert "EVALUATOR FAILED" in err and "Frozen price mismatch" in err
+    assert "EVALUATOR PASSED" not in out
+    assert calls[-1][0] == "stop"
+
+
+@pytest.mark.parametrize("disabled_by", [None, "NO_COLOR", "CI", "dumb"])
+def test_terminal_color_opt_out(launcher, monkeypatch, disabled_by):
+    stream = io.StringIO()
+    monkeypatch.setattr(stream, "isatty", lambda: True)
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.setenv("TERM", "dumb" if disabled_by == "dumb" else "xterm-256color")
+    if disabled_by in {"CI", "NO_COLOR"}:
+        monkeypatch.setenv(disabled_by, "1")
+    launcher.present("Verified", "success", stream=stream)
+    assert stream.getvalue() == ("\x1b[1;32mVerified\x1b[0m\n" if not disabled_by else "Verified\n")

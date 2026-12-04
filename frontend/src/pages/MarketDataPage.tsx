@@ -127,8 +127,8 @@ function CurvePanel({ curve, extra }: { curve: InterestRateCurve; extra?: string
           <ResponsiveContainer width="100%" height={200}>
             <LineChart data={data}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="date" stroke="var(--text-dim)" fontSize={9} />
-              <YAxis stroke="var(--text-dim)" fontSize={10} label={{ value: unit, angle: -90, position: 'insideLeft', fill: 'var(--text-dim)', fontSize: 9 }} />
+              <XAxis dataKey="date" stroke="var(--text-dim)" fontSize="var(--type-note)" />
+              <YAxis stroke="var(--text-dim)" fontSize="var(--type-note)" label={{ value: unit, angle: -90, position: 'insideLeft', fill: 'var(--text-dim)', fontSize: 'var(--type-note)' }} />
               <Tooltip contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} />
               <Legend />
               <Line type="monotone" dataKey="value" name={unit} stroke={isRate ? 'var(--accent)' : 'var(--teal)'} dot={{ r: 3 }} />

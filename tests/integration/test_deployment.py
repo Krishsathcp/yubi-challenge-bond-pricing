@@ -12,7 +12,7 @@ def test_deployed_dashboard_routes_are_isolated(tmp_path, monkeypatch):
     (assets / "main.js").write_text("export {};", encoding="utf-8")
     (tmp_path / "private.txt").write_text("private", encoding="utf-8")
     monkeypatch.setenv("BOND_ENGINE_FRONTEND_DIR", str(tmp_path))
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://127.0.0.1")
     html = client.get("/")
     assert html.status_code == 200
     for path in (
@@ -38,7 +38,7 @@ def test_deployed_dashboard_routes_are_isolated(tmp_path, monkeypatch):
 
 def test_api_starts_without_frontend(monkeypatch):
     monkeypatch.delenv("BOND_ENGINE_FRONTEND_DIR", raising=False)
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://127.0.0.1")
     assert client.get("/").status_code == 404
     assert client.get("/api/v1/health").status_code == 200
 
@@ -47,9 +47,14 @@ def test_execution_report_is_opt_in_read_only_and_uncached(tmp_path, monkeypatch
     import json
 
     monkeypatch.delenv("BOND_ENGINE_EXECUTION_REPORT_DIR", raising=False)
-    assert TestClient(create_app()).get("/api/v1/demo/execution").status_code == 404
+    assert (
+        TestClient(create_app(), base_url="http://127.0.0.1")
+        .get("/api/v1/demo/execution")
+        .status_code
+        == 404
+    )
     monkeypatch.setenv("BOND_ENGINE_EXECUTION_REPORT_DIR", str(tmp_path))
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://127.0.0.1")
     assert client.get("/api/v1/demo/execution").status_code == 404
     payload = {"schema_version": 1, "actual": "102.2346828352815474415585502"}
     (tmp_path / "report.json").write_text(json.dumps(payload), encoding="utf-8")

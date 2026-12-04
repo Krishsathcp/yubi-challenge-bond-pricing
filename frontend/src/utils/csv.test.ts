@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { buildCsv, csvEscape, recordsToCsv } from './csv';
+import { buildCsv, buildSpreadsheetCsv, csvEscape, recordsToCsv } from './csv';
 
 describe('CSV escaping', () => {
+  it('neutralizes formula-like text while preserving signed Decimal fields', () => {
+    const price = '-1.2345678901234567890123456789';
+    const text = ['=1+2', '  +4', '-123', '\t@X', '\u200b＝1', '\nlabel'];
+    for (const term of text) {
+      expect(buildSpreadsheetCsv(['bond_id', 'price'], [[term, price]], ['bond_id']))
+        .toBe(buildCsv(['bond_id', 'price'], [[`'${term}`, price]]));
+    }
+    expect(buildSpreadsheetCsv(['bond_id', 'price'], [['normal-id', price]], ['bond_id']))
+      .toBe(`bond_id,price\r\nnormal-id,${price}\r\n`);
+  });
+
   it('escapes commas, quotes, newlines', () => {
     expect(csvEscape('a,b')).toBe('"a,b"');
     expect(csvEscape('a"b')).toBe('"a""b"');

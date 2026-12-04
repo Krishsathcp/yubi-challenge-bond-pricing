@@ -68,3 +68,11 @@ All 222,220 positions across the ten timed workloads were compared without sampl
 ## Final evaluator verification
 
 The Phase 14C source audit passed 385 backend and 42 frontend tests. The backend total includes the 97 QuantLib cases. All 19 frozen financial fixtures verified. The launcher verifies three live sample valuations against the frozen Decimal values. It does not execute the full regression suite. Browser exports matched the execution report, including all 15 actual/expected CSV pairs across both quote bases and accrued interest. See the [evaluator contract](EVALUATOR_EXECUTION.md).
+
+## Hardened release candidate
+
+The isolated locked suites passed 398 backend and 46 frontend tests, including 97 QuantLib cases. The 19 frozen cases comprise 10 market-price and nine explicit-yield rows. The prospective Docker evaluator exactly matched fixed-rate 102.2346828352815474415585502, zero-coupon 93.32457951387130482381593527 and floating-rate 101.5460445644935116486053222 clean per 100. Equivalent JSON and CSV templates produced identical normalized terms and detailed NumPy batch rows at the same settings. Those binary64 results are distinct from the exact Decimal reference checks.
+
+The browser sweep checked nine dashboard routes plus the summary at 1920, 1440, 1280, 1024, 768 and 390 pixels at 100% zoom. All 60 views fit without page-level horizontal overflow. The controlled browser run also verified automatic recovery after a temporary failure of health requests. Five concurrent small calculation requests returned four successes and one 429. The service remained healthy after input and request-limit checks.
+
+The hardened container also stayed healthy at 0, 1, 5, 10 and 15 minutes with the evaluator tab in the background after the first minute. On return, the browser obtained a new Decimal reference quote matching the fixed-rate fixture exactly. The original intermittent disconnect did not recur, so its cause remains unconfirmed.

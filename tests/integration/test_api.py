@@ -20,7 +20,41 @@ from bond_engine.schedules import generate_cash_flows
 
 @pytest.fixture(scope="module")
 def client() -> TestClient:
-    return TestClient(create_app())
+    return TestClient(create_app(), base_url="http://127.0.0.1")
+
+
+def test_calculations_require_trusted_host_and_browser_origin(client: TestClient) -> None:
+    payload = {"bond": client.get("/api/v1/samples").json()["bonds"][0]}
+    assert client.get("/api/v1/health", headers={"Host": "untrusted.example"}).status_code == 400
+    for origin in ("null", "https://untrusted.example", "http://127.0.0.1:9999"):
+        rejected = client.post("/api/v1/price", json=payload, headers={"Origin": origin})
+        assert rejected.status_code == 403
+        assert rejected.json()["error_code"] == "ORIGIN_NOT_ALLOWED"
+    for origin in ("http://127.0.0.1:18123", "http://localhost:5173"):
+        accepted = client.post(
+            "/api/v1/price",
+            json=payload,
+            headers={"Host": "127.0.0.1:18123", "Origin": origin},
+        )
+        assert accepted.status_code == 200
+
+
+def test_api_bounds_schedule_work_and_json_nesting(client: TestClient) -> None:
+    bond = client.get("/api/v1/samples").json()["bonds"][0]
+    too_long = dict(bond, maturity_date="9900-06-15")
+    assert client.post("/api/v1/price", json={"bond": too_long}).status_code == 422
+    long_bond = dict(bond, maturity_date="2990-06-15")
+    response = client.post(
+        "/api/v1/batch", json={"bonds": [long_bond] * 105, "include_details": True}
+    )
+    assert response.status_code == 422
+    assert response.json()["error_code"] == "PORTFOLIO_WORK_LIMIT_EXCEEDED"
+    response = client.post(
+        "/api/v1/price",
+        content="[" * 1500 + "0" + "]" * 1500,
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code in (400, 422)  # Parser or request-schema rejection.
 
 
 @pytest.mark.integration
@@ -306,7 +340,7 @@ def test_limits_and_cors(monkeypatch):
     from bond_engine.api import transport
     from bond_engine.api.config import MAX_CONCURRENT_CPU_JOBS, MAX_PORTFOLIO_BONDS
 
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://127.0.0.1")
     url = "/api/v1/validate"
     headers = {"Origin": "http://localhost:5173", "Content-Type": "application/json"}
     bond = client.get("/api/v1/samples/bonds").json()["bonds"][3]

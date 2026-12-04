@@ -18,6 +18,7 @@ from bond_engine.api.schemas import (
 from bond_engine.api.serialization import serialize_value
 from bond_engine.api.services import (
     enforce_portfolio_limit,
+    enforce_portfolio_work,
     get_sample_bonds,
     get_sample_demand_models,
     get_sample_demand_series,
@@ -89,6 +90,7 @@ def evaluate_portfolio_demand(payload: DemandPortfolioRequest) -> dict[str, Any]
     """Evaluate integrated bond pricing and demand scenarios across a portfolio."""
     bonds = tuple(payload.bonds) if payload.bonds is not None else get_sample_bonds()
     enforce_portfolio_limit(len(bonds))
+    enforce_portfolio_work(bonds, detailed=True)
     store = resolve_market_store(payload.market)
     context = resolve_context(payload.context)
 

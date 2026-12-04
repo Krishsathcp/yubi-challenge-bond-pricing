@@ -1,5 +1,6 @@
-import { ArrowRight, ChartNoAxesCombined, CheckCircle2, CircleAlert, Download, ExternalLink } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { ArrowRight, ChartNoAxesCombined, CheckCircle2, CircleAlert, Download, ExternalLink, LayoutDashboard, X } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { getBenchmarks, getExecutionReport, getValidation } from '../api/client';
 import { isApiError } from '../api/errors';
 import { EXECUTION_PATH, QUOTES, executionBudget, executionCsv } from '../api/execution';
@@ -20,7 +21,12 @@ const bondTypes: Record<string, string> = {
 const seconds = (n?: number | null) => n == null ? 'Unavailable' : `${n.toFixed(3)} s`;
 
 function DashboardLink() {
-  return <Link className="btn btn--primary demo-dashboard" to="/">Enter Dashboard <ArrowRight size={17} aria-hidden="true" /></Link>;
+  return <div className="demo-entry">
+    <Link className="btn btn--primary demo-dashboard" to="/" replace>
+      <LayoutDashboard size={25} aria-hidden="true" /> Enter Dashboard <ArrowRight size={23} aria-hidden="true" />
+    </Link>
+    <p>Explore all nine financial analytics modules.</p>
+  </div>;
 }
 
 function FinancialResult({ result }: { result: ExecutionResult }) {
@@ -138,19 +144,32 @@ function HistoricalEvidence() {
 }
 
 export function DemoSummaryPage() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const navigate = useNavigate();
+  const dismiss = () => navigate('/', { replace: true });
+  useEffect(() => {
+    const modal = dialog.current;
+    if (!modal || typeof modal.showModal !== 'function') return;
+    modal.showModal();
+    return () => { if (modal.open) modal.close(); };
+  }, []);
   const execution = useAsync((signal) => getExecutionReport({ signal }), []);
   const missing = isApiError(execution.error) && execution.error.status === 404;
 
   return (
-    <div className="demo-page">
+    <dialog ref={dialog} className="demo-modal demo-page" aria-labelledby="demo-title"
+      onCancel={(event) => { event.preventDefault(); dismiss(); }}>
       <header className="demo-header">
         <div className="demo-brand"><div className="brand-mark" aria-hidden="true"><ChartNoAxesCombined size={21} /></div>BondEngine</div>
-        <a className="btn" href="/docs" target="_blank" rel="noreferrer">Swagger API <ExternalLink size={14} aria-hidden="true" /></a>
+        <div className="demo-header-actions">
+          <a className="btn" href="/docs" target="_blank" rel="noreferrer">Swagger API <ExternalLink size={14} aria-hidden="true" /></a>
+          <button className="btn demo-close" type="button" autoFocus aria-label="Close execution summary" onClick={dismiss}><X size={24} aria-hidden="true" /></button>
+        </div>
       </header>
-      <main className="demo-body">
+      <div className="demo-body">
         <div className="demo-intro">
           <div><p className="demo-challenge">Yubi Engineering Campus Challenge · Problem 01</p>
-          <h1>High-Precision Bond Pricing Engine</h1><p className="demo-subtitle">Execution Summary</p></div>
+          <h1 id="demo-title">High-Precision Bond Pricing Engine</h1><p className="demo-subtitle">Execution Summary</p></div>
           <DashboardLink />
         </div>
         {execution.loading ? <LoadingState label="Loading execution report…" /> : missing ?
@@ -162,7 +181,7 @@ export function DemoSummaryPage() {
             <ErrorState error={execution.error} title="Execution report unavailable" onRetry={execution.reload} /> :
             execution.data && <LiveExecution report={execution.data} />}
         <HistoricalEvidence />
-      </main>
-    </div>
+      </div>
+    </dialog>
   );
 }

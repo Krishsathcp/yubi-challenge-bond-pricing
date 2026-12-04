@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Literal, get_type_hints
+from typing import Annotated, Literal, get_type_hints
 
-from pydantic import BaseModel, ConfigDict, Field, create_model
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, create_model
 
 from bond_engine.analytics.scenarios import AnalyticsResult
+from bond_engine.api.services import validate_bond_work
 from bond_engine.batch import BatchMode, ErrorPolicy
 from bond_engine.batch.engine import BatchRow, CacheStats
 from bond_engine.demand.estimation import ElasticityEstimate
@@ -24,6 +25,9 @@ from bond_engine.schedules import CashFlow
 
 class InputModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+RequestBond = Annotated[BondSpec, AfterValidator(validate_bond_work)]
 
 
 def _view(name, engine_type, **overrides):
@@ -105,7 +109,7 @@ class CapabilitiesResponse(BaseModel):
 
 
 class ValidateRequest(InputModel):
-    bonds: list[BondSpec] | None = None
+    bonds: list[RequestBond] | None = None
     bonds_csv: str | None = None
     market: MarketSnapshot | None = None
     context: ValuationContext | None = None
@@ -123,7 +127,7 @@ class ValidateResponse(BaseModel):
 
 
 class CashFlowsRequest(InputModel):
-    bond: BondSpec
+    bond: RequestBond
     market: MarketSnapshot | None = None
     context: ValuationContext | None = None
 
@@ -137,7 +141,7 @@ class CashFlowsResponse(BaseModel):
 
 
 class PriceRequestPayload(InputModel):
-    bond: BondSpec
+    bond: RequestBond
     market: MarketSnapshot | None = None
     context: ValuationContext | None = None
     annual_yield: FiniteDecimal | None = None
@@ -155,7 +159,7 @@ class PriceResponse(BaseModel):
 
 
 class BatchRequestPayload(InputModel):
-    bonds: list[BondSpec] | None = None
+    bonds: list[RequestBond] | None = None
     bonds_csv: str | None = None
     market: MarketSnapshot | None = None
     context: ValuationContext | None = None
@@ -188,7 +192,7 @@ class BatchResponse(BaseModel):
 
 
 class AnalyticsRequestPayload(InputModel):
-    bond: BondSpec
+    bond: RequestBond
     market: MarketSnapshot | None = None
     context: ValuationContext | None = None
     target_price: FiniteDecimal | None = None
@@ -226,7 +230,7 @@ class DemandFitRequest(InputModel):
 
 
 class DemandPortfolioRequest(InputModel):
-    bonds: list[BondSpec] | None = None
+    bonds: list[RequestBond] | None = None
     market: MarketSnapshot | None = None
     context: ValuationContext | None = None
     models: list[DemandModelParameters] | None = None

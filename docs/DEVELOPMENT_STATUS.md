@@ -140,3 +140,7 @@ The candidate reported that all eight Docker-hosted browser checks passed on `yu
 The evaluator publishes a run-specific report and opens the React Demo Summary. The Phase 14C audit reported 385 backend tests in 67.97 s and 42 frontend tests in 7.11 s. The backend total includes 97 QuantLib comparisons. All 19 frozen fixtures verified, with zero reported test failures, errors or skips. Locked Python installation, fresh npm ci, Ruff, frontend typecheck, lint and build passed. The frontend build took 12.94 s.
 
 The candidate completed Windows desktop acceptance. The default launcher visibly opened Demo Summary, all three Decimal comparisons matched, the run stayed within budget, and both dashboard navigation directions worked while the application remained accessible after launcher exit. The internal timing was 21.344 s, including 18.375 s build, 2.469 s readiness and 0.094 s financial evaluation. See [external timings](BENCHMARKS.md#phase-14c-evaluator-execution).
+
+## Final security remediation
+
+The release candidate pins React Router 7.18.7, Vite 8.4.1 and Vitest 4.1.12, refreshes the Node builder, and preserves Python 3.12.16 and the financial engine. It adds spreadsheet text protection, trusted hosts, browser-origin and work checks, and hardened Docker launch flags. The isolated suite passed 444 tests, including 97 QuantLib comparisons. See [validation](VALIDATION_REPORT.md#hardened-release-candidate), [benchmarks](BENCHMARKS.md#hardened-evaluator-release-candidate) and [deployment controls](EVALUATOR_EXECUTION.md#local-security-controls).

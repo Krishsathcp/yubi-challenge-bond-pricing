@@ -159,8 +159,8 @@ function ConstantElasticity() {
               <ResponsiveContainer width="100%" height={240}>
                 <ScatterChart>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis type="number" dataKey="price" name="Price" stroke="var(--text-dim)" fontSize={11} />
-                  <YAxis type="number" dataKey="quantity" name="Quantity" stroke="var(--text-dim)" fontSize={11} />
+                  <XAxis type="number" dataKey="price" name="Price" stroke="var(--text-dim)" fontSize="var(--type-note)" />
+                  <YAxis type="number" dataKey="quantity" name="Quantity" stroke="var(--text-dim)" fontSize="var(--type-note)" />
                   <Tooltip contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} cursor={{ strokeDasharray: '3 3' }} />
                   <Scatter name="Demand curve (backend)" data={curve} fill="var(--accent)" line={{ stroke: 'var(--accent)' }} />
                 </ScatterChart>
@@ -361,8 +361,8 @@ function LogLogRegression() {
               <ResponsiveContainer width="100%" height={260}>
                 <LineChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="price" stroke="var(--text-dim)" fontSize={11} />
-                  <YAxis stroke="var(--text-dim)" fontSize={11} />
+                  <XAxis dataKey="price" stroke="var(--text-dim)" fontSize="var(--type-note)" />
+                  <YAxis stroke="var(--text-dim)" fontSize="var(--type-note)" />
                   <Tooltip contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} />
                   <Legend />
                   <Line type="monotone" dataKey="fitted" name="Fitted (from backend coefs)" stroke="var(--accent)" dot={false} />

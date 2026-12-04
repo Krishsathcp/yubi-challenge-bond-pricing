@@ -7,6 +7,7 @@ from time import perf_counter_ns
 from typing import Any
 
 from fastapi import APIRouter
+from pydantic import TypeAdapter
 
 from bond_engine.api.schemas import (
     BatchRequestPayload,
@@ -15,12 +16,14 @@ from bond_engine.api.schemas import (
     CashFlowsResponse,
     PriceRequestPayload,
     PriceResponse,
+    RequestBond,
     ValidateRequest,
     ValidateResponse,
 )
 from bond_engine.api.serialization import serialize_value
 from bond_engine.api.services import (
     enforce_portfolio_limit,
+    enforce_portfolio_work,
     resolve_context,
     resolve_market_store,
 )
@@ -35,6 +38,7 @@ from bond_engine.pricing import price_bond, price_from_yield
 from bond_engine.schedules import generate_cash_flows
 
 router = APIRouter(route_class=FinancialRoute, tags=["pricing"])
+_request_bond = TypeAdapter(RequestBond)
 
 
 def _resolve_bonds_input(
@@ -49,7 +53,7 @@ def _resolve_bonds_input(
     if bonds_csv is not None:
         parsed = parse_bonds_csv(bonds_csv, source="<api-csv>")
         enforce_portfolio_limit(len(parsed))
-        return parsed
+        return tuple(_request_bond.validate_python(bond) for bond in parsed)
     if bonds is not None:
         enforce_portfolio_limit(len(bonds))
         return tuple(bonds)
@@ -179,6 +183,7 @@ def price_single_bond(payload: PriceRequestPayload) -> PriceResponse:
 def price_batch_portfolio(payload: BatchRequestPayload) -> BatchResponse:
     """Price an ordered portfolio using reference, optimized, or auto batch execution."""
     bonds = _resolve_bonds_input(payload.bonds, payload.bonds_csv)
+    enforce_portfolio_work(bonds, detailed=payload.include_details)
     context = resolve_context(payload.context)
     store = (
         resolve_market_store(payload.market)

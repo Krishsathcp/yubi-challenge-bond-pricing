@@ -10,6 +10,15 @@ from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener
 
 _ROOT = Path(__file__).resolve().parents[1]
+LOCAL_RUNTIME_FLAGS = (
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges",
+    "--read-only",
+    "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m",
+    "--cpus=4",
+    "--memory=4g",
+    "--pids-limit=128",
+)
 
 
 def docker(*arguments):
@@ -152,7 +161,9 @@ def main():
         )
         print(f"Docker build passed in {monotonic() - total_started:.3f} s", flush=True)
     started = monotonic()
-    container = docker("run", "--rm", "-d", "-p", "127.0.0.1::8000", args.image)
+    container = docker(
+        "run", "--rm", "-d", *LOCAL_RUNTIME_FLAGS, "-p", "127.0.0.1::8000", args.image
+    )
     try:
         address = docker("port", container, "8000/tcp")
         smoke(f"http://{address}", started, args.full)

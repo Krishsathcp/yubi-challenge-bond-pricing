@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 from uuid import uuid4
 
-from docker_smoke import check, docker, make_request, verify_prices, wait_ready
+from docker_smoke import LOCAL_RUNTIME_FLAGS, check, docker, make_request, verify_prices, wait_ready
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_ROOT = ROOT / ".evaluator-runs"
@@ -21,6 +21,80 @@ LABEL = "org.yubi.evaluator.execution"
 REPORT_FILE = "report.json"
 REPORT_PATH = "/api/v1/demo/execution"
 BUDGET_SECONDS = 180
+SEPARATOR = "=" * 72
+COLORS = {"heading": "1;36", "success": "1;32", "warning": "1;33", "failure": "1;31"}
+
+
+def supports_color(stream):
+    if not stream.isatty() or any(key in os.environ for key in ("NO_COLOR", "CI")):
+        return False
+    term = os.environ.get("TERM", "")
+    if term == "dumb":
+        return False
+    if sys.platform == "win32":
+        return bool(os.environ.get("WT_SESSION") or os.environ.get("ANSICON") or term)
+    return bool(term)
+
+
+def present(message, style="heading", *, stream=None):
+    stream = sys.stdout if stream is None else stream
+    if supports_color(stream):
+        message = f"\x1b[{COLORS[style]}m{message}\x1b[0m"
+    print(message, file=stream, flush=True)
+
+
+def heading(title, style="heading", *, stream=None):
+    present(f"\n{SEPARATOR}\n{title}\n{SEPARATOR}", style, stream=stream)
+
+
+def print_summary(report, path, browser_status):
+    heading("EVALUATOR PASSED", "success")
+    timings = report["timings_seconds"]
+    budget = report["time_limit"]
+    limit, total = budget["seconds"], timings["total"]
+    within_limit = budget["status"] == "within_limit"
+    labels = (
+        ("Docker image build", f"{timings['docker_build']:.6f} s"),
+        ("Application readiness", f"{timings['application_readiness']:.6f} s"),
+        ("Frozen sample evaluation", f"{timings['sample_evaluation']:.6f} s"),
+        ("Internal measured total", f"{total:.6f} s"),
+        ("Official time budget", f"{limit} s"),
+        ("Budget remaining", f"{max(0, limit - total):.6f} s"),
+        ("Budget consumed", f"{total / limit:.2%}"),
+    )
+    for label, value in labels:
+        print(f"  {label:<27} {value}")
+    budget_status = "WITHIN LIMIT" if within_limit else "EXCEEDED"
+    present(f"  {'Budget status':<27} {budget_status}", "success" if within_limit else "warning")
+    if not within_limit:
+        print(f"  {'Budget overrun':<27} {total - limit:.6f} s")
+    print("  Internal timing excludes report publication, readback, and browser launch.")
+    print("  Full command wall time is measured externally.")
+
+    present(f"\nFROZEN FINANCIAL VALIDATION | {len(report['results'])} bonds")
+    bond_labels = {
+        "FIXED_RATE": "Fixed-rate bond",
+        "ZERO_COUPON": "Zero-coupon bond",
+        "FLOATING_RATE": "Floating-rate bond",
+    }
+    for result in report["results"]:
+        kind = bond_labels.get(result["bond_type"], result["bond_type"])
+        outcome = f"{result['validation'].upper()} ({result['comparison']})"
+        print(f"  {kind:<27} {result['actual']['clean_per_100']} clean per 100")
+        print(f"  {'':<27} {outcome} | {result['bond_id']}")
+
+    present("\nAPPLICATION AND REPORT")
+    links = (
+        ("Execution ID", report["execution_id"]),
+        ("Demo Summary", report["demo_summary_url"]),
+        ("Swagger", report["swagger_url"]),
+        ("Execution report", path),
+        ("Shutdown command", f"docker stop {report['container']['name']}"),
+        ("Browser", browser_status),
+    )
+    for label, value in links:
+        print(f"  {label:<27} {value}")
+    print("  Application served the verified report and is left running after launcher exit.")
 
 
 def stop_owned(name, execution_id):
@@ -36,11 +110,13 @@ def stop_owned(name, execution_id):
 def run(image):
     started = monotonic()
     timestamp = datetime.now(UTC).isoformat()
+    present("[1/7] Checking Docker availability")
     if shutil.which("docker") is None:
         raise RuntimeError("Docker CLI is unavailable. Install Docker and start its Linux engine.")
     if docker("info", "--format", "{{.OSType}}") != "linux":
         raise RuntimeError("A running Linux Docker engine is required.")
 
+    present("[2/7] Building the Docker image")
     build_started = monotonic()
     with TemporaryDirectory() as temporary:
         iid = Path(temporary) / "image-id"
@@ -56,11 +132,13 @@ def run(image):
     directory.mkdir(parents=True)
     directory.chmod(0o755)
     try:
+        present("[3/7] Starting the application container")
         readiness_started = monotonic()
         container_id = docker(
             "run",
             "--rm",
             "-d",
+            *LOCAL_RUNTIME_FLAGS,
             "--name",
             name,
             "--label",
@@ -75,9 +153,11 @@ def run(image):
         )
         origin = "http://" + docker("port", container_id, "8000/tcp")
         request = make_request(origin)
+        present("[4/7] Waiting for backend readiness")
         wait_ready(request, readiness_started)
         readiness_seconds = monotonic() - readiness_started
 
+        present("[5/7] Validating frozen financial samples")
         evaluation_started = monotonic()
         results = verify_prices(request)
         evaluation_seconds = monotonic() - evaluation_started
@@ -108,6 +188,7 @@ def run(image):
             "report_url": origin + REPORT_PATH,
             "container": {"id": container_id, "name": name},
         }
+        present("[6/7] Publishing and verifying the execution report")
         pending = directory / "report.tmp"
         pending.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         pending.chmod(0o644)
@@ -138,23 +219,31 @@ def main():
     parser.add_argument("--image", default="yubi-bond-engine-evaluator")
     parser.add_argument("--no-browser", action="store_true", help="Skip desktop browser launch.")
     args = parser.parse_args()
+    title = "PROBLEM 01 — HIGH-PRECISION BOND PRICING ENGINE"
+    encoding = sys.stdout.encoding or "ascii"
+    title = title.encode(encoding, errors="replace").decode(encoding)
+    heading("YUBI ENGINEERING CAMPUS CHALLENGE\n" + title.replace("?", "-"))
+    print("Building, starting, and validating the application.", flush=True)
     try:
         report, path = run(args.image)
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.CalledProcessError) as error:
-        print(f"Evaluator failed: {error}", file=sys.stderr)
+        heading("EVALUATOR FAILED", "failure", stream=sys.stderr)
+        present(f"Evaluator failed: {error}", "failure", stream=sys.stderr)
         return 1
     except KeyboardInterrupt:
+        heading("EVALUATOR INTERRUPTED", "warning", stream=sys.stderr)
         return 130
 
-    print(f"\nVerified {len(report['results'])} sample bonds against the frozen Decimal fixtures.")
-    for field, seconds in report["timings_seconds"].items():
-        print(f"  {field}: {seconds:.3f} s")
-    print(f"180-second budget: {report['time_limit']['status']}")
-    print(f"Demo Summary: {report['demo_summary_url']}\nSwagger: {report['swagger_url']}")
-    print(f"Report: {path}")
-    print(f"Stop this instance: docker stop {report['container']['name']}")
-    if not args.no_browser and not open_browser(report["demo_summary_url"]):
-        print("Browser launch unavailable. Open the Demo Summary URL manually.")
+    if args.no_browser:
+        present("[7/7] Headless execution complete")
+        browser_status = "Headless mode (--no-browser)."
+    else:
+        present("[7/7] Opening the Demo Summary")
+        browser_status = "Demo Summary opened."
+        if not open_browser(report["demo_summary_url"]):
+            browser_status = "Launch unavailable. Open the Demo Summary URL manually."
+            present(browser_status, "warning")
+    print_summary(report, path, browser_status)
     return 0
 
 

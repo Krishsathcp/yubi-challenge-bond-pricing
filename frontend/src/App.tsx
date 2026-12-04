@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Outlet, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { OverviewPage } from './pages/OverviewPage';
 import { BondPricingPage } from './pages/BondPricingPage';
@@ -15,9 +15,11 @@ import { DemoSummaryPage } from './pages/DemoSummaryPage';
 export default function App() {
   return (
     <Routes>
-      <Route path="demo-summary" element={<DemoSummaryPage />} />
       <Route element={<AppLayout />}>
-        <Route index element={<OverviewPage />} />
+        <Route element={<><OverviewPage /><Outlet /></>}>
+          <Route index element={null} />
+          <Route path="demo-summary" element={<DemoSummaryPage />} />
+        </Route>
         <Route path="pricing" element={<BondPricingPage />} />
         <Route path="cashflows" element={<CashFlowExplorerPage />} />
         <Route path="batch" element={<BatchPricingPage />} />

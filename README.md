@@ -14,12 +14,12 @@ uv run --no-project --python 3.12.16 python scripts/run_evaluator.py
 
 The launcher checks Docker, builds the image, starts the application on a free localhost port, and verifies three sample bonds against frozen Decimal fixtures. It publishes a versioned JSON report, opens **Demo Summary**, and exits with the container running.
 
-- **Terminal output** includes the three calculated prices, verification status, build, readiness and evaluation timings, total and budget status, application access through the Demo Summary URL, Swagger URL, report location, and the exact `docker stop` command.
-- **Browser output** shows the same run ID and measurements, expected and actual prices with expandable exact values in both quote bases, separate historical benchmark and validation evidence, JSON and CSV downloads, and Swagger access. **Enter Dashboard** opens all nine financial pages. **Execution Summary** takes you back.
+- **[Terminal output](docs/screenshots/evaluator-terminal.png)** includes the three calculated prices, verification status, build, readiness and evaluation timings, total and budget status, application access through the Demo Summary URL, Swagger URL, report location, and the exact `docker stop` command.
+- **Browser output** shows the same run ID and measurements, expected and actual prices with expandable exact values in both quote bases, separate historical benchmark and validation evidence, JSON and CSV downloads, and Swagger access. **Enter Dashboard**, the close button and Escape dismiss the summary over the dashboard in the same tab. **Execution Summary** reopens it.
 
 Pass `--no-browser` on headless hosts. If the browser does not open, use the printed Demo Summary URL. Each launch starts an independent container and uses a separate read-only report mount. Multiple instances can coexist. Use the printed stop command to remove that instance. The launcher retains the local JSON for review.
 
-External stopwatch measurements were **30.211 s** with application layers rebuilt, **6.494 s** fully warm, and **56.838 s** with a fresh isolated BuildKit builder. The fresh builder downloaded base layers and dependencies. Host uv, Python, and the BuildKit bootstrap image were available. These measurements start before invoking uv and end after launcher exit, including report publication, readback and browser invocation where used. The internal report starts before the Docker check and ends immediately before report publication. The candidate visibly confirmed automatic opening on Windows. Native Linux host execution and setup on a completely fresh machine remain unverified. [Timing and cache details](docs/BENCHMARKS.md#phase-14c-evaluator-execution) · [Report contract](docs/EVALUATOR_EXECUTION.md)
+The hardened release candidate completed in **44.041496 s** external wall time and **42.907 s** internal time. Historical stopwatch measurements were **30.211 s** with application layers rebuilt, **6.494 s** fully warm, and **56.838 s** with a fresh isolated BuildKit builder. The fresh builder downloaded base layers and dependencies. Host uv, Python, and the BuildKit bootstrap image were available. These measurements start before invoking uv and end after launcher exit, including report publication, readback and browser invocation where used. The internal report starts before the Docker check and ends immediately before report publication. The candidate visibly confirmed automatic opening on Windows. Native Linux host execution and setup on a completely fresh machine remain unverified. [Timing and cache details](docs/BENCHMARKS.md#phase-14c-evaluator-execution) · [Report contract](docs/EVALUATOR_EXECUTION.md)
 
 ### Terminating automation
 
@@ -32,15 +32,15 @@ The first command builds and validates a sample. The second replays the full HTT
 
 ## Try a financial workflow
 
-On **Bond Pricing**, select `SYNTH-USD-FIXED-ANNUAL-01`, keep market-curve pricing and the sample settlement date, then click **Price bond**. Clean price is approximately **102.234683 per 100**, dirty price **102.263450 per 100**, and accrued interest **USD 0.287671** for the USD 1,000 face value. Cash Flow Explorer shows four eligible obligations. The [reviewer guide](docs/REVIEWER_GUIDE.md) continues with an FRN, optimized batch pricing and demand elasticity.
+On **Bond Pricing**, select `SYNTH-USD-FIXED-ANNUAL-01`, keep market-curve pricing and the sample settlement date, then click **Price bond**. Clean price is approximately **102.234683 per 100**, dirty price **102.263450 per 100**, and accrued interest **USD 0.287671** for the USD 1,000 face value. Cash Flow Explorer shows four eligible obligations. The [reviewer guide](docs/REVIEWER_GUIDE.md) continues with an FRN, optimized batch pricing and demand elasticity. Portfolio Batch Pricing offers equivalent JSON and CSV samples and in-page format guidance. Validation precedes pricing. The connection indicator automatically retries failed health checks without replaying calculations.
 
 ### Dashboard screenshots
 
-The Docker-hosted evaluator captures show the [Demo Summary](docs/screenshots/demo-summary.png) and [dashboard return navigation](docs/screenshots/demo-summary-navigation.png). The screenshots below show the dashboard's financial workflows.
+The Docker-hosted evaluator captures show the [Execution Summary modal](docs/screenshots/demo-summary.png), [dashboard return](docs/screenshots/demo-summary-navigation.png), and [390 px layout](docs/screenshots/demo-summary-narrow.png). Shared typography and table-local scrolling apply across all nine modules.
 
 | Overview | Bond Pricing | Risk Analytics |
 | --- | --- | --- |
-| [![Sample portfolio overview](docs/screenshots/overview.png)](docs/screenshots/overview.png) | [![Floating-rate bond pricing](docs/screenshots/bond-pricing.png)](docs/screenshots/bond-pricing.png) | [![Yield and curve risk](docs/screenshots/risk.png)](docs/screenshots/risk.png) |
+| [![Sample portfolio overview](docs/screenshots/overview.png)](docs/screenshots/overview.png) | [![Bond pricing workspace](docs/screenshots/bond-pricing.png)](docs/screenshots/bond-pricing.png) | [![Yield and curve risk](docs/screenshots/risk.png)](docs/screenshots/risk.png) |
 
 ## Architecture and financial scope
 
@@ -58,7 +58,7 @@ Frozen bond terms and versioned market snapshots feed the convention, schedule a
 | Repeated templates | 100,000 | 66.496516 | 16.393762 | 4.06× | 6,100 |
 | Heterogeneous terms | 100,000 | 106.018101 | 54.433029 | 1.95× | 1,837 |
 
-These synthetic workloads compared equivalent compact pricing outputs. There were no tolerance violations across 222,220 full Decimal comparisons. Binary64 comparisons use a metric-specific bound of `1e-9 + 1e-12 * abs(reference)` and exact structural zeros. The final audit passed 385 backend and 42 frontend tests, including 97 QuantLib cases, and verified all 19 frozen fixtures. [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION_REPORT.md)
+These synthetic workloads compared equivalent compact pricing outputs. There were no tolerance violations across 222,220 full Decimal comparisons. Binary64 comparisons use a metric-specific bound of `1e-9 + 1e-12 * abs(reference)` and exact structural zeros. The release audit passed 398 backend and 46 frontend tests, including 97 QuantLib cases, and verified all 19 frozen fixtures. [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION_REPORT.md)
 
 ## Repository and API
 
@@ -71,7 +71,7 @@ The API is under `/api/v1`. Start with `GET /api/v1/samples`, then send the sele
 
 ## Development setup
 
-Install uv and use Python 3.12.16. For local frontend development install Node 20 or later and npm. Run the backend from the repository root, then the frontend in a second terminal.
+Install uv and use Python 3.12.16. For local frontend development install Node 20.19+ or 22.12+ and npm. Run the backend from the repository root, then the frontend in a second terminal.
 
 ```powershell
 uv sync --locked --all-groups
@@ -84,7 +84,7 @@ npm ci
 npm run dev
 ```
 
-Vite serves [localhost port 5173](http://127.0.0.1:5173/) and proxies the relative API path.
+Vite 8.4.1 serves [localhost port 5173](http://127.0.0.1:5173/) and proxies the relative API path. The lockfile pins React Router 7.18.7 and Vitest 4.1.12. The image builder uses Node 22.23.5 and the runtime uses Python 3.12.16.
 
 
 ## CLI Execution
@@ -161,4 +161,4 @@ npm run build
 
 ## Limitations and disclosure
 
-Samples and holiday calendars are synthetic through their documented coverage. The engine uses generic time-based yield. Street-yield conventions, ex-coupon handling and projection-sensitive FRN risk are outside the supported scope. Economic demand estimates are associative. The local synchronous API permits 5,000 positions per request with four calculation slots per worker. The 100,000-position benchmarks ran through the Python engine. See the [submission report](SUBMISSION.md), [submission checklist](docs/SUBMISSION_CHECKLIST.md), [development record](docs/DEVELOPMENT_STATUS.md) and [AI assistance audit](docs/AI_AUDIT_LOG.md).
+Samples and holiday calendars are synthetic through their documented coverage. The engine uses generic time-based yield. Street-yield conventions, ex-coupon handling and projection-sensitive FRN risk are outside the supported scope. Economic demand estimates are associative. The local API binds to loopback and permits 5,000 positions, 10 MiB per calculation request and four concurrent calculations. Trusted hosts, allowed browser origins, schedule work limits and a hardened non-root container reduce exposure. See [deployment controls and limitations](docs/EVALUATOR_EXECUTION.md#local-security-controls). The 100,000-position benchmarks ran through the Python engine. See the [submission report](SUBMISSION.md), [submission checklist](docs/SUBMISSION_CHECKLIST.md), [development record](docs/DEVELOPMENT_STATUS.md) and [AI assistance audit](docs/AI_AUDIT_LOG.md).
