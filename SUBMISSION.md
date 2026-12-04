@@ -6,7 +6,7 @@
 - **Degree** — B.E. Computer Science and Engineering
 - **Roll number** — 2023503578
 - **GitHub repository URL** — https://github.com/Krishsathcp/yubi-challenge-bond-pricing
-- **Evaluated implementation SHA** — Pending metadata-only commit. This commit cannot embed its own SHA.
+- **Evaluated implementation SHA** — `24a5b3c8e5fe3fe818cbf01fbaf7abccd1a823d6` (frozen evaluation target). Repository HEAD adds this metadata only.
 
 ## 1. Problem Definition
 
