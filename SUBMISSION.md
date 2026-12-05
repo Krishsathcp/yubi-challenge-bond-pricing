@@ -6,7 +6,7 @@
 - **Degree** — B.E. Computer Science and Engineering
 - **Register number** — 2023503578
 - **GitHub repository URL** — https://github.com/Krishsathcp/yubi-challenge-bond-pricing
-- **Evaluated implementation SHA** — `6bc7a88ce052dd6058bcb3b3bd22dde86311ca4f` (frozen evaluation target). Repository HEAD adds only this metadata. The organizer has not explicitly approved this arrangement.
+- **Evaluated implementation SHA** — Resolve the frozen submission tag with `git rev-parse HEAD`. Published main records the explicit SHA. The organizer has not explicitly approved this arrangement.
 
 ## 1. Problem Definition
 
@@ -20,7 +20,7 @@ Exact yield and curve scenarios feed compatible demand models. The engine suppor
 
 ## 3. User Interface Design
 
-One evaluator command builds Docker, verifies three frozen valuations, publishes JSON, and opens Demo Summary while the container stays running. Terminal and browser share the run report. A keyboard-dismissible summary separates live and historical evidence over the nine-page dashboard. Batch pricing validates equivalent JSON and CSV templates before valuation.
+One evaluator command builds Docker, verifies three frozen valuations, publishes JSON, and opens Demo Summary while the container stays running. Terminal and browser share the run report. A keyboard-dismissible summary separates live and historical evidence over the nine-page dashboard. Batch pricing validates JSON and CSV before valuation. Edited bond schedules use authoritative preflight. Generic yield reserves ICMA for contractual accrual. Invalid demand provenance is disabled and errors include corrective guidance.
 
 ## 4. System Architecture & Technical Approach
 
@@ -39,9 +39,9 @@ Equivalent compact Python-engine market pricing at 100,000 positions per workloa
 | Repeated templates | 66.496516 | 16.393762 | 4.06× | 6,100 |
 | Heterogeneous terms | 106.018101 | 54.433029 | 1.95× | 1,837 |
 
-Across 222,220 comparisons, zero violations were observed against the metric-specific bound of 1e−9 + 1e−12 × abs(reference). Structural zeros matched exactly. Verification passed 459 automated tests, including 97 QuantLib cases, and checked 19 frozen fixtures. Each launch checks three sample valuations.
+Across 222,220 comparisons, zero violations were observed against the metric-specific bound of 1e−9 + 1e−12 × abs(reference). Structural zeros matched exactly. Verification passed 418 backend and 52 frontend tests, including 97 QuantLib cases and 19 frozen fixtures. Each launch checks three sample valuations.
 
-The audited v1.3 evaluator completed in 26.662205 s against 180 s. At 100,000 positions, compact preparation reduced hybrid times from 18.240 to 9.503 s repeated and 60.486 to 48.299 s heterogeneous. The safeguarded Decimal yield solver reduced median iterations from 62 to eight. See [benchmarks](docs/BENCHMARKS.md).
+Phase 25R ran in 13.278 s against 180 s with cached dependency layers and a rebuilt frontend. At 100,000 positions, compact preparation reduced hybrid times from 18.240 to 9.503 s repeated and 60.486 to 48.299 s heterogeneous. The safeguarded Decimal yield solver reduced median iterations from 62 to eight. See [benchmarks](docs/BENCHMARKS.md).
 
 ## 7. Trade-Off Analysis & Scalability Limits
 

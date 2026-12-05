@@ -1,3 +1,4 @@
+import type { Feedback } from '../utils/compatibility';
 import { Field } from './Field';
 import type {
   Bond,
@@ -67,9 +68,10 @@ export function convertBondType(bond: Bond, type: BondType): Bond {
   };
 }
 
-export function BondForm({ bond, onChange, disabled }: { bond: Bond; onChange: (bond: Bond) => void; disabled?: boolean }) {
+export function BondForm({ bond, issues = [], onChange, disabled }: { bond: Bond; issues?: Feedback[]; onChange: (bond: Bond) => void; disabled?: boolean }) {
   const update = (key: string, value: unknown) => onChange({ ...bond, [key]: value } as Bond);
   const isFixed = bond.bond_type === 'FIXED_RATE';
+  const error = (field: string) => issues.find((issue) => issue.field === field)?.message;
   const isFrn = bond.bond_type === 'FLOATING_RATE';
 
   return (
@@ -85,19 +87,19 @@ export function BondForm({ bond, onChange, disabled }: { bond: Bond; onChange: (
               {BOND_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </Field>
-          <Field label="Currency" unit="ISO-like code" help="Backend matches a synthetic discount/projection curve per currency.">
+          <Field error={error('currency')} label="Currency" unit="ISO-like code" help="Backend matches a synthetic discount/projection curve per currency.">
             <input value={bond.currency} onChange={(e) => update('currency', e.target.value)} required />
           </Field>
-          <Field label="Face value" unit="currency" help="Principal in currency units; sent as a decimal string.">
+          <Field error={error('face_value')} label="Face value" unit="currency" help="Principal in currency units; sent as a decimal string.">
             <input inputMode="decimal" value={bond.face_value} onChange={(e) => update('face_value', e.target.value)} required />
           </Field>
-          <Field label="Redemption factor" unit="× face" help="Redemption as a fraction of face (1 = 100%).">
+          <Field error={error('redemption_factor')} label="Redemption factor" unit="× face" help="Redemption as a fraction of face (1 = 100%).">
             <input inputMode="decimal" value={bond.redemption_factor ?? '1'} onChange={(e) => update('redemption_factor', e.target.value)} />
           </Field>
-          <Field label="Issue date" help="ISO calendar date.">
+          <Field error={error('issue_date')} label="Issue date" help="ISO calendar date.">
             <input type="date" value={bond.issue_date} onChange={(e) => update('issue_date', e.target.value)} required />
           </Field>
-          <Field label="Maturity date" help="ISO calendar date; must be after issue date.">
+          <Field error={error('maturity_date')} label="Maturity date" help="ISO calendar date; must be after issue date.">
             <input type="date" value={bond.maturity_date} onChange={(e) => update('maturity_date', e.target.value)} required />
           </Field>
         </div>
@@ -107,13 +109,13 @@ export function BondForm({ bond, onChange, disabled }: { bond: Bond; onChange: (
         <fieldset disabled={disabled}>
           <legend>Fixed-rate coupon</legend>
           <div className="form-grid">
-            <Field label="Coupon rate" unit="annual decimal" help="e.g. 0.0525 = 5.25% per annum; sent as a string.">
+            <Field error={error('coupon_rate')} label="Coupon rate" unit="annual decimal" help="e.g. 0.0525 = 5.25% per annum; sent as a string.">
               <input inputMode="decimal" value={(bond as FixedRateBond).coupon_rate} onChange={(e) => update('coupon_rate', e.target.value)} required />
             </Field>
-            <Field label="Coupon frequency" help="Coupon payments per year.">
+            <Field error={error('coupon_frequency')} label="Coupon frequency" help="Coupon payments per year.">
               <select value={(bond as FixedRateBond).coupon_frequency} onChange={(e) => update('coupon_frequency', e.target.value)}>
                 {COUPON_FREQUENCIES.map((f) => <option key={f} value={f}>{f}</option>)}
-                <option value="ZERO">ZERO</option>
+                {bond.coupon_frequency === 'ZERO' ? <option value="ZERO" disabled>ZERO · select a periodic frequency</option> : null}
               </select>
             </Field>
           </div>
@@ -124,24 +126,26 @@ export function BondForm({ bond, onChange, disabled }: { bond: Bond; onChange: (
         <fieldset disabled={disabled}>
           <legend>Floating-rate (FRN)</legend>
           <div className="form-grid">
-            <Field label="Coupon frequency" help="Coupon payment frequency.">
+            <Field error={error('coupon_frequency')} label="Coupon frequency" help="Coupon payment frequency.">
               <select value={(bond as FloatingRateBond).coupon_frequency} onChange={(e) => update('coupon_frequency', e.target.value)}>
                 {COUPON_FREQUENCIES.map((f) => <option key={f} value={f}>{f}</option>)}
+                {(bond as FloatingRateBond).coupon_frequency === 'ZERO' ? <option value="ZERO" disabled>ZERO · select a periodic frequency</option> : null}
               </select>
             </Field>
-            <Field label="Reference index" help="Synthetic projection-curve index, e.g. SYNTH_SOFR_3M.">
+            <Field error={error('reference_index')} label="Reference index" help="Synthetic projection-curve index, e.g. SYNTH_SOFR_3M.">
               <input value={(bond as FloatingRateBond).reference_index} onChange={(e) => update('reference_index', e.target.value)} required />
             </Field>
-            <Field label="Spread" unit="annual decimal" help="Margin over the reference rate; sent as a string.">
+            <Field error={error('spread')} label="Spread" unit="annual decimal" help="Margin over the reference rate; sent as a string.">
               <input inputMode="decimal" value={(bond as FloatingRateBond).spread} onChange={(e) => update('spread', e.target.value)} required />
             </Field>
-            <Field label="Reset frequency" help="Reset/reset-in-advance frequency.">
+            <Field error={error('reset_frequency')} label="Reset frequency" help="Reset/reset-in-advance frequency.">
               <select value={(bond as FloatingRateBond).reset_frequency} onChange={(e) => update('reset_frequency', e.target.value)}>
                 {COUPON_FREQUENCIES.map((f) => <option key={f} value={f}>{f}</option>)}
+                {(bond as FloatingRateBond).reset_frequency === 'ZERO' ? <option value="ZERO" disabled>ZERO · select a periodic frequency</option> : null}
               </select>
             </Field>
-            <Field label="Fixing lag" unit="business days" help="Days before reset that the fixing is observed.">
-              <input type="number" min={0} step={1} value={(bond as FloatingRateBond).fixing_lag} onChange={(e) => update('fixing_lag', Math.max(0, parseInt(e.target.value || '0', 10)))} />
+            <Field error={error('fixing_lag')} label="Fixing lag" unit="business days" help="Days before reset that the fixing is observed.">
+              <input type="number" min={0} step={1} value={Number.isNaN((bond as FloatingRateBond).fixing_lag) ? '' : (bond as FloatingRateBond).fixing_lag} onChange={(e) => update('fixing_lag', e.target.valueAsNumber)} />
             </Field>
             <Field label="Fixing calendar" help="Calendar for fixing-date rolls.">
               <select value={(bond as FloatingRateBond).fixing_calendar_id} onChange={(e) => update('fixing_calendar_id', e.target.value)}>
@@ -153,10 +157,10 @@ export function BondForm({ bond, onChange, disabled }: { bond: Bond; onChange: (
                 {BUSINESS_DAYS.map((b) => <option key={b} value={b}>{b}</option>)}
               </select>
             </Field>
-            <Field label="Floor rate" unit="annual decimal" help="Optional lower bound on the applied coupon rate; empty = none.">
+            <Field error={error('floor_rate')} label="Floor rate" unit="annual decimal" help="Optional lower bound on the applied coupon rate; empty = none.">
               <input inputMode="decimal" value={(bond as FloatingRateBond).floor_rate ?? ''} onChange={(e) => update('floor_rate', e.target.value === '' ? null : e.target.value)} />
             </Field>
-            <Field label="Cap rate" unit="annual decimal" help="Optional upper bound on the applied coupon rate; empty = none.">
+            <Field error={error('cap_rate')} label="Cap rate" unit="annual decimal" help="Optional upper bound on the applied coupon rate; empty = none.">
               <input inputMode="decimal" value={(bond as FloatingRateBond).cap_rate ?? ''} onChange={(e) => update('cap_rate', e.target.value === '' ? null : e.target.value)} />
             </Field>
           </div>
@@ -181,8 +185,8 @@ export function BondForm({ bond, onChange, disabled }: { bond: Bond; onChange: (
               {uniqueCalendars(bond.calendar_id).map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </Field>
-          <Field label="Settlement lag" unit="business days" help="Days from valuation to settlement used in schedule construction; context settlement date governs pricing.">
-            <input type="number" min={0} step={1} value={bond.settlement_lag} onChange={(e) => update('settlement_lag', Math.max(0, parseInt(e.target.value || '0', 10)))} />
+          <Field error={error('settlement_lag')} label="Settlement lag" unit="business days" help="Days from valuation to settlement used in schedule construction; context settlement date governs pricing.">
+            <input type="number" min={0} step={1} value={Number.isNaN(bond.settlement_lag) ? '' : bond.settlement_lag} onChange={(e) => update('settlement_lag', e.target.valueAsNumber)} />
           </Field>
           <Field label="End of month (EOM)" help="Roll schedule dates to month end when appropriate.">
             <select value={bond.end_of_month ? 'true' : 'false'} onChange={(e) => update('end_of_month', e.target.value === 'true')}>
@@ -190,26 +194,26 @@ export function BondForm({ bond, onChange, disabled }: { bond: Bond; onChange: (
               <option value="true">true</option>
             </select>
           </Field>
-          <Field label="Stub convention" help="Placement and length of irregular first/last periods.">
+          {bond.bond_type !== 'ZERO_COUPON' || (bond.stub_convention && bond.stub_convention !== 'NONE') ? <Field error={error('stub_convention')} label="Stub convention" help="Placement and length of irregular first/last periods.">
             <select value={bond.stub_convention ?? 'NONE'} onChange={(e) => update('stub_convention', e.target.value)}>
-              {STUBS.map((s) => <option key={s} value={s}>{s}</option>)}
+              {STUBS.map((s) => <option key={s} value={s} disabled={bond.bond_type === 'ZERO_COUPON' && s !== 'NONE'}>{s}</option>)}
             </select>
-          </Field>
+          </Field> : null}
         </div>
       </fieldset>
 
       <fieldset disabled={disabled}>
         <legend>Optional coupon dates</legend>
         <div className="form-grid">
-          <Field label="Dated date" help="Override accrual start; empty = use issue date.">
+          <Field error={error('dated_date')} label="Dated date" help="Override accrual start; empty = use issue date.">
             <input type="date" value={bond.dated_date ?? ''} onChange={(e) => update('dated_date', e.target.value === '' ? null : e.target.value)} />
           </Field>
-          <Field label="First coupon date" help="Explicit first coupon date; empty = derived.">
+          {bond.bond_type !== 'ZERO_COUPON' || bond.first_coupon_date ? <Field error={error('first_coupon_date')} label="First coupon date" help="Explicit first coupon date; empty = derived.">
             <input type="date" value={bond.first_coupon_date ?? ''} onChange={(e) => update('first_coupon_date', e.target.value === '' ? null : e.target.value)} />
-          </Field>
-          <Field label="Penultimate coupon date" help="Explicit penultimate coupon date; empty = derived.">
+          </Field> : null}
+          {bond.bond_type !== 'ZERO_COUPON' || bond.penultimate_coupon_date ? <Field error={error('penultimate_coupon_date')} label="Penultimate coupon date" help="Explicit penultimate coupon date; empty = derived.">
             <input type="date" value={bond.penultimate_coupon_date ?? ''} onChange={(e) => update('penultimate_coupon_date', e.target.value === '' ? null : e.target.value)} />
-          </Field>
+          </Field> : null}
         </div>
       </fieldset>
     </div>

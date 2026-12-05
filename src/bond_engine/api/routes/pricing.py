@@ -35,7 +35,7 @@ from bond_engine.market_data.ingestion import parse_bonds_csv
 from bond_engine.models.bonds import BondSpec, FloatingRateBond
 from bond_engine.models.exceptions import InvalidMarketDataError
 from bond_engine.pricing import price_bond, price_from_yield
-from bond_engine.schedules import generate_cash_flows
+from bond_engine.schedules import generate_cash_flows, generate_coupon_schedule
 
 router = APIRouter(route_class=FinancialRoute, tags=["pricing"])
 _request_bond = TypeAdapter(RequestBond)
@@ -80,6 +80,11 @@ def validate_inputs(payload: ValidateRequest) -> ValidateResponse:
     bonds: tuple[BondSpec, ...] | None = None
     if payload.bonds is not None or payload.bonds_csv is not None:
         bonds = _resolve_bonds_input(payload.bonds, payload.bonds_csv)
+
+    if payload.check_schedules and bonds is not None:
+        enforce_portfolio_work(bonds, detailed=True)
+        for bond in bonds:
+            generate_coupon_schedule(bond)
 
     store = MarketDataStore(payload.market) if payload.market is not None else None
     if payload.context is not None and store is not None:

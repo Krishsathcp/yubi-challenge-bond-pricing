@@ -1,4 +1,5 @@
 import { Field } from './Field';
+import { ICMA_YIELD_HELP } from '../utils/compatibility';
 import type { CompoundingConvention, DayCountConvention, PriceQuoteBasis, ValuationContext } from '../api/types';
 
 const COMPOUNDING: CompoundingConvention[] = ['SIMPLE', 'PERIODIC', 'CONTINUOUS'];
@@ -54,10 +55,10 @@ export function ContextEditor({
                 {COMPOUNDING.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </Field>
-            <Field label="Yield day-count" help="Day count used for yield accrual; empty = engine default.">
+            <Field label="Yield day-count" help={ICMA_YIELD_HELP}>
               <select value={context.yield_day_count ?? ''} onChange={(e) => onChange({ ...context, yield_day_count: e.target.value === '' ? null : (e.target.value as DayCountConvention) })}>
-                <option value="">(engine default)</option>
-                {DAY_COUNTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                <option value="">Select yield day-count</option>
+                {DAY_COUNTS.map((d) => <option key={d} value={d} disabled={d === 'ACT/ACT ICMA'}>{d}</option>)}
               </select>
             </Field>
           </>
@@ -67,17 +68,17 @@ export function ContextEditor({
       <details className="rounding">
         <summary>Rounding policy</summary>
         <div className="form-grid">
-          <Field label="Working precision" unit="digits" help="Decimal working precision (18–100).">
-            <input type="number" min={18} max={100} value={rounding.working_precision} onChange={(e) => setRounding('working_precision', parseInt(e.target.value || '28', 10))} />
+          <Field label="Working precision" unit="digits" help="The pricing and analytics engines require 28 working digits.">
+            <input type="number" min={28} max={28} value={Number.isNaN(rounding.working_precision) ? '' : rounding.working_precision} readOnly={rounding.working_precision === 28} onChange={(e) => setRounding('working_precision', e.target.valueAsNumber)} />
           </Field>
           <Field label="Price decimal places">
-            <input type="number" min={0} max={18} value={rounding.price_decimal_places} onChange={(e) => setRounding('price_decimal_places', parseInt(e.target.value || '0', 10))} />
+            <input type="number" min={0} max={18} value={Number.isNaN(rounding.price_decimal_places) ? '' : rounding.price_decimal_places} onChange={(e) => setRounding('price_decimal_places', e.target.valueAsNumber)} />
           </Field>
           <Field label="Rate decimal places">
-            <input type="number" min={0} max={18} value={rounding.rate_decimal_places} onChange={(e) => setRounding('rate_decimal_places', parseInt(e.target.value || '0', 10))} />
+            <input type="number" min={0} max={18} value={Number.isNaN(rounding.rate_decimal_places) ? '' : rounding.rate_decimal_places} onChange={(e) => setRounding('rate_decimal_places', e.target.valueAsNumber)} />
           </Field>
           <Field label="Amount decimal places">
-            <input type="number" min={0} max={18} value={rounding.amount_decimal_places} onChange={(e) => setRounding('amount_decimal_places', parseInt(e.target.value || '0', 10))} />
+            <input type="number" min={0} max={18} value={Number.isNaN(rounding.amount_decimal_places) ? '' : rounding.amount_decimal_places} onChange={(e) => setRounding('amount_decimal_places', e.target.valueAsNumber)} />
           </Field>
           <Field label="Rounding mode">
             <select value={rounding.rounding_mode} onChange={(e) => setRounding('rounding_mode', e.target.value)}>

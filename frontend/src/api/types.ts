@@ -282,6 +282,7 @@ export interface ValidationEvidence {
 
 // ---------------------------------------------------------------- validate
 export interface ValidateRequest {
+  check_schedules?: boolean;
   bonds?: Bond[];
   bonds_csv?: string;
   market?: MarketSnapshot;

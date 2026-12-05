@@ -6190,6 +6190,11 @@
                 "type": "null"
               }
             ]
+          },
+          "check_schedules": {
+            "type": "boolean",
+            "title": "Check Schedules",
+            "default": false
           }
         },
         "additionalProperties": false,

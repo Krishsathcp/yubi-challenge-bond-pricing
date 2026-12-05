@@ -23,8 +23,10 @@ import { StatCard } from '../components/StatCard';
 import { StatusBadge } from '../components/StatusBadge';
 import { SyntheticBanner } from '../components/SyntheticBanner';
 import { Tabs } from '../components/Tabs';
+import { compareDecimals, decimalIssue, manualProvenanceAllowed, marketIssue } from '../utils/compatibility';
+import { useCalculation } from '../hooks/useCalculation';
 import { useWorkspace } from '../hooks/WorkspaceContext';
-import { formatDecimalDisplay, isValidDecimalString, toChartNumber } from '../utils/decimal';
+import { formatDecimalDisplay, toChartNumber } from '../utils/decimal';
 import { downloadCsv, downloadJson } from '../utils/download';
 import { demandScenariosToCsv } from '../utils/exportData';
 
@@ -66,29 +68,32 @@ function ConstantElasticity() {
   const [baselineQuantity, setBaselineQuantity] = useState('8400');
   const [elasticity, setElasticity] = useState('-0.5');
   const [scenarioPrice, setScenarioPrice] = useState('110');
-  const [result, setResult] = useState<DemandEvaluationResponse | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(false);
 
   // Seed editable fields from the chosen sample model.
   const template: DemandModelParameters | undefined = templates[templateIdx];
   const [scope, setScope] = useState<DemandModelParameters['scope'] | null>(null);
   const effectiveScope = scope ?? template?.scope ?? null;
 
+  const input = useMemo(() => [effectiveScope, baselinePrice, baselineQuantity, elasticity, scenarioPrice], [effectiveScope, baselinePrice, baselineQuantity, elasticity, scenarioPrice]);
+  const { result, error, loading, calculate } = useCalculation<DemandEvaluationResponse>(input);
+  const inputIssue = effectiveScope && !manualProvenanceAllowed(effectiveScope.source_type)
+    ? 'Select assumed or synthetic provenance for manually supplied parameters.'
+    : decimalIssue(baselinePrice, 'Base price', 'positive')
+      ?? decimalIssue(baselineQuantity, 'Base quantity', 'positive')
+      ?? decimalIssue(elasticity, 'Elasticity', 'finite')
+      ?? decimalIssue(scenarioPrice, 'Scenario price', 'positive');
+
   async function run() {
-    if (!effectiveScope) return;
-    if (!isValidDecimalString(scenarioPrice)) { setError(new Error('Scenario price must be a decimal string.')); return; }
-    setLoading(true); setError(null);
-    try {
+    if (!effectiveScope || inputIssue || loading) return;
+    await calculate(async (signal) => {
       const model: DemandModelParameters = {
         scope: effectiveScope,
         baseline_price: baselinePrice.trim(),
         baseline_quantity: baselineQuantity.trim(),
         elasticity: elasticity.trim(),
       };
-      const res = await postDemandEvaluate({ model, price: scenarioPrice.trim(), shocks: PRICE_SHOCKS });
-      setResult(res);
-    } catch (err) { setError(err); setResult(null); } finally { setLoading(false); }
+      return postDemandEvaluate({ model, price: scenarioPrice.trim(), shocks: PRICE_SHOCKS }, { signal });
+    });
   }
 
   // Demand curve from backend evaluations (base + scenario points).
@@ -127,8 +132,8 @@ function ConstantElasticity() {
             <input inputMode="decimal" value={scenarioPrice} onChange={(e) => setScenarioPrice(e.target.value)} />
           </Field>
           {effectiveScope ? (
-            <Field label="Source type" help="Provenance preserved in outputs.">
-              <select value={effectiveScope.source_type} onChange={(e) => setScope({ ...effectiveScope, source_type: e.target.value as DemandSourceType })}>{SOURCE_TYPES.map((s) => <option key={s} value={s}>{s}</option>)}</select>
+            <Field label="Source type" help="Manually supplied parameters require assumed or synthetic provenance. Calibration datasets use their own provenance rules.">
+              <select value={effectiveScope.source_type} onChange={(e) => setScope({ ...effectiveScope, source_type: e.target.value as DemandSourceType })}>{SOURCE_TYPES.map((s) => <option key={s} value={s} disabled={!manualProvenanceAllowed(s)}>{s}</option>)}</select>
             </Field>
           ) : null}
           {effectiveScope ? (
@@ -137,7 +142,8 @@ function ConstantElasticity() {
             </Field>
           ) : null}
         </div>
-        <div className="form-actions"><button className="btn btn--primary" type="button" onClick={run} disabled={loading || !effectiveScope}><Play size={15} /> Evaluate</button></div>
+        {inputIssue ? <p className="field-error" role="alert">{inputIssue}</p> : null}
+        <div className="form-actions"><button className="btn btn--primary" type="button" onClick={run} disabled={loading || !effectiveScope || !!inputIssue}><Play size={15} /> Evaluate</button></div>
         {loading ? <LoadingState label="Evaluating demand…" /> : null}
         {error ? <ErrorState error={error} title="Demand evaluation failed" /> : null}
       </section>
@@ -181,22 +187,25 @@ function ArcElasticitySection() {
   const [seriesIdx, setSeriesIdx] = useState(0);
   const [firstId, setFirstId] = useState('');
   const [secondId, setSecondId] = useState('');
-  const [result, setResult] = useState<ArcElasticity | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(false);
 
   const series: DemandSeries | undefined = seriesList[seriesIdx];
   const ids = series?.observations.map((o) => o.observation_id) ?? [];
 
+  const f = firstId || ids[0] || '';
+  const s = secondId || ids[1] || '';
+  const first = series?.observations.find((observation) => observation.observation_id === f);
+  const second = series?.observations.find((observation) => observation.observation_id === s);
+  const arcIssue = !first || !second || f === s
+    ? 'Select two different observations in this series.'
+    : compareDecimals(first.price, second.price) === 0 ? 'Select observations with different prices.' : null;
+
+  const input = JSON.stringify([series, f, s]);
+  const { result, error, loading, calculate } = useCalculation<ArcElasticity>(input);
   async function run() {
-    if (!series) return;
-    const f = firstId || ids[0] || '';
-    const s = secondId || ids[1] || '';
-    setLoading(true); setError(null);
-    try {
-      const res = await postDemandArc({ series, first_id: f, second_id: s });
-      setResult(res);
-    } catch (err) { setError(err); setResult(null); } finally { setLoading(false); }
+    if (!series || arcIssue || loading) return;
+    await calculate(async (signal) => {
+      return postDemandArc({ series, first_id: f, second_id: s }, { signal });
+    });
   }
 
   return (
@@ -216,13 +225,14 @@ function ArcElasticitySection() {
             <select value={secondId || ids[1] || ''} onChange={(e) => setSecondId(e.target.value)}>{ids.map((id) => <option key={id} value={id}>{id}</option>)}</select>
           </Field>
         </div>
+        {arcIssue ? <p className="field-error">{arcIssue}</p> : null}
         {series ? (
-          <table className="data-table compact">
+          <div className="table-scroll"><table className="data-table compact">
             <thead><tr><th>ID</th><th>Date</th><th className="num">Price</th><th className="num">Quantity</th></tr></thead>
             <tbody>{series.observations.map((o) => <tr key={o.observation_id}><td>{o.observation_id}</td><td>{o.observation_date}</td><td className="num raw">{o.price}</td><td className="num raw">{o.quantity}</td></tr>)}</tbody>
-          </table>
+          </table></div>
         ) : null}
-        <div className="form-actions"><button className="btn btn--primary" type="button" onClick={run} disabled={loading || !series}><Play size={15} /> Compute arc elasticity</button></div>
+        <div className="form-actions"><button className="btn btn--primary" type="button" onClick={run} disabled={loading || !series || !!arcIssue}><Play size={15} /> Compute arc elasticity</button></div>
         {loading ? <LoadingState label="Computing…" /> : null}
         {error ? <ErrorState error={error} title="Arc elasticity failed" /> : null}
       </section>
@@ -252,41 +262,58 @@ function LogLogRegression() {
   const [customMode, setCustomMode] = useState(false);
   const [customObs, setCustomObs] = useState<string>('[]');
   const [predictPrice, setPredictPrice] = useState('');
-  const [result, setResult] = useState<DemandFitResponse | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(false);
 
   const synthetic: DemandSeries | undefined = seriesList[seriesIdx];
 
-  async function run() {
-    setLoading(true); setError(null);
+  const predictionIssue = predictPrice.trim() ? decimalIssue(predictPrice, 'Prediction price', 'positive') : null;
+  const prepared = useMemo((): { series: DemandSeries | null; issue: string | null } => {
+    if (!customMode) return { series: synthetic ?? null, issue: null };
     try {
-      let series: DemandSeries;
-      if (customMode) {
-        const obs = parseFinancialJson(customObs, ['price', 'quantity']) as DemandObservation[];
-        if (!Array.isArray(obs) || obs.length < 3) throw new Error('Custom observations require at least 3 entries.');
-        series = {
-          scope: {
-            bond_id: 'CUSTOM', currency: 'USD', quantity_unit: 'BOND_UNITS', investor_segment: 'custom', regime: 'custom',
-            source_type: 'observed', source_id: 'custom-input', price_basis: 'CLEAN_PER_100',
-          },
-          observations: obs,
-        };
-      } else if (synthetic) {
-        series = synthetic;
-      } else {
-        throw new Error('No series available.');
+      const obs = parseFinancialJson(customObs, ['price', 'quantity']) as DemandObservation[];
+      if (!Array.isArray(obs) || obs.length < 3) throw new Error('Custom observations require at least 3 entries.');
+      const ids = new Set<string>();
+      for (const [index, observation] of obs.entries()) {
+        const row = `Observation ${index + 1}`;
+        if (!observation || typeof observation.observation_id !== 'string' || !observation.observation_id.trim()) {
+          throw new Error(`${row} requires an observation ID.`);
+        }
+        if (ids.has(observation.observation_id)) throw new Error(`${row} repeats an observation ID.`);
+        ids.add(observation.observation_id);
+        if (typeof observation.observation_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(observation.observation_date)) {
+          throw new Error(`${row} requires an observation date in YYYY-MM-DD format.`);
+        }
+        const issue = decimalIssue(String(observation.price), `${row} price`, 'positive')
+          ?? decimalIssue(String(observation.quantity), `${row} quantity`, 'positive');
+        if (issue) throw new Error(issue);
       }
-      const res = await postDemandFit({ series, predict_price: predictPrice.trim() === '' ? null : predictPrice.trim() });
-      setResult(res);
-    } catch (err) { setError(err); setResult(null); } finally { setLoading(false); }
+      if (obs.every((observation) => compareDecimals(String(observation.price), String(obs[0]?.price)) === 0)) {
+        throw new Error('Log-log regression requires observations at different prices.');
+      }
+      const series: DemandSeries = {
+        scope: {
+          bond_id: 'CUSTOM', currency: 'USD', quantity_unit: 'BOND_UNITS', investor_segment: 'custom', regime: 'custom',
+          source_type: 'observed', source_id: 'custom-input', price_basis: 'CLEAN_PER_100',
+        },
+        observations: obs,
+      };
+      return { series, issue: null };
+    } catch (error) {
+      return { series: null, issue: error instanceof Error ? error.message : 'Review the custom observation JSON.' };
+    }
+  }, [synthetic, customMode, customObs]);
+  const input = useMemo(() => ({ prepared, predictPrice }), [prepared, predictPrice]);
+  const { result, error, loading, calculate } = useCalculation<DemandFitResponse>(input);
+  async function run() {
+    const { series } = prepared;
+    if (loading || predictionIssue || !series) return;
+    await calculate((signal) => postDemandFit({ series, predict_price: predictPrice.trim() || null }, { signal }));
   }
 
   const fit = result?.fit;
   const observedPoints = useMemo(() => {
-    const obs = customMode ? [] : (synthetic?.observations ?? []);
+    const obs = prepared.series?.observations ?? [];
     return obs.map((o) => ({ price: toChartNumber(o.price) ?? 0, observed: toChartNumber(o.quantity) ?? 0 })).sort((a, b) => a.price - b.price);
-  }, [synthetic, customMode]);
+  }, [prepared]);
 
   // Fitted curve reconstructed from backend intercept + elasticity for DISPLAY only.
   const chartData = useMemo(() => {
@@ -326,7 +353,7 @@ function LogLogRegression() {
               <option value="custom">custom observations</option>
             </select>
           </Field>
-          <Field label="Predict price" help="Optional target price for prediction; extrapolation warned.">
+          <Field error={predictionIssue ?? undefined} label="Predict price" help="Optional target price for prediction; extrapolation warned.">
             <input inputMode="decimal" value={predictPrice} onChange={(e) => setPredictPrice(e.target.value)} placeholder="optional" />
           </Field>
         </div>
@@ -334,7 +361,8 @@ function LogLogRegression() {
           <textarea className="json-editor" rows={8} value={customObs} onChange={(e) => setCustomObs(e.target.value)}
             placeholder='[{"observation_id":"A","observation_date":"2026-06-01","price":"100","quantity":"8400"}, ...]' />
         ) : null}
-        <div className="form-actions"><button className="btn btn--primary" type="button" onClick={run} disabled={loading}><Play size={15} /> Fit log-log</button></div>
+        {prepared.issue ? <p className="field-error" role="alert">{prepared.issue}</p> : null}
+        <div className="form-actions"><button className="btn btn--primary" type="button" onClick={run} disabled={loading || !!predictionIssue || !prepared.series}><Play size={15} /> Fit log-log</button></div>
         {loading ? <LoadingState label="Fitting OLS…" /> : null}
         {error ? <ErrorState error={error} title="Fit failed" /> : null}
       </section>
@@ -391,21 +419,22 @@ function fittedQuantity(price: number, intercept: number, elasticity: number): n
 // ---------------------------------------------------------------- D
 function IntegratedDemand() {
   const ws = useWorkspace();
-  const [result, setResult] = useState<DemandPortfolioResponse | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(false);
   const [selectedShock, setSelectedShock] = useState('100');
   const [rateShocks, setRateShocks] = useState<string[]>(['-100', '0', '100']);
   const bondId = ws.selectedBond?.bond_id ?? ws.bonds[0]?.bond_id ?? '';
+  const shockIssue = rateShocks.map((shock) => decimalIssue(shock, 'Rate shocks', 'finite')).find(Boolean);
+  const contextIssue = marketIssue(ws.market, ws.context);
 
+  const input = useMemo(() => [ws.selectedBond, ws.market, ws.context, rateShocks], [ws.selectedBond, ws.market, ws.context, rateShocks]);
+  const { result, error, loading, calculate } = useCalculation<DemandPortfolioResponse>(input);
   async function run() {
-    setLoading(true); setError(null);
-    try {
+    if (loading || !bondId || !ws.context || !ws.market || shockIssue || contextIssue) return;
+    await calculate(async (signal) => {
       const selected = ws.selectedBond ? [ws.selectedBond] : ws.bonds.slice(0, 1);
       const selectedIds = new Set(selected.map((b) => b.bond_id));
       // Only send models referencing bonds in this request; others -> NO_MODEL.
       const scopedModels = (ws.samples?.demand_models ?? []).filter((m) => selectedIds.has(m.scope.bond_id));
-      const res = await postDemandPortfolio({
+      return postDemandPortfolio({
         bonds: selected,
         market: ws.market,
         context: ws.context,
@@ -415,9 +444,8 @@ function IntegratedDemand() {
         yield_compounding: 'PERIODIC',
         compounding_frequency: 2,
         rate_shocks_bps: rateShocks,
-      });
-      setResult(res);
-    } catch (err) { setError(err); setResult(null); } finally { setLoading(false); }
+      }, { signal });
+    });
   }
 
   const view = result?.bonds[0];
@@ -436,12 +464,13 @@ function IntegratedDemand() {
         </p>
         <div className="form-grid">
           <Field label="Selected bond"><select value={bondId} onChange={(e) => ws.setSelectedBondId(e.target.value)}>{ws.bonds.map((b) => <option key={b.bond_id} value={b.bond_id}>{b.bond_id}</option>)}</select></Field>
-          <Field label="Rate shocks (bps)" help="Comma-separated; run separate yield and discount-only scenarios, then re-evaluate demand.">
+          <Field error={shockIssue ?? undefined} label="Rate shocks (bps)" help="Comma-separated; run separate yield and discount-only scenarios, then re-evaluate demand.">
             <input value={rateShocks.join(',')} onChange={(e) => setRateShocks(e.target.value.split(',').map((s) => s.trim()).filter(Boolean))} />
           </Field>
           <Field label="Highlight shock" unit="bps"><input inputMode="decimal" value={selectedShock} onChange={(e) => setSelectedShock(e.target.value)} /></Field>
         </div>
-        <div className="form-actions"><button className="btn btn--primary" type="button" onClick={run} disabled={loading}><Play size={15} /> Evaluate integrated demand</button></div>
+        {contextIssue ? <p className="field-error" role="alert">{contextIssue}</p> : null}
+        <div className="form-actions"><button className="btn btn--primary" type="button" onClick={run} disabled={loading || !bondId || !ws.context || !ws.market || !!shockIssue || !!contextIssue}><Play size={15} /> Evaluate integrated demand</button></div>
         {loading ? <LoadingState label="Pricing & evaluating demand…" /> : null}
         {error ? <ErrorState error={error} title="Integrated demand failed" /> : null}
       </section>

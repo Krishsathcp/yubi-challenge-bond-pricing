@@ -114,3 +114,9 @@ The API accepts localhost and 127.0.0.1 origins on ports 5173 and 4173, with GET
   }
 }
 ```
+
+### Form compatibility
+
+The pricing, risk and batch forms reserve ACT/ACT ICMA for contractual accrual and require another convention for generic yields. Shared checks in `frontend/src/utils/compatibility.ts` cover Decimal syntax and sign, common term-sheet fields and periodic compounding frequency. Edited single-bond pricing requests first opt into `POST /validate` with `check_schedules: true`, which uses the backend schedule generator and its existing work limits. Portfolio imports retain their existing DTO preflight and row-level pricing behavior. The backend remains authoritative for market data, cash flows and pricing. Manual constant demand accepts assumed and synthetic provenance. Error panels wrap long messages and offer retry for transient API failures.
+
+For explicit portfolio yield, enter the annual Decimal yield, then open the valuation context to set its day-count and compounding. ICMA is unavailable as a generic yield basis. A periodic yield must exceed minus its compounding frequency. Market-curve pricing keeps its existing input path. The same snapshot identity, version and date checks apply across calculation pages. The fixed and floating term sheets mark their invalid fields beside the controls, and FRN cap/floor comparisons use exact decimal input.

@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement, useId } from 'react';
 import type { ReactNode } from 'react';
 
 export interface FieldProps {
@@ -10,6 +11,15 @@ export interface FieldProps {
 }
 
 export function Field({ label, help, unit, error, children, htmlFor }: FieldProps) {
+  const hintId = useId();
+  const errorId = useId();
+  const control = isValidElement<{ 'aria-describedby'?: string; 'aria-invalid'?: boolean }>(children)
+    && typeof children.type === 'string' && ['input', 'select', 'textarea'].includes(children.type)
+    ? cloneElement(children, {
+        'aria-describedby': [children.props['aria-describedby'], help && hintId, error && errorId].filter(Boolean).join(' ') || undefined,
+        'aria-invalid': error ? true : children.props['aria-invalid'],
+      })
+    : children;
   return (
     <div className="field">
       <label className="field" htmlFor={htmlFor}>
@@ -17,10 +27,10 @@ export function Field({ label, help, unit, error, children, htmlFor }: FieldProp
           {label}
           {unit ? <span className="field-unit"> {unit}</span> : null}
         </span>
-        {children}
+        {control}
       </label>
-      {help ? <span className="field-help">{help}</span> : null}
-      {error ? <span className="field-error">{error}</span> : null}
+      {help ? <span id={hintId} className="field-help">{help}</span> : null}
+      {error ? <span id={errorId} className="field-error">{error}</span> : null}
     </div>
   );
 }

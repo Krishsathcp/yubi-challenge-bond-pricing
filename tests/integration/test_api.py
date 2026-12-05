@@ -448,3 +448,31 @@ def test_shared_yield_overrides_are_validated_and_immutable():
     assert changed.model_dump(
         exclude={"yield_day_count", "yield_compounding"}
     ) == context.model_dump(exclude={"yield_day_count", "yield_compounding"})
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("overrides", "expected_status", "expected_code"),
+    [
+        ({}, 200, None),
+        ({"stub_convention": "LONG_FRONT"}, 422, "INVALID_BOND_TERMS"),
+        ({"stub_convention": "LONG_FRONT", "issue_date": "2021-07-15"}, 200, None),
+        ({"first_coupon_date": "2025-06-15"}, 200, None),
+        ({"first_coupon_date": "2023-06-15"}, 422, "VALIDATION_ERROR"),
+    ],
+)
+def test_opt_in_schedule_validation(
+    client: TestClient,
+    overrides: dict[str, str],
+    expected_status: int,
+    expected_code: str | None,
+) -> None:
+    bond = client.get("/api/v1/samples").json()["bonds"][0] | overrides
+    result = client.post("/api/v1/validate", json={"bonds": [bond], "check_schedules": True})
+    assert result.status_code == expected_status
+    if expected_code:
+        assert result.json()["error_code"] == expected_code
+    if expected_code == "INVALID_BOND_TERMS":
+        dto_only = client.post("/api/v1/validate", json={"bonds": [bond]})
+        assert dto_only.status_code == 200
+        assert "no partial period" in result.json()["message"]

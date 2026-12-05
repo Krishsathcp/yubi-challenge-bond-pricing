@@ -11,9 +11,11 @@ import { PageHeader } from '../components/PageHeader';
 import { StatCard } from '../components/StatCard';
 import { StatusBadge } from '../components/StatusBadge';
 import { SyntheticBanner } from '../components/SyntheticBanner';
+import { useCalculation } from '../hooks/useCalculation';
 import { useWorkspace } from '../hooks/WorkspaceContext';
 import { formatDecimalDisplay, formatMoney, formatRateAsPercent, toChartNumber } from '../utils/decimal';
 import { downloadCsv, downloadJson } from '../utils/download';
+import { bondFeedback, ICMA_YIELD_HELP, marketIssue, yieldIssue } from '../utils/compatibility';
 import { scenariosToCsv } from '../utils/exportData';
 
 const SUGGESTED_SHOCKS = ['-200', '-100', '-50', '-25', '0', '25', '50', '100', '200'];
@@ -30,20 +32,20 @@ export function RiskAnalyticsPage() {
   const [yieldCompounding, setYieldCompounding] = useState<CompoundingConvention>('PERIODIC');
   const [compoundingFrequency, setCompoundingFrequency] = useState('2');
   const [shocks, setShocks] = useState<string[]>(['-100', '-50', '-25', '0', '25', '50', '100']);
-  const [result, setResult] = useState<AnalyticsResponse | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(false);
-
   const bond = ws.selectedBond;
+  const input = useMemo(() => ({ bond, market: ws.market, context: ws.context, yieldDayCount, yieldCompounding, compoundingFrequency, shocks }),
+    [bond, ws.market, ws.context, yieldDayCount, yieldCompounding, compoundingFrequency, shocks]);
+  const { result, error, loading, calculate } = useCalculation<AnalyticsResponse>(input);
   const r = result?.result;
   const yr = r?.yield_risk ?? null;
   const implied = r?.implied_yield;
 
+  const inputIssue = marketIssue(ws.market, ws.context) ?? yieldIssue(yieldDayCount, yieldCompounding, compoundingFrequency)
+    ?? (bond ? bondFeedback(bond, ws.context)[0]?.message : null);
+
   async function run() {
-    if (!bond || !ws.context) return;
-    setLoading(true); setError(null);
-    try {
-      const res = await postScenarios({
+    if (!bond || !ws.context || inputIssue || loading) return;
+    await calculate((signal) => postScenarios({
         bond,
         market: ws.market,
         context: ws.context,
@@ -51,9 +53,7 @@ export function RiskAnalyticsPage() {
         yield_compounding: yieldCompounding,
         compounding_frequency: yieldCompounding === 'PERIODIC' ? Number(compoundingFrequency) : null,
         shocks_bps: shocks,
-      });
-      setResult(res);
-    } catch (err) { setError(err); setResult(null); } finally { setLoading(false); }
+    }, { signal }));
   }
 
   function toggleShock(s: string) {
@@ -91,7 +91,7 @@ export function RiskAnalyticsPage() {
       <section className="panel">
         <h2>Yield conventions & shocks</h2>
         <div className="form-grid">
-          <Field label="Yield day-count"><select value={yieldDayCount} onChange={(e) => setYieldDayCount(e.target.value as DayCountConvention)}>{YIELD_DAY_COUNTS.map((d) => <option key={d} value={d}>{d}</option>)}</select></Field>
+          <Field label="Yield day-count" help={ICMA_YIELD_HELP}><select value={yieldDayCount} onChange={(e) => setYieldDayCount(e.target.value as DayCountConvention)}>{YIELD_DAY_COUNTS.map((d) => <option key={d} value={d} disabled={d === 'ACT/ACT ICMA'}>{d}</option>)}</select></Field>
           <Field label="Yield compounding" help="Generic time-based; not street-yield."><select value={yieldCompounding} onChange={(e) => setYieldCompounding(e.target.value as CompoundingConvention)}>{COMPOUNDING.map((c) => <option key={c} value={c}>{c}</option>)}</select></Field>
           {yieldCompounding === 'PERIODIC' ? <Field label="Compounding frequency" unit="per year"><input type="number" min={1} max={12} value={compoundingFrequency} onChange={(e) => setCompoundingFrequency(e.target.value)} /></Field> : null}
         </div>
@@ -101,7 +101,8 @@ export function RiskAnalyticsPage() {
           ))}
         </div>
         <p className="muted small">1 bp = 0.01%; ±100 bps = ±1 percentage point. Curve shocks are discount-only; FRN coupons are frozen.</p>
-        <div className="form-actions"><button className="btn btn--primary" type="button" onClick={run} disabled={loading || !bond}><Play size={15} /> {loading ? 'Computing…' : 'Compute risk'}</button></div>
+        {inputIssue ? <p className="field-error">{inputIssue}</p> : null}
+        <div className="form-actions"><button className="btn btn--primary" type="button" onClick={run} disabled={loading || !bond || !ws.context || !!inputIssue}><Play size={15} /> {loading ? 'Computing…' : 'Compute risk'}</button></div>
       </section>
 
       {loading ? <LoadingState label="Solving implied yield & repricing scenarios…" /> : null}

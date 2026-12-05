@@ -1,0 +1,33 @@
+# Phase 25R compatibility matrix
+
+This inventory separates browser checks from financial rules enforced by the API. Enumerated risk combinations can be checked as a Cartesian product. Schedule, date and Decimal domains require boundary cases and the existing reference fixtures.
+
+| Operation | Input groups and rules | Phase 25 baseline and Phase 25R checks |
+|---|---|---|
+| Bond Pricing, market and explicit | All three bond types. Positive face/redemption, fixed nonnegative coupon, periodic coupons for fixed and FRN, zero frequency and no coupon dates for zero bonds. FRNs require matching reset/coupon frequencies and fixing metadata; the backend owns reset dates and market lookups. | Check zero, fixed and FRN applicability; inspect date, floor and lag boundaries. The backend validates schema, irregular schedules, explicit coupon dates, rolls, EOM, calendar coverage and historical fixings. |
+| Bond Pricing, valuation controls | Settlement must follow valuation and respect issue. Snapshot identity, version and as-of dates apply with market data. Market pricing uses a currency-matching discount curve. Explicit yield omits discount override; ICMA only accrual; periodic frequency and lower bound apply; simple yield domain depends on cash-flow times. | Check mismatch and Decimal errors before pricing; replay regular LONG_FRONT through schedule preflight and genuine stub fixtures. Successful results should be invalidated by edits. |
+| Cash Flow Explorer | Sample instrument and workspace context; schedule validity, payment eligibility, adjusted dates, day counts, all roll conventions, projection and fixing provenance. Matured cash flows can legitimately be empty. | Backend owns the schedule and market-data checks. Browser check all three sample types, instrument changes and successful detail rows. |
+| Portfolio Batch | Sample, JSON or CSV; DTO/schema, nonempty data, position/body limits, positive whole chunk, exact Decimal values. Duplicate IDs are permitted. Schedule and market errors can be per-position. Reference, auto and optimized; detailed and compact; market and explicit; yield conventions and periodic frequency. | Verify imports, disabled invalid modes, collect-errors and fallback. Existing result may outlive changes to source or request parameters. |
+| Risk Analytics | All three types; five generic bases, three compounding methods; ICMA inapplicable; periodic frequency 1–12; configured finite shocks. Implied target comes from base price. Backend owns inactive/unsupported risk and market data. | Check disabled option via keyboard, button guard and network; exercise bases × compounding × instrument type. Existing results can persist after changing form fields. |
+| Demand, constant | Positive base/scenario price and baseline quantity; finite signed elasticity. Manual scope accepts assumed or synthetic. Quantity unit and price basis must be compatible with scope. | Check dropdown provenance, numeric boundaries and actual evaluation. |
+| Demand, arc | Two existing distinct observations in the same scope, different prices; backend determines valid midpoint quantities. | Check duplicate observation and successful correction with sample data. |
+| Demand, log-log | Positive prices and quantities, at least three unique observations, dates, distinct prices, compatible calibration scope, optional positive prediction price. Backend owns minimum log-price variation and numeric degeneracy. | Check sample and custom data, repeated IDs, insufficient points and extrapolation. |
+| Demand, integrated | Selected instrument, valid market/context, matching demand scope and provenance, finite shocks. Missing model produces unavailable demand; fair value comes from pricing. | Check sample workflow and stale results when instrument or shocks change. |
+
+## Manual-report discrepancy
+
+The Phase 25 edits were in the isolated worktree. Running the evaluator from the project root selected the published v1.3.0 source tree instead. The root-launched evaluator at port 48963 mounted its report from the root, served `index-BZEmfzWP.js`, and reproduced the fixed-rate periodic ICMA POST to `/api/v1/scenarios` with HTTP 422. The Phase 25 control built from the isolated worktree served `index-BmPCwrOh.js` at port 41323. A fresh Edge profile verified the actual disabled option, keyboard selection and a single supported request returning HTTP 200. The different bytes came from different containers and build contexts. The screenshot does not supply the original port, so the confirmed finding is the older root evaluator reproducing the exact behavior. The unrelated Compose dashboard uses a third bundle.
+
+## Result freshness and input checks
+
+The pricing, batch, risk and demand forms associate each result with the current request inputs and abort obsolete requests. Cash Flow Explorer performs authoritative schedule validation before requesting its details. The valuation controls explain the 28-digit working precision. Custom log-log input displays predictable validation failures inline before submitting. The frontend does not reimplement schedule or pricing algorithms.
+
+## Verified coverage
+
+- Risk yielded 45 HTTP 200 calculations from three instrument types, five generic day-count bases and three compounding methods. Fifteen periodic attempts were blocked without a calculation request, covering ICMA and four invalid frequency values per instrument.
+- The additional transition run blocked four calculations, verified a schedule-preflight rejection without sending a price request, and loaded all three Cash Flow Explorer instrument types.
+- Portfolio uploads blocked seven invalid files and priced a mixed portfolio with repeated identifiers in auto, reference and optimized modes. JSON and CSV templates each priced successfully.
+- The production browser reached all nine views and the execution-summary modal at six viewport widths. The 320 CSS pixel schedule error remained readable. Refresh, Escape dismissal and connection recovery passed.
+- Tests passed 418 backend and 52 frontend cases. The backend run includes the 97 QuantLib comparisons and 19 frozen fixtures. The full HTTP replay matched its recorded responses and all three exact prices. The Phase 25R evaluator completed in 13.278 seconds with cached base and dependency layers and a rebuilt frontend.
+
+The browser matrix covers representative schedules and boundary cases. The API remains authoritative for requested settlement, day-count fractions, calendar coverage, fixings, and regression degeneracy. The workspace uses synthetic market data and retains the published numerical tolerances.

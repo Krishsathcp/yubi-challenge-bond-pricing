@@ -154,3 +154,11 @@ Codex reviewed the prospective release inventory and reachable Git history for c
 ## v1.3 independent review
 
 Codex reproduced the bisection and preparation profiles, implemented the numerical and Python hot-path changes, verified all portfolio rows and reran the financial, deployment and security regressions. The archived baseline and new results are distinguished in the benchmark report. The earlier frozen financial fixtures were preserved.
+
+### Phase 25 local compatibility changes
+
+Codex reviewed and edited the five calculation modules, extracted shared input checks, added opt-in backend schedule validation and added regression cases. The candidate confirmed the Google Form was already submitted. The Phase 25 work is local and the published submission remains v1.3.0.
+
+### Phase 25R investigation
+
+The candidate's manual Risk Analytics error exposed a launch-path gap in the previous verification. Codex reproduced the error from the root v1.3.0 evaluator and compared it with the independently built Phase 25 artifact using distinct ports, served asset names and recorded HTTP responses. The release checks use the isolated candidate and verify current form state against actual request payloads. See [the compatibility matrix](PHASE25R_COMPATIBILITY.md).

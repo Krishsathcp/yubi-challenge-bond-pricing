@@ -109,6 +109,7 @@ class CapabilitiesResponse(BaseModel):
 
 
 class ValidateRequest(InputModel):
+    check_schedules: bool = False
     bonds: list[RequestBond] | None = None
     bonds_csv: str | None = None
     market: MarketSnapshot | None = None

@@ -16,7 +16,15 @@ const fixed: Bond = {
 const samples: SamplesResponse = {
   provenance: 'synthetic-test',
   bonds: [fixed],
-  market: { snapshot_id: 'SNAP', as_of_date: '2026-06-15', provenance: 'synthetic', discount_curves: [], projection_curves: [], fixings: [] },
+  market: {
+    snapshot_id: 'SNAP', as_of_date: '2026-06-15', provenance: 'synthetic',
+    discount_curves: [{
+      curve_id: 'C', currency: 'USD', as_of_date: '2026-06-15', value_type: 'DISCOUNT_FACTOR',
+      day_count: 'ACT/365F', compounding: 'CONTINUOUS', interpolation: 'LOG_LINEAR_DF', extrapolation: 'NONE',
+      nodes: [{ node_date: '2026-06-15', value: '1' }, { node_date: '2029-06-15', value: '0.85' }],
+    }],
+    projection_curves: [], fixings: [],
+  },
   context: { valuation_date: '2026-06-15', settlement_date: '2026-06-17', snapshot_id: 'SNAP', yield_compounding: 'PERIODIC', rounding_policy: { working_precision: 28, price_decimal_places: 6, rate_decimal_places: 8, amount_decimal_places: 4, rounding_mode: 'HALF_UP' }, price_quote_basis: 'PER_100' },
   demand_models: [],
   demand_observations: [],
@@ -92,6 +100,28 @@ describe('BondPricingPage workflow', () => {
     expect(sent.yield_compounding).toBe('PERIODIC');
     expect(sent.compounding_frequency).toBe(2);
     expect(sent.yield_day_count).toBe('ACT/365F');
+  });
+
+  it('uses the schedule preflight before attempting to price an edited bond', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: unknown, init?: RequestInit) => {
+      const u = String(url);
+      if (u.endsWith('/samples')) return json(200, samples);
+      if (u.endsWith('/validate')) {
+        calls.push(u);
+        expect(JSON.parse(String(init?.body))).toMatchObject({
+          check_schedules: true, bonds: [{ stub_convention: 'LONG_FRONT' }],
+        });
+        return json(422, { error_code: 'INVALID_BOND_TERMS', message: 'Declared stub has no partial period on the contractual grid.' });
+      }
+      if (u.endsWith('/price')) calls.push(u);
+      return json(200, {});
+    }));
+    render(<BrowserRouter><WorkspaceProvider><BondPricingPage /></WorkspaceProvider></BrowserRouter>);
+    await userEvent.selectOptions(await screen.findByLabelText(/Stub convention/i), 'LONG_FRONT');
+    await userEvent.click(screen.getByRole('button', { name: /Price bond/i }));
+    expect(await screen.findByText(/Choose NONE for a regular schedule/)).toBeInTheDocument();
+    expect(calls).toEqual(['/api/v1/validate']);
   });
 
   it('surfaces structured backend errors', async () => {

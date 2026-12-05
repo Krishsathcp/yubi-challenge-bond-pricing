@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Play, RotateCcw, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { postPrice } from '../api/client';
+import { postPrice, validateInputs } from '../api/client';
 import type { Bond, CompoundingConvention, DayCountConvention, PriceResponse, PricingMethod } from '../api/types';
 import { BondForm } from '../components/BondForm';
 import { ContextEditor } from '../components/ContextEditor';
@@ -11,8 +11,9 @@ import { LoadingState } from '../components/LoadingState';
 import { PageHeader } from '../components/PageHeader';
 import { PriceResultCard } from '../components/PriceResult';
 import { SyntheticBanner } from '../components/SyntheticBanner';
+import { useCalculation } from '../hooks/useCalculation';
 import { useWorkspace } from '../hooks/WorkspaceContext';
-import { isValidDecimalString } from '../utils/decimal';
+import { bondFeedback, ICMA_YIELD_HELP, marketIssue, yieldIssue } from '../utils/compatibility';
 import { downloadCsv, downloadJson } from '../utils/download';
 import { priceViewToCsv } from '../utils/exportData';
 
@@ -31,10 +32,10 @@ export function BondPricingPage() {
   const [compoundingFrequency, setCompoundingFrequency] = useState('2');
   const [discountCurveId, setDiscountCurveId] = useState<string>('');
   const [includeDetails, setIncludeDetails] = useState(true);
-  const [result, setResult] = useState<PriceResponse | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [clientError, setClientError] = useState<string | null>(null);
+  const input = useMemo(() => ({ draft, context, market: ws.market, method, annualYield, yieldDayCount, yieldCompounding, compoundingFrequency, discountCurveId, includeDetails }),
+    [draft, context, ws.market, method, annualYield, yieldDayCount, yieldCompounding, compoundingFrequency, discountCurveId, includeDetails]);
+  const { result, error, loading: submitting, calculate } = useCalculation<PriceResponse>(input);
+
 
   // Selected sample bond -> editable draft.
   const selectedId = ws.selectedBond?.bond_id ?? null;
@@ -42,10 +43,7 @@ export function BondPricingPage() {
     if (!ws.selectedBond) return;
     const clone = structuredClone(ws.selectedBond);
     setDraft(clone);
-    setOriginal(structuredClone(ws.selectedBond));
-    setResult(null);
-    setError(null);
-    setClientError(null);
+    setOriginal(clone);
   }, [selectedId, ws.selectedBond]);
 
   const curveOptions = useMemo(() => {
@@ -56,22 +54,19 @@ export function BondPricingPage() {
 
   const contextDraft = context;
 
+  const issues = draft ? bondFeedback(draft, contextDraft) : [];
+  const pricingIssue = marketIssue(ws.market, contextDraft) ?? (method === 'EXPLICIT_YIELD'
+    ? yieldIssue(yieldDayCount, yieldCompounding, compoundingFrequency, annualYield)
+    : discountCurveId && !curveOptions.some((curve) => curve.curve_id === discountCurveId)
+      ? 'Select a discount curve for the current currency, or choose the engine default.'
+      : ws.market && draft && curveOptions.length === 0
+        ? 'Select a market snapshot with a discount curve for the bond currency.'
+        : null);
+
   async function runPricing() {
-    if (!draft || !contextDraft) return;
-    setClientError(null);
-    // Client-side format sanity only; original strings are forwarded unchanged.
-    if (!draft.bond_id.trim()) return setClientError('Bond identifier is required.');
-    if (!isValidDecimalString(draft.face_value)) return setClientError('Face value must be a valid decimal string.');
-    if (method === 'EXPLICIT_YIELD') {
-      if (!isValidDecimalString(annualYield)) return setClientError('Annual yield must be a valid decimal string (annual fraction, e.g. 0.05).');
-      if (yieldCompounding === 'PERIODIC') {
-        const n = Number(compoundingFrequency);
-        if (!Number.isInteger(n) || n < 1 || n > 12) return setClientError('Periodic compounding requires a frequency between 1 and 12.');
-      }
-    }
-    setSubmitting(true);
-    setError(null);
-    try {
+    if (!draft || !contextDraft || submitting || issues.length || pricingIssue) return;
+    await calculate(async (signal) => {
+      if (draft !== original) await validateInputs({ bonds: [draft], check_schedules: true }, { signal });
       const payload = method === 'EXPLICIT_YIELD'
         ? {
             bond: draft,
@@ -90,22 +85,13 @@ export function BondPricingPage() {
             discount_curve_id: discountCurveId === '' ? null : discountCurveId,
             include_details: includeDetails,
           };
-      const res = await postPrice(payload);
-      setResult(res);
-    } catch (err) {
-      setError(err);
-      setResult(null);
-    } finally {
-      setSubmitting(false);
-    }
+      return postPrice(payload, { signal });
+    });
   }
 
   function resetToSample() {
     if (original) {
-      setDraft(structuredClone(original));
-      setResult(null);
-      setError(null);
-      setClientError(null);
+      setDraft(original);
     }
   }
 
@@ -119,7 +105,7 @@ export function BondPricingPage() {
         badge={<span className="badge badge--neutral">MARKET_CURVE · EXPLICIT_YIELD</span>}
         actions={
           <div className="badge-row">
-            <button className="btn btn--small" onClick={resetToSample} type="button"><RotateCcw size={14} /> Reset to sample</button>
+            <button className="btn btn--small" onClick={resetToSample} disabled={submitting} type="button"><RotateCcw size={14} /> Reset to sample</button>
             <Link className="btn btn--small" to="/cashflows"><ArrowRight size={14} /> Cash flows</Link>
           </div>
         }
@@ -133,14 +119,14 @@ export function BondPricingPage() {
           <h2>Instrument</h2>
           <div className="form-grid single">
             <Field label="Load sample bond" help="Any of the ten synthetic sample bonds; edits start from a copy.">
-              <select value={selectedSample?.bond_id ?? ''} onChange={(e) => ws.setSelectedBondId(e.target.value)}>
+              <select disabled={submitting} value={selectedSample?.bond_id ?? ''} onChange={(e) => ws.setSelectedBondId(e.target.value)}>
                 {ws.bonds.map((b) => (
                   <option key={b.bond_id} value={b.bond_id}>{b.bond_id} · {b.bond_type} · {b.currency}</option>
                 ))}
               </select>
             </Field>
           </div>
-          {draft ? <BondForm bond={draft} onChange={setDraft} disabled={submitting} /> : <LoadingState label="Loading sample bonds…" />}
+          {draft ? <BondForm bond={draft} issues={issues} onChange={setDraft} disabled={submitting} /> : <LoadingState label="Loading sample bonds…" />}
 
           {contextDraft ? (
             <ContextEditor context={contextDraft} onChange={ws.setContext} showYieldConventions={method === 'MARKET_CURVE'} disabled={submitting} />
@@ -159,6 +145,8 @@ export function BondPricingPage() {
                 <Field label="Discount curve" help="Synthetic discount curve for this currency; empty = engine default.">
                   <select value={discountCurveId} onChange={(e) => setDiscountCurveId(e.target.value)}>
                     <option value="">(engine default)</option>
+                    {discountCurveId && !curveOptions.some((curve) => curve.curve_id === discountCurveId)
+                      ? <option value={discountCurveId} disabled>{discountCurveId} · unavailable for this currency</option> : null}
                     {curveOptions.map((c) => <option key={c.curve_id} value={c.curve_id}>{c.curve_id}</option>)}
                   </select>
                 </Field>
@@ -167,9 +155,9 @@ export function BondPricingPage() {
                   <Field label="Annual yield" unit="annual decimal" help="e.g. 0.05 = 5%; sent as a string, not a JS number.">
                     <input inputMode="decimal" value={annualYield} onChange={(e) => setAnnualYield(e.target.value)} />
                   </Field>
-                  <Field label="Yield day-count" help="Accrual convention for yield.">
+                  <Field label="Yield day-count" help={ICMA_YIELD_HELP}>
                     <select value={yieldDayCount} onChange={(e) => setYieldDayCount(e.target.value as DayCountConvention)}>
-                      {YIELD_DAY_COUNTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                      {YIELD_DAY_COUNTS.map((d) => <option key={d} value={d} disabled={d === 'ACT/ACT ICMA'}>{d}</option>)}
                     </select>
                   </Field>
                   <Field label="Yield compounding" help="Generic time-based convention; not street-yield.">
@@ -193,10 +181,13 @@ export function BondPricingPage() {
             </div>
           </fieldset>
 
-          {clientError ? <div className="state-block state-block--error" role="alert">{clientError}</div> : null}
 
+          {issues.length || pricingIssue ? <ul className="diagnostics" aria-label="Pricing corrections">
+            {issues.map((issue) => <li key={issue.field}>{issue.message}</li>)}
+            {pricingIssue ? <li>{pricingIssue}</li> : null}
+          </ul> : null}
           <div className="form-actions">
-            <button className="btn btn--primary" onClick={runPricing} disabled={submitting || !draft || !contextDraft} type="button">
+            <button className="btn btn--primary" onClick={runPricing} disabled={submitting || !draft || !contextDraft || issues.length > 0 || !!pricingIssue} type="button">
               <Play size={15} /> {submitting ? 'Pricing…' : 'Price bond'}
             </button>
           </div>

@@ -13,8 +13,10 @@ import { PageHeader } from '../components/PageHeader';
 import { StatCard } from '../components/StatCard';
 import { StatusBadge } from '../components/StatusBadge';
 import { SyntheticBanner } from '../components/SyntheticBanner';
+import { useCalculation } from '../hooks/useCalculation';
 import { useWorkspace } from '../hooks/WorkspaceContext';
-import { isValidDecimalString, parseFinancialJson } from '../utils/decimal';
+import { marketIssue, yieldIssue } from '../utils/compatibility';
+import { parseFinancialJson } from '../utils/decimal';
 import { downloadCsv, downloadJson } from '../utils/download';
 import { batchRowsToCsv } from '../utils/exportData';
 
@@ -35,11 +37,8 @@ export function BatchPricingPage() {
   const [uploadedBonds, setUploadedBonds] = useState<Bond[] | null>(null);
   const [uploadedCsv, setUploadedCsv] = useState<string | null>(null);
   const [uploadName, setUploadName] = useState<string | null>(null);
-  const [response, setResponse] = useState<BatchResponse | null>(null);
-  const [error, setError] = useState<unknown>(null);
+  const [uploadError, setUploadError] = useState<unknown>(null);
   const [clientError, setClientError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [clientElapsedMs, setClientElapsedMs] = useState<number | null>(null);
   const [query, setQuery] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('index');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
@@ -53,14 +52,21 @@ export function BatchPricingPage() {
   const [validating, setValidating] = useState(false);
   const templates = useMemo(() => portfolioTemplates(ws.bonds), [ws.bonds]);
 
+  const [resetNonce, setResetNonce] = useState(0);
+  const inputs = useMemo(() => ({ source, uploadedBonds, uploadedCsv, bonds: ws.bonds, market: ws.market, context, mode, chunkSize, includeDetails, errorPolicy, annualYield, compoundingFrequency, resetNonce }),
+    [source, uploadedBonds, uploadedCsv, ws.bonds, ws.market, context, mode, chunkSize, includeDetails, errorPolicy, annualYield, compoundingFrequency, resetNonce]);
+  const { result, error: pricingError, loading: submitting, calculate } = useCalculation<{ response: BatchResponse; elapsed: number }>(inputs);
+  const response = result?.response ?? null;
+  const clientElapsedMs = result?.elapsed ?? null;
+  const error = uploadError ?? pricingError;
+
   async function upload(file: File, format: 'json' | 'csv') {
     setClientError(null);
-    setError(null);
+    setUploadError(null);
     setUploadName(null);
     setUploadedCount(null);
     setUploadedBonds(null);
     setUploadedCsv(null);
-    setResponse(null);
     setValidating(true);
     try {
       if (file.size > MAX_REQUEST_BODY_BYTES) throw new Error('File exceeds 10 MiB. Split the portfolio.');
@@ -90,31 +96,28 @@ export function BatchPricingPage() {
       if (bonds) setUploadedBonds(bonds);
       else setUploadedCsv(text);
     } catch (err) {
-      setError(err);
+      setUploadError(err);
       setClientError(`Could not load ${format.toUpperCase()}. Check the indicated field or row against View file format.`);
     } finally {
       setValidating(false);
     }
   }
 
-  async function run() {
-    if (!context || validating) return;
-    setClientError(null);
-    setError(null);
-    const chunk = Number(chunkSize);
-    if (!Number.isInteger(chunk) || chunk < 1 || chunk > MAX_PORTFOLIO_BONDS) {
-      setClientError(`Chunk size must be an integer 1–${MAX_PORTFOLIO_BONDS}.`);
-      return;
-    }
-    if (annualYield.trim() !== '' && !isValidDecimalString(annualYield.trim())) {
-      setClientError('Annual yield must be a valid decimal string.');
-      return;
-    }
-    if (compoundingFrequency.trim() !== '') {
-      const n = Number(compoundingFrequency);
-      if (!Number.isInteger(n) || n < 1 || n > 12) { setClientError('Compounding frequency must be an integer 1–12.'); return; }
-    }
+  const explicitYield = !!annualYield.trim();
+  const periodicYield = explicitYield && (context?.yield_compounding ?? 'PERIODIC') === 'PERIODIC';
+  const modeIssue = marketIssue(ws.market, context) ?? (explicitYield
+    ? yieldIssue(context?.yield_day_count, context?.yield_compounding ?? 'PERIODIC', compoundingFrequency, annualYield)
+    : null);
+  const chunk = Number(chunkSize);
+  const chunkIssue = !Number.isInteger(chunk) || chunk < 1 || chunk > MAX_PORTFOLIO_BONDS
+    ? `Chunk size must be an integer from 1 to ${MAX_PORTFOLIO_BONDS}.`
+    : null;
+  const hasPortfolio = source === 'sample' ? ws.bonds.length > 0 : source === 'json' ? !!uploadedBonds : !!uploadedCsv;
 
+  async function run() {
+    if (!context || validating || submitting || modeIssue || chunkIssue || !hasPortfolio) return;
+    setClientError(null);
+    setUploadError(null);
     const payload: BatchRequestPayload = {
       market: ws.market,
       context,
@@ -124,7 +127,7 @@ export function BatchPricingPage() {
       error_policy: errorPolicy,
     };
     if (annualYield.trim() !== '') payload.annual_yield = annualYield.trim();
-    if (compoundingFrequency.trim() !== '') payload.compounding_frequency = Number(compoundingFrequency);
+    if (periodicYield) payload.compounding_frequency = Number(compoundingFrequency);
 
     if (source === 'csv' && uploadedCsv) {
       payload.bonds_csv = uploadedCsv;
@@ -145,20 +148,12 @@ export function BatchPricingPage() {
       return;
     }
 
-    setSubmitting(true);
-    const started = performance.now();
-    try {
-      const res = await postBatch(payload);
-      setClientElapsedMs(performance.now() - started);
-      setResponse(res);
-      setPage(0);
-    } catch (err) {
-      setError(err);
-      setResponse(null);
-      setClientElapsedMs(performance.now() - started);
-    } finally {
-      setSubmitting(false);
-    }
+    setPage(0);
+    await calculate(async (signal) => {
+      const started = performance.now();
+      const response = await postBatch(payload, { signal });
+      return { response, elapsed: performance.now() - started };
+    });
   }
 
   const filteredSorted = useMemo(() => {
@@ -221,9 +216,9 @@ export function BatchPricingPage() {
           <h2>Portfolio source</h2>
           <PortfolioFormat templates={templates} />
           <div className="segmented" role="group" aria-label="Portfolio source">
-            <button className={source === 'sample' ? 'active' : ''} disabled={validating} onClick={() => { setSource('sample'); setUploadName(null); setUploadedCount(null); setUploadedBonds(null); setUploadedCsv(null); }} type="button">Sample portfolio</button>
-            <button className={source === 'json' ? 'active' : ''} disabled={validating} onClick={() => setSource('json')} type="button"><FileJson size={13} /> Upload JSON</button>
-            <button className={source === 'csv' ? 'active' : ''} disabled={validating} onClick={() => setSource('csv')} type="button"><FileSpreadsheet size={13} /> Upload CSV</button>
+            <button className={source === 'sample' ? 'active' : ''} disabled={validating} onClick={() => { setUploadError(null); setClientError(null); setSource('sample'); setUploadName(null); setUploadedCount(null); setUploadedBonds(null); setUploadedCsv(null); }} type="button">Sample portfolio</button>
+            <button className={source === 'json' ? 'active' : ''} disabled={validating} onClick={() => { setUploadError(null); setClientError(null); setSource('json'); }} type="button"><FileJson size={13} /> Upload JSON</button>
+            <button className={source === 'csv' ? 'active' : ''} disabled={validating} onClick={() => { setUploadError(null); setClientError(null); setSource('csv'); }} type="button"><FileSpreadsheet size={13} /> Upload CSV</button>
           </div>
           {source === 'sample' ? <p className="muted small">{ws.bonds.length} synthetic bonds from GET /samples.</p> : null}
           {source === 'json' ? (
@@ -251,7 +246,7 @@ export function BatchPricingPage() {
                 <option value="optimized">optimized</option>
               </select>
             </Field>
-            <Field label="Chunk size" help={`1–${MAX_PORTFOLIO_BONDS}.`}>
+            <Field error={chunkIssue} label="Chunk size" help={`1–${MAX_PORTFOLIO_BONDS}.`}>
               <input type="number" min={1} max={MAX_PORTFOLIO_BONDS} value={chunkSize} onChange={(e) => setChunkSize(e.target.value)} />
             </Field>
             <Field label="Detail" help="include_details adds per-flow PV + accruals per row.">
@@ -269,8 +264,8 @@ export function BatchPricingPage() {
             <Field label="Annual yield (optional)" unit="annual decimal" help="Explicit-yield batch; uses Decimal fallback; mutually exclusive with market discounting in practice.">
               <input inputMode="decimal" value={annualYield} onChange={(e) => setAnnualYield(e.target.value)} placeholder="market curve" />
             </Field>
-            <Field label="Compounding frequency (optional)" unit="per year">
-              <input type="number" min={1} max={12} value={compoundingFrequency} onChange={(e) => setCompoundingFrequency(e.target.value)} placeholder="engine default" />
+            <Field label="Compounding frequency" unit="per year" help="Required only for periodic explicit yield.">
+              <input type="number" min={1} max={12} disabled={!periodicYield} value={compoundingFrequency} onChange={(e) => setCompoundingFrequency(e.target.value)} placeholder="1–12" />
             </Field>
           </div>
         </section>
@@ -280,16 +275,17 @@ export function BatchPricingPage() {
             <h2>Valuation context</h2>
             <button className="btn btn--small btn--ghost" type="button" onClick={() => setShowContext((s) => !s)}>{showContext ? 'Hide' : 'Edit'}</button>
           </div>
-          {showContext && context ? <ContextEditor context={context} onChange={ws.setContext} /> : null}
+          {showContext && context ? <ContextEditor context={context} onChange={ws.setContext} showYieldConventions={explicitYield} disabled={submitting} /> : null}
           <p className="muted small">Snapshot {ws.market?.snapshot_id ?? '—'} · context {context?.snapshot_id ?? '—'}</p>
-          <button className="btn btn--small btn--ghost" type="button" onClick={() => { setResponse(null); setError(null); setClientError(null); setSource('sample'); setUploadName(null); setUploadedCount(null); setUploadedBonds(null); setUploadedCsv(null); }}><RotateCcw size={13} /> Reset</button>
+          <button className="btn btn--small btn--ghost" type="button" disabled={validating || submitting} onClick={() => { setResetNonce((n) => n + 1); setUploadError(null); setClientError(null); setSource('sample'); setUploadName(null); setUploadedCount(null); setUploadedBonds(null); setUploadedCsv(null); }}><RotateCcw size={13} /> Reset</button>
         </section>
       </div>
 
       {clientError ? <div className="state-block state-block--error" role="alert">{clientError}</div> : null}
 
+      {modeIssue ? <p className="field-error" role="alert">{modeIssue} {explicitYield && !showContext ? <button type="button" className="btn btn--small" onClick={() => setShowContext(true)}>Edit valuation context</button> : null}</p> : null}
       <div className="form-actions">
-        <button className="btn btn--primary" type="button" onClick={run} disabled={submitting || !context}>
+        <button className="btn btn--primary" type="button" onClick={run} disabled={submitting || validating || !context || !hasPortfolio || !!modeIssue || !!chunkIssue}>
           <Play size={15} /> {submitting ? 'Pricing portfolio…' : 'Run batch pricing'}
         </button>
       </div>

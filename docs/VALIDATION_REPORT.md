@@ -80,3 +80,9 @@ The hardened container also stayed healthy at 0, 1, 5, 10 and 15 minutes with th
 ## v1.3 verification
 
 The isolated suites passed 413 backend and 46 frontend tests, including 97 QuantLib comparisons. All 19 frozen cases verified unchanged. The inactive replay asserts rejection of a zero target and independently checks INACTIVE for a positive target on the same empty book. The captured informational API examples reflect six iterations instead of 63 and changes of at most 1e-15 in derived analytics values. The replay still compares every captured response exactly outside timing fields. The benchmark compared every candidate row against Decimal without tolerance violations.
+
+### Local Phase 25 compatibility cases
+
+The schedule API regression covers a regular contractual grid, a false LONG_FRONT declaration, a genuine long-front stub, a valid first-coupon date and a first-coupon date before issuance. It also checks the default DTO-only validation path. Frontend unit tests cover Decimal sign at extreme exponents, separation of generic yield conventions from contractual ICMA accrual and manual demand provenance.
+
+The local Phase 25 verification passed 418 Python tests, including 97 QuantLib comparisons and the 19 frozen market and explicit-yield fixtures, plus 51 frontend tests. The full Docker HTTP replay matched the recorded contract. All three evaluator prices matched exactly. The final browser-opening evaluator run took 15.503 seconds of external wall time on Docker 28.5.1. BuildKit reused the base and dependency layers and rebuilt the frontend. An earlier fully cached run took 8.094 seconds with ports 8000, 3000 and 5173 occupied and selected another loopback port. These timings are local Phase 25 observations and are separate from the published performance record.

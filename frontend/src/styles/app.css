@@ -211,3 +211,14 @@ fieldset { min-inline-size: 0; }
 .upload-zone { flex-wrap: wrap; overflow-wrap: anywhere; }
 .upload-zone input { max-width: 100%; }
 .chart-box, .recharts-legend-wrapper, .recharts-tooltip-wrapper { font-size: var(--type-note); }
+
+
+.error-panel { display: grid; justify-items: start; gap: 7px; min-width: 0; max-width: 100%; }
+.error-panel > * { min-width: 0; max-width: 100%; }
+.error-panel .error-title { align-items: flex-start; }
+.error-panel .error-title svg { flex: none; margin-top: 0.2rem; }
+.error-panel .error-message, .error-guidance { margin: 0; overflow-wrap: anywhere; word-break: normal; }
+.error-panel .error-code { overflow-wrap: anywhere; }
+.error-panel .error-meta { display: grid; gap: 5px; margin: 0; }
+.error-panel .error-meta > div { min-width: 0; }
+.error-panel .error-meta dd { margin: 0; overflow-wrap: anywhere; }
