@@ -15,12 +15,11 @@ import { useCalculation } from '../hooks/useCalculation';
 import { useWorkspace } from '../hooks/WorkspaceContext';
 import { formatDecimalDisplay, formatMoney, formatRateAsPercent, toChartNumber } from '../utils/decimal';
 import { downloadCsv, downloadJson } from '../utils/download';
-import { bondFeedback, ICMA_YIELD_HELP, marketIssue, yieldIssue } from '../utils/compatibility';
+import { bondFeedback, GENERIC_YIELD_BASES, ICMA_YIELD_HELP, marketIssue, yieldIssue } from '../utils/compatibility';
 import { scenariosToCsv } from '../utils/exportData';
 
 const SUGGESTED_SHOCKS = ['-200', '-100', '-50', '-25', '0', '25', '50', '100', '200'];
 const COMPOUNDING: CompoundingConvention[] = ['SIMPLE', 'PERIODIC', 'CONTINUOUS'];
-const YIELD_DAY_COUNTS: DayCountConvention[] = ['ACT/360', 'ACT/365F', 'ACT/ACT ISDA', 'ACT/ACT ICMA', '30U/360', '30E/360'];
 
 function Metric({ label, value, hint, unavailable }: { label: string; value: string; hint?: string; unavailable?: boolean }) {
   return <StatCard label={label} value={unavailable ? <span className="muted">unavailable</span> : value} hint={hint} />;
@@ -91,7 +90,7 @@ export function RiskAnalyticsPage() {
       <section className="panel">
         <h2>Yield conventions & shocks</h2>
         <div className="form-grid">
-          <Field label="Yield day-count" help={ICMA_YIELD_HELP}><select value={yieldDayCount} onChange={(e) => setYieldDayCount(e.target.value as DayCountConvention)}>{YIELD_DAY_COUNTS.map((d) => <option key={d} value={d} disabled={d === 'ACT/ACT ICMA'}>{d}</option>)}</select></Field>
+          <Field label="Yield day-count" help={ICMA_YIELD_HELP}><select value={GENERIC_YIELD_BASES.includes(yieldDayCount) ? yieldDayCount : ''} onChange={(e) => setYieldDayCount(e.target.value as DayCountConvention)}><option value="" disabled>Select yield day-count</option>{GENERIC_YIELD_BASES.map((d) => <option key={d} value={d}>{d}</option>)}</select></Field>
           <Field label="Yield compounding" help="Generic time-based; not street-yield."><select value={yieldCompounding} onChange={(e) => setYieldCompounding(e.target.value as CompoundingConvention)}>{COMPOUNDING.map((c) => <option key={c} value={c}>{c}</option>)}</select></Field>
           {yieldCompounding === 'PERIODIC' ? <Field label="Compounding frequency" unit="per year"><input type="number" min={1} max={12} value={compoundingFrequency} onChange={(e) => setCompoundingFrequency(e.target.value)} /></Field> : null}
         </div>

@@ -26,7 +26,7 @@ describe('convertBondType', () => {
     expect(f.bond_type).toBe('FLOATING_RATE');
     if (f.bond_type === 'FLOATING_RATE') {
       expect(f.reference_index).toBe('SYNTH_SOFR_3M');
-      expect(f.reset_frequency).toBe('QUARTERLY');
+      expect(f.reset_frequency).toBe('ZERO');
       expect(f.fixing_lag).toBe(2);
       expect(typeof f.spread).toBe('string');
     }
@@ -35,21 +35,29 @@ describe('convertBondType', () => {
 
 describe('BondForm conditional fields', () => {
   it('shows coupon fields for FIXED_RATE, hides FRN fields', () => {
-    render(<BondForm bond={fixed} onChange={() => undefined} />);
+    render(<BondForm stubOptions={["NONE"]} stubPending={false} bond={fixed} onChange={() => undefined} />);
     expect(screen.getByLabelText(/Coupon rate/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Reference index/i)).not.toBeInTheDocument();
   });
 
   it('shows FRN fields for FLOATING_RATE', async () => {
     let current: Bond = fixed;
-    render(<BondForm bond={fixed} onChange={(b) => { current = b; }} />);
+    render(<BondForm stubOptions={["NONE"]} stubPending={false} bond={fixed} onChange={(b) => { current = b; }} />);
     await userEvent.selectOptions(screen.getByLabelText(/Bond type/i), 'FLOATING_RATE');
     expect(current.bond_type).toBe('FLOATING_RATE');
   });
 
+  it('shows only the compatible floating reset frequency and preserves the explicit placeholder', () => {
+    const bond = convertBondType(fixed, 'FLOATING_RATE');
+    render(<BondForm stubOptions={['NONE']} stubPending={false} bond={bond} onChange={() => undefined} />);
+    const select = screen.getByLabelText(/Reset frequency/i) as HTMLSelectElement;
+    expect([...select.options].map((option) => option.value)).toEqual(['', 'ANNUAL']);
+    expect(select).toHaveValue('');
+  });
+
   it('keeps face value as a string input', async () => {
     let current: Bond = fixed;
-    render(<BondForm bond={fixed} onChange={(b) => { current = b; }} />);
+    render(<BondForm stubOptions={["NONE"]} stubPending={false} bond={fixed} onChange={(b) => { current = b; }} />);
     const input = screen.getByLabelText(/Face value/i);
     await userEvent.clear(input);
     await userEvent.type(input, '1000.005');

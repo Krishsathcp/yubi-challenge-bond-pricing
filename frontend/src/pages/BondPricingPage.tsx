@@ -11,26 +11,26 @@ import { LoadingState } from '../components/LoadingState';
 import { PageHeader } from '../components/PageHeader';
 import { PriceResultCard } from '../components/PriceResult';
 import { SyntheticBanner } from '../components/SyntheticBanner';
+import { useStubCompatibility } from '../hooks/useStubCompatibility';
 import { useCalculation } from '../hooks/useCalculation';
 import { useWorkspace } from '../hooks/WorkspaceContext';
-import { bondFeedback, ICMA_YIELD_HELP, marketIssue, yieldIssue } from '../utils/compatibility';
+import { bondFeedback, GENERIC_YIELD_BASES, ICMA_YIELD_HELP, marketIssue, yieldIssue } from '../utils/compatibility';
 import { downloadCsv, downloadJson } from '../utils/download';
 import { priceViewToCsv } from '../utils/exportData';
 
 const COMPOUNDING: CompoundingConvention[] = ['SIMPLE', 'PERIODIC', 'CONTINUOUS'];
-const YIELD_DAY_COUNTS: DayCountConvention[] = ['ACT/360', 'ACT/365F', 'ACT/ACT ISDA', 'ACT/ACT ICMA', '30U/360', '30E/360'];
 
 export function BondPricingPage() {
   const ws = useWorkspace();
   const context = ws.context;
   const [draft, setDraft] = useState<Bond | null>(null);
   const [original, setOriginal] = useState<Bond | null>(null);
-  const [method, setMethod] = useState<PricingMethod>('MARKET_CURVE');
+  const [method, setMethod] = useState<PricingMethod | ''>('MARKET_CURVE');
   const [annualYield, setAnnualYield] = useState('0.05');
   const [yieldDayCount, setYieldDayCount] = useState<DayCountConvention>('ACT/365F');
   const [yieldCompounding, setYieldCompounding] = useState<CompoundingConvention>('PERIODIC');
   const [compoundingFrequency, setCompoundingFrequency] = useState('2');
-  const [discountCurveId, setDiscountCurveId] = useState<string>('');
+  const [discountCurveId, setDiscountCurveId] = useState<string | null>('');
   const [includeDetails, setIncludeDetails] = useState(true);
   const input = useMemo(() => ({ draft, context, market: ws.market, method, annualYield, yieldDayCount, yieldCompounding, compoundingFrequency, discountCurveId, includeDetails }),
     [draft, context, ws.market, method, annualYield, yieldDayCount, yieldCompounding, compoundingFrequency, discountCurveId, includeDetails]);
@@ -41,7 +41,7 @@ export function BondPricingPage() {
   const selectedId = ws.selectedBond?.bond_id ?? null;
   useEffect(() => {
     if (!ws.selectedBond) return;
-    const clone = structuredClone(ws.selectedBond);
+    const clone = { ...structuredClone(ws.selectedBond), stub_convention: ws.selectedBond.stub_convention ?? 'NONE' };
     setDraft(clone);
     setOriginal(clone);
   }, [selectedId, ws.selectedBond]);
@@ -52,22 +52,44 @@ export function BondPricingPage() {
     return ws.market.discount_curves.filter((c) => !cur || c.currency === cur);
   }, [ws.market, draft?.currency]);
 
+  const schedule = useStubCompatibility(draft);
+  const marketUnavailable = !!ws.market && !!draft && /^[A-Z]{3}$/i.test(draft.currency.trim()) && !curveOptions.length;
+  const activeMethod = marketUnavailable && method === 'MARKET_CURVE' ? '' : method;
+  useEffect(() => {
+    if (marketUnavailable && method === 'MARKET_CURVE') setMethod('');
+  }, [marketUnavailable, method]);
+  const curveInvalid = !!discountCurveId && !!ws.market && !curveOptions.some((curve) => curve.curve_id === discountCurveId);
+  useEffect(() => {
+    if (curveInvalid) setDiscountCurveId(null);
+  }, [curveInvalid]);
+  const stubInvalid = !!draft && !schedule.pending && !schedule.options.includes(draft.stub_convention ?? 'NONE');
+  const stubIssue = schedule.pending ? null : schedule.options.length === 0
+    ? 'No stub convention matches the current contractual dates. Review the coupon dates and frequency.'
+    : stubInvalid || (draft && draft.stub_convention === undefined)
+      ? 'Select a stub convention that matches the contractual grid.'
+      : null;
+  useEffect(() => {
+    if (stubInvalid) setDraft((current) => current && { ...current, stub_convention: undefined });
+  }, [stubInvalid]);
+
   const contextDraft = context;
 
   const issues = draft ? bondFeedback(draft, contextDraft) : [];
-  const pricingIssue = marketIssue(ws.market, contextDraft) ?? (method === 'EXPLICIT_YIELD'
+  const pricingIssue = marketIssue(ws.market, contextDraft) ?? (!activeMethod
+    ? marketUnavailable ? 'No discount curve is available for this currency. Select explicit yield or change the market inputs.' : 'Select a pricing method.'
+    : activeMethod === 'EXPLICIT_YIELD'
     ? yieldIssue(yieldDayCount, yieldCompounding, compoundingFrequency, annualYield)
-    : discountCurveId && !curveOptions.some((curve) => curve.curve_id === discountCurveId)
+    : (curveInvalid || discountCurveId === null)
       ? 'Select a discount curve for the current currency, or choose the engine default.'
       : ws.market && draft && curveOptions.length === 0
         ? 'Select a market snapshot with a discount curve for the bond currency.'
         : null);
 
   async function runPricing() {
-    if (!draft || !contextDraft || submitting || issues.length || pricingIssue) return;
+    if (!draft || !contextDraft || !activeMethod || submitting || issues.length || pricingIssue || schedule.pending || stubIssue) return;
     await calculate(async (signal) => {
       if (draft !== original) await validateInputs({ bonds: [draft], check_schedules: true }, { signal });
-      const payload = method === 'EXPLICIT_YIELD'
+      const payload = activeMethod === 'EXPLICIT_YIELD'
         ? {
             bond: draft,
             market: ws.market,
@@ -126,38 +148,38 @@ export function BondPricingPage() {
               </select>
             </Field>
           </div>
-          {draft ? <BondForm bond={draft} issues={issues} onChange={setDraft} disabled={submitting} /> : <LoadingState label="Loading sample bonds…" />}
+          {draft ? <BondForm bond={draft} issues={issues} stubOptions={schedule.options} stubPending={schedule.pending} stubIssue={stubIssue} onChange={setDraft} disabled={submitting} /> : <LoadingState label="Loading sample bonds…" />}
 
           {contextDraft ? (
-            <ContextEditor context={contextDraft} onChange={ws.setContext} showYieldConventions={method === 'MARKET_CURVE'} disabled={submitting} />
+            <ContextEditor context={contextDraft} onChange={ws.setContext} disabled={submitting} />
           ) : null}
 
           <fieldset disabled={submitting}>
             <legend>Pricing method</legend>
             <div className="form-grid">
               <Field label="Method" help="MARKET_CURVE discounts on snapshot curves; EXPLICIT_YIELD prices off a flat annual yield.">
-                <select value={method} onChange={(e) => setMethod(e.target.value as PricingMethod)}>
-                  <option value="MARKET_CURVE">MARKET_CURVE</option>
+                <select value={activeMethod} onChange={(e) => setMethod(e.target.value as PricingMethod)}>
+                  <option value="" disabled>Select pricing method</option>
+                  {!marketUnavailable ? <option value="MARKET_CURVE">MARKET_CURVE</option> : null}
                   <option value="EXPLICIT_YIELD">EXPLICIT_YIELD</option>
                 </select>
               </Field>
-              {method === 'MARKET_CURVE' ? (
+              {activeMethod === 'MARKET_CURVE' ? (
                 <Field label="Discount curve" help="Synthetic discount curve for this currency; empty = engine default.">
-                  <select value={discountCurveId} onChange={(e) => setDiscountCurveId(e.target.value)}>
+                  <select value={curveInvalid || discountCurveId === null ? '@select' : discountCurveId} onChange={(e) => setDiscountCurveId(e.target.value)}>
                     <option value="">(engine default)</option>
-                    {discountCurveId && !curveOptions.some((curve) => curve.curve_id === discountCurveId)
-                      ? <option value={discountCurveId} disabled>{discountCurveId} · unavailable for this currency</option> : null}
+                    {(curveInvalid || discountCurveId === null) ? <option value="@select" disabled>Select discount curve</option> : null}
                     {curveOptions.map((c) => <option key={c.curve_id} value={c.curve_id}>{c.curve_id}</option>)}
                   </select>
                 </Field>
-              ) : (
+              ) : activeMethod === 'EXPLICIT_YIELD' ? (
                 <>
                   <Field label="Annual yield" unit="annual decimal" help="e.g. 0.05 = 5%; sent as a string, not a JS number.">
                     <input inputMode="decimal" value={annualYield} onChange={(e) => setAnnualYield(e.target.value)} />
                   </Field>
                   <Field label="Yield day-count" help={ICMA_YIELD_HELP}>
-                    <select value={yieldDayCount} onChange={(e) => setYieldDayCount(e.target.value as DayCountConvention)}>
-                      {YIELD_DAY_COUNTS.map((d) => <option key={d} value={d} disabled={d === 'ACT/ACT ICMA'}>{d}</option>)}
+                    <select value={GENERIC_YIELD_BASES.includes(yieldDayCount) ? yieldDayCount : ''} onChange={(e) => setYieldDayCount(e.target.value as DayCountConvention)}>
+                      <option value="" disabled>Select yield day-count</option>{GENERIC_YIELD_BASES.map((d) => <option key={d} value={d}>{d}</option>)}
                     </select>
                   </Field>
                   <Field label="Yield compounding" help="Generic time-based convention; not street-yield.">
@@ -171,7 +193,7 @@ export function BondPricingPage() {
                     </Field>
                   ) : null}
                 </>
-              )}
+              ) : null}
               <Field label="Include cash-flow details" help="Request present_values and accruals arrays.">
                 <select value={includeDetails ? 'true' : 'false'} onChange={(e) => setIncludeDetails(e.target.value === 'true')}>
                   <option value="true">true</option>
@@ -187,7 +209,7 @@ export function BondPricingPage() {
             {pricingIssue ? <li>{pricingIssue}</li> : null}
           </ul> : null}
           <div className="form-actions">
-            <button className="btn btn--primary" onClick={runPricing} disabled={submitting || !draft || !contextDraft || issues.length > 0 || !!pricingIssue} type="button">
+            <button className="btn btn--primary" onClick={runPricing} disabled={submitting || !draft || !contextDraft || issues.length > 0 || !!pricingIssue || schedule.pending || !!stubIssue} type="button">
               <Play size={15} /> {submitting ? 'Pricing…' : 'Price bond'}
             </button>
           </div>

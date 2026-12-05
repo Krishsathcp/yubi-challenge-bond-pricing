@@ -133,7 +133,7 @@ function ConstantElasticity() {
           </Field>
           {effectiveScope ? (
             <Field label="Source type" help="Manually supplied parameters require assumed or synthetic provenance. Calibration datasets use their own provenance rules.">
-              <select value={effectiveScope.source_type} onChange={(e) => setScope({ ...effectiveScope, source_type: e.target.value as DemandSourceType })}>{SOURCE_TYPES.map((s) => <option key={s} value={s} disabled={!manualProvenanceAllowed(s)}>{s}</option>)}</select>
+              <select value={manualProvenanceAllowed(effectiveScope.source_type) ? effectiveScope.source_type : ''} onChange={(e) => setScope({ ...effectiveScope, source_type: e.target.value as DemandSourceType })}><option value="" disabled>Select provenance</option>{SOURCE_TYPES.filter(manualProvenanceAllowed).map((s) => <option key={s} value={s}>{s}</option>)}</select>
             </Field>
           ) : null}
           {effectiveScope ? (
@@ -185,15 +185,18 @@ function ArcElasticitySection() {
   const ws = useWorkspace();
   const seriesList = ws.samples?.demand_observations ?? [];
   const [seriesIdx, setSeriesIdx] = useState(0);
-  const [firstId, setFirstId] = useState('');
-  const [secondId, setSecondId] = useState('');
+  const [firstId, setFirstId] = useState<string | null>(null);
+  const [secondId, setSecondId] = useState<string | null>(null);
 
   const series: DemandSeries | undefined = seriesList[seriesIdx];
   const ids = series?.observations.map((o) => o.observation_id) ?? [];
 
-  const f = firstId || ids[0] || '';
-  const s = secondId || ids[1] || '';
+  const f = firstId ?? ids[0] ?? '';
+
   const first = series?.observations.find((observation) => observation.observation_id === f);
+  const seconds = series?.observations.filter((observation) => observation.observation_id !== f &&
+    (!first || compareDecimals(observation.price, first.price) !== 0)) ?? [];
+  const s = secondId === null ? (seconds[0]?.observation_id ?? '') : secondId;
   const second = series?.observations.find((observation) => observation.observation_id === s);
   const arcIssue = !first || !second || f === s
     ? 'Select two different observations in this series.'
@@ -214,15 +217,29 @@ function ArcElasticitySection() {
         <h2>Midpoint arc elasticity</h2>
         <div className="form-grid">
           <Field label="Series" help="Synthetic demand series from samples.">
-            <select value={seriesIdx} onChange={(e) => { setSeriesIdx(Number(e.target.value)); setFirstId(''); setSecondId(''); }}>
+            <select value={seriesIdx} onChange={(e) => {
+              const next = Number(e.target.value);
+              const nextSeries = seriesList[next];
+              const nextFirst = nextSeries?.observations.find((observation) => observation.observation_id === f);
+              const nextSecond = nextSeries?.observations.find((observation) => observation.observation_id === s);
+              setSeriesIdx(next);
+              setFirstId(nextFirst?.observation_id ?? '');
+              setSecondId(nextFirst && nextSecond && nextFirst.observation_id !== s &&
+                compareDecimals(nextFirst.price, nextSecond.price) !== 0 ? s : '');
+            }}>
               {seriesList.map((s, i) => <option key={i} value={i}>{s.scope.source_id} · {s.scope.bond_id}</option>)}
             </select>
           </Field>
           <Field label="First observation" help="ID within the series.">
-            <select value={firstId || ids[0] || ''} onChange={(e) => setFirstId(e.target.value)}>{ids.map((id) => <option key={id} value={id}>{id}</option>)}</select>
+            <select value={f} onChange={(e) => {
+              const id = e.target.value;
+              const chosen = series?.observations.find((observation) => observation.observation_id === id);
+              setFirstId(id);
+              setSecondId(chosen && second && id !== s && compareDecimals(chosen.price, second.price) !== 0 ? s : '');
+            }}><option value="" disabled>Select a first observation</option>{ids.map((id) => <option key={id} value={id}>{id}</option>)}</select>
           </Field>
           <Field label="Second observation" help="ID within the series.">
-            <select value={secondId || ids[1] || ''} onChange={(e) => setSecondId(e.target.value)}>{ids.map((id) => <option key={id} value={id}>{id}</option>)}</select>
+            <select value={seconds.some((observation) => observation.observation_id === s) ? s : ''} onChange={(e) => setSecondId(e.target.value)}><option value="" disabled>{seconds.length ? 'Select a second observation' : 'No observation at a different price'}</option>{seconds.map(({ observation_id }) => <option key={observation_id} value={observation_id}>{observation_id}</option>)}</select>
           </Field>
         </div>
         {arcIssue ? <p className="field-error">{arcIssue}</p> : null}
@@ -344,9 +361,9 @@ function LogLogRegression() {
         <h2>Log-log regression</h2>
         <p className="muted small">Centered binary64 OLS on log price / log quantity. Fitted association, not causality.</p>
         <div className="form-grid">
-          <Field label="Synthetic series" help="Existing synthetic observation series.">
-            <select value={seriesIdx} onChange={(e) => setSeriesIdx(Number(e.target.value))} disabled={customMode}>{seriesList.map((s, i) => <option key={i} value={i}>{s.scope.source_id} · n={s.observations.length}</option>)}</select>
-          </Field>
+          {!customMode ? <Field label="Synthetic series" help="Existing synthetic observation series.">
+            <select value={seriesIdx} onChange={(e) => setSeriesIdx(Number(e.target.value))}>{seriesList.map((s, i) => <option key={i} value={i}>{s.scope.source_id} · n={s.observations.length}</option>)}</select>
+          </Field> : null}
           <Field label="Custom observations" help="Enter raw JSON array of {observation_id, observation_date, price, quantity} (≥3, positive quantities; decimal strings).">
             <select value={customMode ? 'custom' : 'synthetic'} onChange={(e) => setCustomMode(e.target.value === 'custom')}>
               <option value="synthetic">synthetic series</option>

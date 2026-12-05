@@ -264,9 +264,9 @@ export function BatchPricingPage() {
             <Field label="Annual yield (optional)" unit="annual decimal" help="Explicit-yield batch; uses Decimal fallback; mutually exclusive with market discounting in practice.">
               <input inputMode="decimal" value={annualYield} onChange={(e) => setAnnualYield(e.target.value)} placeholder="market curve" />
             </Field>
-            <Field label="Compounding frequency" unit="per year" help="Required only for periodic explicit yield.">
-              <input type="number" min={1} max={12} disabled={!periodicYield} value={compoundingFrequency} onChange={(e) => setCompoundingFrequency(e.target.value)} placeholder="1–12" />
-            </Field>
+            {periodicYield ? <Field label="Compounding frequency" unit="per year" help="Required only for periodic explicit yield.">
+              <input type="number" min={1} max={12} value={compoundingFrequency} onChange={(e) => setCompoundingFrequency(e.target.value)} placeholder="1–12" />
+            </Field> : null}
           </div>
         </section>
 

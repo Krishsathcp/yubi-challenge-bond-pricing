@@ -1,9 +1,8 @@
 import { Field } from './Field';
-import { ICMA_YIELD_HELP } from '../utils/compatibility';
+import { GENERIC_YIELD_BASES, ICMA_YIELD_HELP } from '../utils/compatibility';
 import type { CompoundingConvention, DayCountConvention, PriceQuoteBasis, ValuationContext } from '../api/types';
 
 const COMPOUNDING: CompoundingConvention[] = ['SIMPLE', 'PERIODIC', 'CONTINUOUS'];
-const DAY_COUNTS: DayCountConvention[] = ['ACT/360', 'ACT/365F', 'ACT/ACT ISDA', 'ACT/ACT ICMA', '30U/360', '30E/360'];
 
 export function ContextEditor({
   context,
@@ -56,9 +55,9 @@ export function ContextEditor({
               </select>
             </Field>
             <Field label="Yield day-count" help={ICMA_YIELD_HELP}>
-              <select value={context.yield_day_count ?? ''} onChange={(e) => onChange({ ...context, yield_day_count: e.target.value === '' ? null : (e.target.value as DayCountConvention) })}>
+              <select value={context.yield_day_count && GENERIC_YIELD_BASES.includes(context.yield_day_count) ? context.yield_day_count : ''} onChange={(e) => onChange({ ...context, yield_day_count: e.target.value === '' ? null : (e.target.value as DayCountConvention) })}>
                 <option value="">Select yield day-count</option>
-                {DAY_COUNTS.map((d) => <option key={d} value={d} disabled={d === 'ACT/ACT ICMA'}>{d}</option>)}
+                {GENERIC_YIELD_BASES.map((d) => <option key={d} value={d}>{d}</option>)}
               </select>
             </Field>
           </>

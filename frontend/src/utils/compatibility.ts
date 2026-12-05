@@ -5,7 +5,11 @@ export type FeedbackKind = 'blocking' | 'warning' | 'info' | 'unsupported' | 'mi
 export type Feedback = { kind: FeedbackKind; field: string; message: string };
 
 export const ICMA_YIELD_HELP =
-  'ACT/ACT ICMA is available for contractual coupon accrual. Choose a different day-count for generic yield calculations.';
+  'Only compatible yield conventions are shown. ACT/ACT ICMA remains supported for contractual coupon accrual.';
+
+export const GENERIC_YIELD_BASES: readonly DayCountConvention[] = [
+  'ACT/360', 'ACT/365F', 'ACT/ACT ISDA', '30U/360', '30E/360',
+];
 
 export function decimalSign(value: string): -1 | 0 | 1 | null {
   if (!isValidDecimalString(value)) return null;
@@ -68,6 +72,7 @@ export function marketIssue(market: MarketSnapshot | null, context: ValuationCon
 export function yieldIssue(basis: DayCountConvention | null | undefined, compounding: CompoundingConvention | undefined, frequency: string, rate?: string): string | null {
   if (!basis) return 'Select a day-count for generic yield calculations.';
   if (basis === 'ACT/ACT ICMA') return ICMA_YIELD_HELP;
+  if (!GENERIC_YIELD_BASES.includes(basis)) return 'Select a compatible day-count for generic yield calculations.';
   const n = Number(frequency);
   if (compounding === 'PERIODIC' && (!Number.isInteger(n) || n < 1 || n > 12)) {
     return 'Enter a whole compounding frequency from 1 to 12.';

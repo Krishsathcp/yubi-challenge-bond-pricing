@@ -16,7 +16,6 @@ const DAY_COUNTS: DayCountConvention[] = ['ACT/360', 'ACT/365F', 'ACT/ACT ISDA',
 const BUSINESS_DAYS: BusinessDayConvention[] = ['UNADJUSTED', 'FOLLOWING', 'MODIFIED_FOLLOWING', 'PRECEDING', 'MODIFIED_PRECEDING'];
 const FREQUENCIES: CouponFrequency[] = ['ANNUAL', 'SEMIANNUAL', 'QUARTERLY', 'MONTHLY', 'ZERO'];
 const COUPON_FREQUENCIES: CouponFrequency[] = ['ANNUAL', 'SEMIANNUAL', 'QUARTERLY', 'MONTHLY'];
-const STUBS: StubConvention[] = ['NONE', 'SHORT_FRONT', 'LONG_FRONT', 'SHORT_BACK', 'LONG_BACK'];
 const BOND_TYPES: BondType[] = ['FIXED_RATE', 'ZERO_COUPON', 'FLOATING_RATE'];
 const CALENDARS = ['SYNTH_USD', 'SYNTH_INR', 'SYNTH_EUR', 'WEEKENDS_ONLY'];
 
@@ -45,7 +44,7 @@ export function convertBondType(bond: Bond, type: BondType): Bond {
       ...base,
       bond_type: 'FIXED_RATE',
       coupon_rate: fixed.coupon_rate ?? '0.05',
-      coupon_frequency: fixed.coupon_frequency && fixed.coupon_frequency !== 'ZERO' ? fixed.coupon_frequency : 'SEMIANNUAL',
+      coupon_frequency: fixed.coupon_frequency ?? 'ZERO',
     };
   }
   if (type === 'ZERO_COUPON') {
@@ -56,10 +55,10 @@ export function convertBondType(bond: Bond, type: BondType): Bond {
   return {
     ...base,
     bond_type: 'FLOATING_RATE',
-    coupon_frequency: frn.coupon_frequency ?? 'QUARTERLY',
+    coupon_frequency: frn.coupon_frequency ?? 'ZERO',
     reference_index: frn.reference_index ?? (bond.currency === 'INR' ? 'SYNTH_MIBOR_3M' : 'SYNTH_SOFR_3M'),
     spread: frn.spread ?? '0.0125',
-    reset_frequency: frn.reset_frequency ?? 'QUARTERLY',
+    reset_frequency: frn.reset_frequency ?? 'ZERO',
     fixing_lag: frn.fixing_lag ?? 2,
     fixing_calendar_id: frn.fixing_calendar_id ?? bond.calendar_id,
     reset_convention: frn.reset_convention ?? 'MODIFIED_FOLLOWING',
@@ -68,8 +67,14 @@ export function convertBondType(bond: Bond, type: BondType): Bond {
   };
 }
 
-export function BondForm({ bond, issues = [], onChange, disabled }: { bond: Bond; issues?: Feedback[]; onChange: (bond: Bond) => void; disabled?: boolean }) {
-  const update = (key: string, value: unknown) => onChange({ ...bond, [key]: value } as Bond);
+export function BondForm({ bond, issues = [], stubOptions, stubPending, stubIssue, onChange, disabled }: { bond: Bond; issues?: Feedback[]; stubOptions: readonly StubConvention[]; stubPending: boolean; stubIssue?: string | null; onChange: (bond: Bond) => void; disabled?: boolean }) {
+  const update = (key: string, value: unknown) => {
+    const changed = { ...bond, [key]: value } as Bond;
+    if (changed.bond_type === 'FLOATING_RATE' && key === 'coupon_frequency' && changed.reset_frequency !== value) {
+      changed.reset_frequency = 'ZERO';
+    }
+    onChange(changed);
+  };
   const isFixed = bond.bond_type === 'FIXED_RATE';
   const error = (field: string) => issues.find((issue) => issue.field === field)?.message;
   const isFrn = bond.bond_type === 'FLOATING_RATE';
@@ -114,8 +119,7 @@ export function BondForm({ bond, issues = [], onChange, disabled }: { bond: Bond
             </Field>
             <Field error={error('coupon_frequency')} label="Coupon frequency" help="Coupon payments per year.">
               <select value={(bond as FixedRateBond).coupon_frequency} onChange={(e) => update('coupon_frequency', e.target.value)}>
-                {COUPON_FREQUENCIES.map((f) => <option key={f} value={f}>{f}</option>)}
-                {bond.coupon_frequency === 'ZERO' ? <option value="ZERO" disabled>ZERO · select a periodic frequency</option> : null}
+                <option value="" disabled>Select coupon frequency</option>{COUPON_FREQUENCIES.map((f) => <option key={f} value={f}>{f}</option>)}
               </select>
             </Field>
           </div>
@@ -127,9 +131,8 @@ export function BondForm({ bond, issues = [], onChange, disabled }: { bond: Bond
           <legend>Floating-rate (FRN)</legend>
           <div className="form-grid">
             <Field error={error('coupon_frequency')} label="Coupon frequency" help="Coupon payment frequency.">
-              <select value={(bond as FloatingRateBond).coupon_frequency} onChange={(e) => update('coupon_frequency', e.target.value)}>
-                {COUPON_FREQUENCIES.map((f) => <option key={f} value={f}>{f}</option>)}
-                {(bond as FloatingRateBond).coupon_frequency === 'ZERO' ? <option value="ZERO" disabled>ZERO · select a periodic frequency</option> : null}
+              <select value={(bond as FloatingRateBond).coupon_frequency === 'ZERO' ? '' : (bond as FloatingRateBond).coupon_frequency} onChange={(e) => update('coupon_frequency', e.target.value)}>
+                <option value="" disabled>Select coupon frequency</option>{COUPON_FREQUENCIES.map((f) => <option key={f} value={f}>{f}</option>)}
               </select>
             </Field>
             <Field error={error('reference_index')} label="Reference index" help="Synthetic projection-curve index, e.g. SYNTH_SOFR_3M.">
@@ -139,9 +142,8 @@ export function BondForm({ bond, issues = [], onChange, disabled }: { bond: Bond
               <input inputMode="decimal" value={(bond as FloatingRateBond).spread} onChange={(e) => update('spread', e.target.value)} required />
             </Field>
             <Field error={error('reset_frequency')} label="Reset frequency" help="Reset/reset-in-advance frequency.">
-              <select value={(bond as FloatingRateBond).reset_frequency} onChange={(e) => update('reset_frequency', e.target.value)}>
-                {COUPON_FREQUENCIES.map((f) => <option key={f} value={f}>{f}</option>)}
-                {(bond as FloatingRateBond).reset_frequency === 'ZERO' ? <option value="ZERO" disabled>ZERO · select a periodic frequency</option> : null}
+              <select value={bond.coupon_frequency === 'ZERO' || (bond as FloatingRateBond).reset_frequency !== bond.coupon_frequency ? '' : bond.coupon_frequency} onChange={(e) => update('reset_frequency', e.target.value)}>
+                <option value="" disabled>Select reset frequency</option>{bond.coupon_frequency !== 'ZERO' ? <option value={bond.coupon_frequency}>{bond.coupon_frequency}</option> : null}
               </select>
             </Field>
             <Field error={error('fixing_lag')} label="Fixing lag" unit="business days" help="Days before reset that the fixing is observed.">
@@ -194,9 +196,9 @@ export function BondForm({ bond, issues = [], onChange, disabled }: { bond: Bond
               <option value="true">true</option>
             </select>
           </Field>
-          {bond.bond_type !== 'ZERO_COUPON' || (bond.stub_convention && bond.stub_convention !== 'NONE') ? <Field error={error('stub_convention')} label="Stub convention" help="Placement and length of irregular first/last periods.">
-            <select value={bond.stub_convention ?? 'NONE'} onChange={(e) => update('stub_convention', e.target.value)}>
-              {STUBS.map((s) => <option key={s} value={s} disabled={bond.bond_type === 'ZERO_COUPON' && s !== 'NONE'}>{s}</option>)}
+          {bond.bond_type !== 'ZERO_COUPON' || stubIssue || (bond.stub_convention && bond.stub_convention !== 'NONE') ? <Field error={stubIssue ?? error('stub_convention')} label="Stub convention" help={stubPending ? 'Checking contractual grid…' : 'Choices reflect the contractual grid verified by the engine.'}>
+            <select disabled={stubPending} value={bond.stub_convention && stubOptions.includes(bond.stub_convention) ? bond.stub_convention : ''} onChange={(e) => update('stub_convention', e.target.value)}>
+              <option value="" disabled>{stubPending ? 'Checking contractual grid…' : stubOptions.length ? 'Select stub convention' : 'No compatible stubs'}</option>{stubOptions.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </Field> : null}
         </div>

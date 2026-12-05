@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -61,6 +61,7 @@ describe('BondPricingPage workflow', () => {
     // Sample bond loaded into editable form.
     await waitFor(() => expect(screen.getByLabelText(/Bond identifier/i)).toHaveValue('SYNTH-USD-FIXED-ANNUAL-01'));
 
+    await waitFor(() => expect(screen.getByRole('button', { name: /Price bond/i })).toBeEnabled());
     await userEvent.click(screen.getByRole('button', { name: /Price bond/i }));
 
     await waitFor(() => expect(screen.getByText('102.2346828352815474415585502')).toBeInTheDocument());
@@ -89,9 +90,13 @@ describe('BondPricingPage workflow', () => {
     await waitFor(() => expect(screen.getByLabelText(/Bond identifier/i)).toHaveValue('SYNTH-USD-FIXED-ANNUAL-01'));
 
     await userEvent.selectOptions(screen.getByLabelText(/Method/i), 'EXPLICIT_YIELD');
+    expect(screen.queryByRole('option', { name: 'ACT/ACT ICMA' })).toBeInTheDocument();
+    const yieldBasis = screen.getByLabelText(/Yield day-count/i);
+    expect(Array.from((yieldBasis as HTMLSelectElement).options, (option) => option.value)).not.toContain('ACT/ACT ICMA');
     const yieldInput = screen.getByLabelText(/Annual yield/i);
     await userEvent.clear(yieldInput);
     await userEvent.type(yieldInput, '0.050000000000000000001');
+    await waitFor(() => expect(screen.getByRole('button', { name: /Price bond/i })).toBeEnabled());
     await userEvent.click(screen.getByRole('button', { name: /Price bond/i }));
 
     await waitFor(() => expect(calls.some((c) => c.url.endsWith('/price'))).toBe(true));
@@ -102,26 +107,49 @@ describe('BondPricingPage workflow', () => {
     expect(sent.yield_day_count).toBe('ACT/365F');
   });
 
-  it('uses the schedule preflight before attempting to price an edited bond', async () => {
-    const calls: string[] = [];
+  it('checks the contractual grid, removes incompatible stubs and requires a new choice after date edits', async () => {
+    const calls: Array<{url: string; body: unknown}> = [];
     vi.stubGlobal('fetch', vi.fn(async (url: unknown, init?: RequestInit) => {
       const u = String(url);
       if (u.endsWith('/samples')) return json(200, samples);
       if (u.endsWith('/validate')) {
-        calls.push(u);
-        expect(JSON.parse(String(init?.body))).toMatchObject({
-          check_schedules: true, bonds: [{ stub_convention: 'LONG_FRONT' }],
-        });
-        return json(422, { error_code: 'INVALID_BOND_TERMS', message: 'Declared stub has no partial period on the contractual grid.' });
+        const body = JSON.parse(String(init?.body));
+        calls.push({ url: u, body });
+        expect(body.check_schedules).toBe(true);
+        const bond = body.bonds[0];
+        if (bond.issue_date === '2024-06-15' && bond.stub_convention !== 'NONE') {
+          return json(422, { error_code: 'INVALID_BOND_TERMS', message: 'Declared stub has no partial period on the contractual grid.' });
+        }
+        if (bond.issue_date === '2024-07-15' && bond.stub_convention === 'NONE') {
+          return json(422, { error_code: 'INVALID_BOND_TERMS', message: 'Schedule has a partial period but declares NONE.' });
+        }
       }
-      if (u.endsWith('/price')) calls.push(u);
+      if (u.endsWith('/price')) {
+        calls.push({ url: u, body: JSON.parse(String(init?.body)) });
+        return json(200, priceResult);
+      }
       return json(200, {});
     }));
     render(<BrowserRouter><WorkspaceProvider><BondPricingPage /></WorkspaceProvider></BrowserRouter>);
-    await userEvent.selectOptions(await screen.findByLabelText(/Stub convention/i), 'LONG_FRONT');
-    await userEvent.click(screen.getByRole('button', { name: /Price bond/i }));
-    expect(await screen.findByText(/Choose NONE for a regular schedule/)).toBeInTheDocument();
-    expect(calls).toEqual(['/api/v1/validate']);
+    const stub = await screen.findByLabelText(/Stub convention/i);
+    const price = screen.getByRole('button', { name: /Price bond/i });
+    expect(price).toBeDisabled();
+    await waitFor(() => expect(price).toBeEnabled());
+    expect(stub).toHaveValue('NONE');
+    expect(screen.queryByRole('option', {name:'LONG_FRONT'})).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Issue date/i), { target: { value: '2024-07-15' } });
+    await waitFor(() => expect(stub).toBeEnabled());
+    expect(stub).toHaveValue('');
+    expect(price).toBeDisabled();
+    await userEvent.click(price);
+    expect(calls.some((call) => call.url.endsWith('/price'))).toBe(false);
+    await userEvent.selectOptions(stub, 'LONG_FRONT');
+    await userEvent.click(price);
+    await waitFor(() => expect(calls.find((call) => call.url.endsWith('/price'))?.body)
+      .toMatchObject({ bond: { stub_convention: 'LONG_FRONT' } }));
+    await userEvent.click(screen.getByRole('button', {name:/Reset to sample/i}));
+    await waitFor(() => expect(stub).toHaveValue('NONE'));
+    await waitFor(() => expect(screen.queryByRole('option', {name:'LONG_FRONT'})).not.toBeInTheDocument());
   });
 
   it('surfaces structured backend errors', async () => {
@@ -133,6 +161,7 @@ describe('BondPricingPage workflow', () => {
     }));
     render(<BrowserRouter><WorkspaceProvider><BondPricingPage /></WorkspaceProvider></BrowserRouter>);
     await waitFor(() => expect(screen.getByLabelText(/Bond identifier/i)).toHaveValue('SYNTH-USD-FIXED-ANNUAL-01'));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Price bond/i })).toBeEnabled());
     await userEvent.click(screen.getByRole('button', { name: /Price bond/i }));
     await waitFor(() => expect(screen.getByText(/Pricing failed/i)).toBeInTheDocument());
     expect(screen.getByText(/Value must be strictly positive/i)).toBeInTheDocument();

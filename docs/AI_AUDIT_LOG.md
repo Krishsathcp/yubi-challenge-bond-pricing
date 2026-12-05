@@ -162,3 +162,7 @@ Codex reviewed and edited the five calculation modules, extracted shared input c
 ### Phase 25R investigation
 
 The candidate's manual Risk Analytics error exposed a launch-path gap in the previous verification. Codex reproduced the error from the root v1.3.0 evaluator and compared it with the independently built Phase 25 artifact using distinct ports, served asset names and recorded HTTP responses. The release checks use the isolated candidate and verify current form state against actual request payloads. See [the compatibility matrix](PHASE25R_COMPATIBILITY.md).
+
+### Phase 26
+
+Codex audited rendered option collections, moved generic yield options into shared compatibility utilities, and extracted cancellable schedule-option validation using the existing API. Codex updated regressions and verified the production and published Docker artifacts. Pricing algorithms, runtime security policy and frozen fixtures were preserved.
