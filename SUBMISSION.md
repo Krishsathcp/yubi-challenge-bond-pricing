@@ -6,7 +6,7 @@
 - **Degree** — B.E. Computer Science and Engineering
 - **Register number** — 2023503578
 - **GitHub repository URL** — https://github.com/Krishsathcp/yubi-challenge-bond-pricing
-- **Evaluated implementation SHA** — Resolve the frozen tag with `git rev-parse HEAD`. Published main records the SHA. The organizer has not explicitly approved this arrangement.
+- **Evaluated implementation SHA** — `b5a31904c3f6a7f492912b49e99d1b47640358db` (frozen evaluation target). Main adds only this metadata. The organizer has not explicitly approved this arrangement.
 
 ## 1. Problem Definition
 
